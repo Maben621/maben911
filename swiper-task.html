@@ -240,11 +240,24 @@
 
   // ── 任务 1：初始化 #wySw1，让它至少可以拖动 ──
   // TODO: 在这里写你的代码
+new Swiper('#wySw1', {})
 
 
   // ── 任务 2：初始化 #wySw2，循环 + 600ms + 圆点可点 + 箭头切换 ──
   // TODO: 在这里写你的代码
-
+var swiper = new Swiper(".mySw2", {
+      slidesPerView: 1,
+      spaceBetween: 30,
+      loop: true,
+      pagination: {
+        el: ".#wyPag2",
+        clickable: true,
+      },
+      navigation: {
+        nextEl: ".#wyNext2",
+        prevEl: ".#wyPrev2",
+      },
+    });
 
   // ── 任务 3：初始化 #wySw3，循环 + 2.6 秒自动翻页 + 拖动后不停 + 圆点 ──
   // TODO: 在这里写你的代码
