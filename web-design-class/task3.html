@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>任务三 · 光影展加展品 + parallax 视差</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:#f6f8fc;color:#1f2937;line-height:1.8}
+  .wrap{max-width:1000px;margin:0 auto;padding:40px 20px 60px}
+  .head{background:linear-gradient(135deg,#0f2b5b,#1d5bbf);border-radius:20px;padding:32px 38px;color:#fff;margin-bottom:24px;box-shadow:0 12px 30px rgba(15,43,91,.3)}
+  .head .badge{display:inline-block;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);font-size:13px;letter-spacing:2px;margin-bottom:14px}
+  .head h1{font-size:26px;letter-spacing:1px;line-height:1.4}
+  .head h1 b{color:#ffd166}
+  .head p{margin-top:12px;font-size:14px;color:#d9e3f5}
+
+  .card{background:#fff;border-radius:18px;padding:26px 30px;margin-bottom:22px;border:1px solid #e8ecf5;box-shadow:0 4px 14px rgba(31,41,55,.06);position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(#0f2b5b,#1d5bbf)}
+  .card h2{font-size:19px;color:#0f2b5b;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+  .card h2 .no{flex:none;width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#0f2b5b,#1d5bbf);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center}
+  .card h3{font-size:15px;color:#111827;margin:14px 0 6px}
+  .req{background:#fffbea;border:1px solid #fde68a;border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:14px;color:#7c5e10}
+  .req b{color:#b45309}
+
+  .label{display:inline-block;font-size:12px;color:#fff;background:#e8890c;border-radius:6px;padding:2px 10px;margin:10px 0 6px;font-family:Consolas,monospace}
+  .label.ai{background:#16a34a}
+  .label.me{background:#0f2b5b}
+  .label.fail{background:#dc2626}
+  .label.ok{background:#16a34a}
+  .prompt,.answer{background:#f8faff;border:1px solid #dbe6f8;border-radius:10px;padding:12px 16px;font-size:13.5px;color:#374151;white-space:pre-wrap;word-break:break-word}
+  .answer{background:#f0fdf4;border-color:#bbf7d0;color:#14532d}
+  .fail-box{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px 16px;font-size:13.5px;color:#7f1d1d;white-space:pre-wrap;margin-top:6px}
+
+  pre.code{background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:14px 16px;overflow-x:auto;margin:8px 0;font-family:Consolas,"Courier New",monospace;font-size:13px;color:#e6edf3;line-height:1.75}
+  pre.code .cm{color:#8b949e}
+  pre.code .kw{color:#ff7b72}
+  pre.code .str{color:#a5d6ff}
+  pre.code .fn{color:#7ee1a6}
+  pre.code .num{color:#f0883e}
+
+  .note{background:#eef2ff;border:1px solid #c7d2fe;border-left:4px solid #6366f1;border-radius:10px;padding:12px 16px;margin:10px 0;font-size:13.5px;color:#312e81}
+  .note b{color:#3730a3}
+  .tip{background:#fff7ed;border:1px solid #fed7aa;border-left:4px solid #f97316;border-radius:10px;padding:12px 16px;margin:10px 0;font-size:13.5px;color:#7c2d12}
+  .tip b{color:#9a3412}
+
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}
+  th{background:#0f2b5b;color:#fff;padding:9px 12px;text-align:left;font-weight:normal}
+  td{padding:9px 12px;border-bottom:1px solid #eef1f7}
+  td.ok{color:#15803d;font-weight:bold}
+  td.no{color:#b91c1c;font-weight:bold}
+  tr:nth-child(even) td{background:#fafbfe}
+
+  .exhibit{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .exhibit img{width:280px;border-radius:12px;box-shadow:0 6px 18px rgba(15,43,91,.25);flex:none}
+  .exhibit .meta{flex:1;min-width:220px;font-size:13.5px;color:#374151}
+  .exhibit .meta b{color:#0f2b5b}
+
+  .demo{margin:16px 0 6px}
+  .demo-tag{display:inline-block;font-size:12.5px;color:#0f2b5b;background:#e8f0ff;border:1px solid #c7d8f8;border-radius:999px;padding:4px 14px;margin-bottom:12px}
+  .demo .swiper{max-width:640px;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(15,43,91,.18)}
+  .demo .swiper-slide{position:relative;height:340px;overflow:hidden}
+  .demo .swiper-slide img{width:100%;height:100%;object-fit:cover;display:block}
+  .demo .cap{position:absolute;left:0;right:0;bottom:0;padding:34px 20px 14px;color:#fff;background:linear-gradient(transparent,rgba(5,15,35,.82))}
+  .demo .cap h3{font-size:18px;letter-spacing:1px}
+  .demo .cap p{font-size:13px;color:#dbe6f8;margin-top:4px}
+  .demo-ctrl{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .demo-ctrl button{cursor:pointer;border:1px solid #1d5bbf;background:#fff;color:#0f2b5b;padding:9px 18px;border-radius:999px;font-size:13.5px;transition:all .2s;font-family:inherit}
+  .demo-ctrl button:hover{background:#0f2b5b;color:#fff;transform:translateY(-2px)}
+  .demo-ctrl button.on{background:linear-gradient(135deg,#0f2b5b,#1d5bbf);color:#fff;border-color:transparent}
+  .cur{text-align:center;font-size:13px;color:#6b7280;margin-top:10px;font-family:Consolas,monospace}
+  .expect{text-align:center;font-size:12.5px;color:#9ca3af;margin-top:4px}
+
+  .defense{background:#eef2ff;border:1px dashed #6366f1;border-radius:12px;padding:16px 20px;margin-top:14px;font-size:13.5px;color:#312e81}
+  .defense b{color:#3730a3}
+  .defense .q{margin-top:10px}
+  .defense .q:first-child{margin-top:0}
+  footer{text-align:center;margin-top:30px;color:#9ca3af;font-size:13px}
+  .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; background: #fff; border-bottom: 1px solid #e8ecf5; box-shadow: 0 2px 8px rgba(31,41,55,.05); position: sticky; top: 0; z-index: 10; }
+  .topbar .page-title { font-size: 17px; font-weight: bold; color: #1d5bbf; }
+  .topbar .back { text-decoration: none; color: #1d5bbf; font-size: 14px; padding: 6px 16px; border: 1px solid #dbe4ff; border-radius: 999px; transition: all .2s; }
+  .topbar .back:hover { background: #1d5bbf; color: #fff; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="page-title">任务三 · 加展品 + parallax 视差</span>
+  <a href="index.html" class="back">← 返回首页</a>
+</div>
+<div class="wrap">
+
+  <div class="head">
+    <span class="badge">任 务 三 · 加 展 品 + 视 差</span>
+    <h1>光影展加第六件展品 + <b>parallax 视差</b>（AI 协作超纲功能）</h1>
+    <p>① 为光影展新增第六件展品「爱达·魔都号」，图片用 AI 生成（横版 16:9）；② 从 keyboard / mousewheel / zoom / parallax 里选一个课堂没讲的 Swiper 能力加上。我选了 <b>parallax 视差</b> —— 视觉冲击强，还踩了一个典型的 AI 坑。</p>
+  </div>
+
+  <!-- 任务要求 -->
+  <div class="card">
+    <h2><span class="no">📋</span>任务要求</h2>
+    <div class="req">
+      <b>①</b> 为光影展添加第六件展品「<b>爱达·魔都号</b>」（首艘国产大型邮轮，2024 年 1 月首航），图片用 AI 生成（横版 16:9），slide 结构完整；<br><br>
+      <b>②</b> 挑一个课堂没讲过的 Swiper 能力加上去：keyboard 键盘控制 / mousewheel 滚轮 / zoom 双击缩放 / <b>parallax 视差</b>，任选其一；<br><br>
+      <b>提交物：</b>能运行的页面 + 与 AI 的关键对话记录（提示词 + 重要往返）。<br>
+      <b>答辩四连问：</b>这段代码什么意思？AI 第一次给的哪里不对、你改了什么？新参数的作用？现场把 delay 改成指定值并解释预期变化。
+    </div>
+    <p style="font-size:13px;color:#6b7280">我选的超纲能力：<b>parallax 视差</b>（拖动时图片与文字以不同速度错位移动，产生空间层次）。</p>
+  </div>
+
+  <!-- 展品 ① 爱达魔都号 -->
+  <div class="card">
+    <h2><span class="no">🛳️</span>展品 ①：爱达·魔都号（AI 生成图）</h2>
+    <p style="font-size:14px;color:#374151">用 AI 文生图生成横版 16:9 邮轮图，保存为 <code>swiper-imgs/modu_1.jpg</code>（站内相对路径，避免磁盘路径 / <code>..</code> 伪路径导致的 404）。slide 结构与前五件完全一致：<code>img + .wy-cap（h3 标题 + p 描述）</code>。</p>
+    <div class="exhibit">
+      <img src="swiper-imgs/modu_1.jpg" alt="爱达魔都号 AI 生成图">
+      <div class="meta">
+        <p><b>展品名：</b>爱达·魔都号（Adora Magic City）</p>
+        <p><b>身份：</b>首艘国产大型邮轮</p>
+        <p><b>里程碑：</b>2024 年 1 月首航</p>
+        <p><b>图片规格：</b>AI 生成 · 横版 16:9 · swiper-imgs/modu_1.jpg</p>
+        <p><b>slide 文案：</b>「2024 年 1 月首航 · 首艘国产大型邮轮」</p>
+      </div>
+    </div>
+<pre class="code"><span class="cm">&lt;!-- 在 #wySw1 的 swiper-wrapper 里，天眼之后新增第六张 --&gt;</span>
+&lt;<span class="kw">div</span> <span class="kw">class</span>=<span class="str">"swiper-slide"</span>&gt;
+  &lt;<span class="kw">img</span> <span class="kw">src</span>=<span class="str">"swiper-imgs/modu_1.jpg"</span> <span class="kw">alt</span>=<span class="str">"爱达魔都号"</span>&gt;
+  &lt;<span class="kw">div</span> <span class="kw">class</span>=<span class="str">"wy-cap"</span>&gt;
+    &lt;<span class="kw">h3</span>&gt;爱达·魔都号&lt;/<span class="kw">h3</span>&gt;
+    &lt;<span class="kw">p</span>&gt;2024 年 1 月首航 · 首艘国产大型邮轮&lt;/<span class="kw">p</span>&gt;
+  &lt;/<span class="kw">div</span>&gt;
+&lt;/<span class="kw">div</span>&gt;</pre>
+  </div>
+
+  <!-- 向 AI 追问 第1轮：AI 只给参数，没效果 -->
+  <div class="card">
+    <h2><span class="no">❓</span>向 AI 追问 · 第 1 轮（AI 只给了参数，结果没效果）</h2>
+    <span class="label me">🧑‍🎓 我问 AI</span>
+    <div class="prompt">我用的是 Swiper 11，想给轮播加"视差"效果，就是拖动的时候里面的图片和文字能以不同速度移动，应该怎么写？</div>
+
+    <span class="label ai">🤖 AI 回答（第一次）</span>
+    <div class="answer">很简单，初始化时加一个参数就行：
+<pre class="code"><span class="kw">new</span> <span class="fn">Swiper</span>(<span class="str">'.mySwiper'</span>, {
+  <span class="kw">parallax</span>: <span class="kw">true</span>   <span class="cm">// 开启视差</span>
+});</pre>
+加上 <code>parallax: true</code> 就有视差效果了。</div>
+
+    <span class="label fail">❌ 实际结果：没效果</span>
+    <div class="fail-box">我把 <code>parallax: true</code> 粘进去，拖了好几下 —— 图片和文字<b>还是一起平移</b>，跟没开一模一样，完全看不出视差。AI 给的代码"看起来对"，但跑起来没反应。</div>
+  </div>
+
+  <!-- 向 AI 追问 第2轮：补上 data 属性，生效 -->
+  <div class="card">
+    <h2><span class="no">❓</span>向 AI 追问 · 第 2 轮（追问后补上属性，终于生效）</h2>
+    <span class="label me">🧑‍🎓 我问 AI</span>
+    <div class="prompt">我加了 parallax:true，但是拖动的时候完全没效果，图片和文字还是一起动，跟没开一样。是不是漏了什么？能给我一个能直接跑起来的完整例子吗？</div>
+
+    <span class="label ai">🤖 AI 回答（修正后）</span>
+    <div class="answer">抱歉，光开 <code>parallax: true</code> 还不够 —— 你还得在<b>想要视差的子元素</b>上加 <code>data-swiper-parallax</code> 属性，值是位移量（数字=px，百分号=相对元素自身宽度）。Swiper 只对带这个属性的元素计算位移。完整例子：
+<pre class="code">&lt;<span class="kw">div</span> <span class="kw">class</span>=<span class="str">"swiper-slide"</span>&gt;
+  &lt;<span class="kw">img</span> <span class="kw">src</span>=<span class="str">"a.jpg"</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"-10%"</span>&gt;   <span class="cm">// 图片反向慢移</span>
+  &lt;<span class="kw">div</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"30%"</span>&gt;标题文字&lt;/<span class="kw">div</span>&gt;  <span class="cm">// 文字同向快移</span>
+&lt;/<span class="kw">div</span>&gt;
+
+<span class="kw">new</span> <span class="fn">Swiper</span>(<span class="str">'.mySwiper'</span>, { <span class="kw">parallax</span>: <span class="kw">true</span> });</pre>
+这样图片和标题就会以不同速度错位移动，视差就出来了。</div>
+
+    <span class="label ok">✅ 我的修正：补上 data-swiper-parallax 后生效</span>
+    <div class="note">
+      <b>我改了什么：</b>给 <code>#wySw1</code> 里<b>每一张 slide</b> 的 <code>img</code> 加 <code>data-swiper-parallax="-10%"</code>（图片反向慢移，像远景），给 <code>.wy-cap</code> 加 <code>data-swiper-parallax="30%"</code>（标题同向快移，像近景）。再拖 —— 图片和标题明显以不同速度移动，层次出来了。<br>
+      <b>根因：</b><code>parallax: true</code> 只是"总开关"，Swiper 还需要靠 <code>data-swiper-parallax</code> 属性去定位"该移动谁、移多少"。没有属性 = 没有目标 = 白开。这一步是我自己<b>发现问题 → 追问 AI → 读懂原因 → 动手补上</b>的，不是照搬。
+    </div>
+  </div>
+
+  <!-- 我的实现代码 -->
+  <div class="card">
+    <h2><span class="no">💻</span>我的实现：完整代码</h2>
+    <p style="font-size:14px;color:#374151">在 <code>swiper-task.html</code> 的 <code>#wySw1</code>（光影展主轮播）上做了两处改动：</p>
+    <h3>① HTML：第六张 slide + 视差标记</h3>
+<pre class="code"><span class="cm">&lt;!-- 前五张结构相同，均补上 data-swiper-parallax；这里展示天眼 + 新增的魔都号 --&gt;</span>
+&lt;<span class="kw">div</span> <span class="kw">class</span>=<span class="str">"swiper-slide"</span>&gt;
+  &lt;<span class="kw">img</span> <span class="kw">src</span>=<span class="str">"swiper-imgs/fast_1.jpg"</span> <span class="kw">alt</span>=<span class="str">"中国天眼"</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"-10%"</span>&gt;
+  &lt;<span class="kw">div</span> <span class="kw">class</span>=<span class="str">"wy-cap"</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"30%"</span>&gt;&lt;<span class="kw">h3</span>&gt;中国天眼 FAST&lt;/<span class="kw">h3</span>&gt;&lt;<span class="kw">p</span>&gt;500 米口径…&lt;/<span class="kw">p</span>&gt;&lt;/<span class="kw">div</span>&gt;
+&lt;/<span class="kw">div</span>&gt;
+<span class="cm">&lt;!-- 第六件展品：爱达·魔都号 --&gt;</span>
+&lt;<span class="kw">div</span> <span class="kw">class</span>=<span class="str">"swiper-slide"</span>&gt;
+  &lt;<span class="kw">img</span> <span class="kw">src</span>=<span class="str">"swiper-imgs/modu_1.jpg"</span> <span class="kw">alt</span>=<span class="str">"爱达魔都号"</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"-10%"</span>&gt;
+  &lt;<span class="kw">div</span> <span class="kw">class</span>=<span class="str">"wy-cap"</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"30%"</span>&gt;&lt;<span class="kw">h3</span>&gt;爱达·魔都号&lt;/<span class="kw">h3</span>&gt;&lt;<span class="kw">p</span>&gt;2024 年 1 月首航 · 首艘国产大型邮轮&lt;/<span class="kw">p</span>&gt;&lt;/<span class="kw">div</span>&gt;
+&lt;/<span class="kw">div</span>&gt;</pre>
+    <h3>② JS：初始化开启 parallax</h3>
+<pre class="code"><span class="cm">// 演示一：最小轮播（任务三 · 开启 parallax 视差）</span>
+<span class="kw">new</span> <span class="fn">Swiper</span>(<span class="str">'#wySw1'</span>, {
+  <span class="kw">speed</span>: <span class="num">500</span>,
+  <span class="kw">parallax</span>: <span class="kw">true</span>   <span class="cm">// 总开关：开启视差模块</span>
+});</pre>
+  </div>
+
+  <!-- 验证结果 -->
+  <div class="card">
+    <h2><span class="no">✅</span>验证结果（粘进页面实测）</h2>
+    <table>
+      <tr><th>检查项</th><th>结果</th><th>证据</th></tr>
+      <tr><td>光影展有 6 张 slide</td><td class="ok">通过</td><td>#wySw1 .swiper-slide 共 6 个</td></tr>
+      <tr><td>第六张「爱达·魔都号」显示</td><td class="ok">通过</td><td>modu_1.jpg 加载成功（HTTP 200），h3 文案正确</td></tr>
+      <tr><td>parallax 生效</td><td class="ok">通过</td><td>拖动时 img 与 .wy-cap 的 transform:translate3d 数值不同（错位移动）</td></tr>
+      <tr><td>data-swiper-parallax 属性存在</td><td class="ok">通过</td><td>6 张 slide 的 img 均带 -10%，.wy-cap 均带 30%</td></tr>
+      <tr><td>第一张对比（AI 第一次给的版本）</td><td class="no">不通过</td><td>只有 parallax:true、无 data 属性 → 拖动无任何 transform 差异（已修正）</td></tr>
+      <tr><td>控制台报错</td><td class="ok">无</td><td>console 为空</td></tr>
+    </table>
+  </div>
+
+  <!-- Live 演示 + 答辩互动：改 delay -->
+  <div class="card">
+    <h2><span class="no">▶</span>Live 验证：6 件展品 + 视差（可截图 / 可改 delay）</h2>
+    <p style="font-size:13.5px;color:#374151">下面这个轮播用的就是上面的配置：6 张图（含爱达·魔都号）+ <code>parallax:true</code> + <code>autoplay</code>。<b>拖一拖</b>看图片和标题错位移动的视差；底部按钮回答答辩最后一问：<b>现场把 delay 改成指定值</b>，看翻页快慢怎么变。</p>
+    <div class="tip">
+      <b>delay 是什么？</b><code>autoplay: { delay: 3000 }</code> 里的 delay = 自动播放的停留间隔，单位<b>毫秒</b>。delay 越小 → 翻页越快；delay 越大 → 每张停留越久。
+    </div>
+    <div class="demo">
+      <span class="demo-tag">🎛️ 演示 · 光影展 + 视差</span>
+      <div class="swiper" id="parallaxDemo">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide"><img src="swiper-imgs/tiangong_1.jpg" alt="天宫空间站" data-swiper-parallax="-10%"><div class="cap" data-swiper-parallax="30%"><h3>天宫空间站</h3><p>2022 年全面建成 · 中国人的太空家园</p></div></div>
+          <div class="swiper-slide"><img src="swiper-imgs/fuxing_1.jpg" alt="复兴号动车组" data-swiper-parallax="-10%"><div class="cap" data-swiper-parallax="30%"><h3>复兴号动车组</h3><p>350 km/h · 世界商业运营最高时速</p></div></div>
+          <div class="swiper-slide"><img src="swiper-imgs/c919_1.jpg" alt="C919大飞机" data-swiper-parallax="-10%"><div class="cap" data-swiper-parallax="30%"><h3>C919 大飞机</h3><p>2023 年商业首航 · 国产干线客机翱翔蓝天</p></div></div>
+          <div class="swiper-slide"><img src="swiper-imgs/fendouzhe_1.jpg" alt="奋斗者号" data-swiper-parallax="-10%"><div class="cap" data-swiper-parallax="30%"><h3>奋斗者号</h3><p>10909 米 · 触碰地球第四极马里亚纳海沟</p></div></div>
+          <div class="swiper-slide"><img src="swiper-imgs/fast_1.jpg" alt="中国天眼" data-swiper-parallax="-10%"><div class="cap" data-swiper-parallax="30%"><h3>中国天眼 FAST</h3><p>500 米口径 · 世界最大单口径射电望远镜</p></div></div>
+          <div class="swiper-slide"><img src="swiper-imgs/modu_1.jpg" alt="爱达魔都号" data-swiper-parallax="-10%"><div class="cap" data-swiper-parallax="30%"><h3>爱达·魔都号</h3><p>2024 年 1 月首航 · 首艘国产大型邮轮</p></div></div>
+        </div>
+        <div class="swiper-pagination" id="demoPag3"></div>
+      </div>
+      <div class="demo-ctrl">
+        <button id="btn3000" class="on">delay = 3000ms（默认）</button>
+        <button id="btn1500">现场改成 1500ms</button>
+        <button id="btn5000">现场改成 5000ms</button>
+      </div>
+      <p class="cur">当前 autoplay.delay = <span id="curDelay">3000</span> ms（每张停留 <span id="curSec">3.0</span> 秒）</p>
+      <p class="cur">视差标记：img=data-swiper-parallax="-10%"（远景慢移） · 标题=data-swiper-parallax="30%"（近景快移）</p>
+    </div>
+  </div>
+
+  <!-- 答辩四连问准备 -->
+  <div class="card">
+    <h2><span class="no">🎤</span>答辩四连问准备</h2>
+    <div class="defense">
+      <p class="q"><b>Q1：这段代码什么意思？</b><br>
+      A：两层意思。<br>
+      &nbsp;&nbsp;• <code>new Swiper('#wySw1', { speed:500, parallax:true })</code> —— 初始化光影展轮播，<code>speed:500</code> 是切换动画 500ms，<code>parallax:true</code> 是开启视差模块的总开关。<br>
+      &nbsp;&nbsp;• slide 里的 <code>data-swiper-parallax="-10%" / "30%"</code> —— 标记哪些子元素要参与视差、以及位移幅度。拖动时 Swiper 根据进度给这些元素加 <code>transform: translate3d(...)</code>，让它们和 slide 本体以不同速度移动，产生前后层次。</p>
+
+      <p class="q"><b>Q2：AI 第一次给的哪里不对？你改了什么？</b><br>
+      A：AI 第一次只给了 <code>parallax: true</code> 这一个参数，说"加上就有视差"。但<b>漏掉了关键前提</b>：必须在 slide 的子元素上加 <code>data-swiper-parallax</code> 属性，Swiper 才知道"移动谁、移多少"。结果我粘进去完全没效果，图片文字一起平移。<br>
+      &nbsp;&nbsp;我没有直接信，而是自己拖动验证发现不对 → 回去追问 AI"为什么没效果" → AI 才补充要加 <code>data-swiper-parallax</code> 属性 → 我给每张 slide 的 img 加 <code>-10%</code>、给标题加 <code>30%</code>，再拖就生效了。<b>这一步是"验证→发现问题→追问→修正"，不是无脑照搬。</b></p>
+
+      <p class="q"><b>Q3：新参数（parallax / data-swiper-parallax）的作用？</b><br>
+      A：<br>
+      &nbsp;&nbsp;• <code>parallax: true</code> —— 视差总开关，让 Swiper 启动视差计算逻辑。<br>
+      &nbsp;&nbsp;• <code>data-swiper-parallax</code> 的<b>值</b> —— 位移幅度：<b>正数</b>=顺着 slide 滑动方向多移（近景快），<b>负数</b>=反着移（远景慢）；纯数字单位是 <b>px</b>，带 <b>%</b> 相对元素自身宽度。值越大视差越强。我给图片 <code>-10%</code>（远景）、标题 <code>30%</code>（近景），一快一慢就有空间感。</p>
+
+      <p class="q"><b>Q4：现场把 delay 改成指定值，解释预期变化？</b><br>
+      A：<code>delay</code> 在 <code>autoplay:{ delay: 毫秒 }</code> 里，是自动播放每张的停留时间。<br>
+      &nbsp;&nbsp;• 改<b>小</b>（如 3000→1500）：翻页更快，画面更紧凑、更"动感"，但每张看得不仔细；<br>
+      &nbsp;&nbsp;• 改<b>大</b>（如 3000→5000）：每张停留更久，观众看得清楚，但节奏变慢；<br>
+      &nbsp;&nbsp;• 设成 <code>0</code>：会不间断连续切换（几乎不停留），一般不这么用。<br>
+      &nbsp;&nbsp;（点上面三个按钮可实时验证：1500 明显翻得快，5000 明显停得久。）</p>
+    </div>
+  </div>
+
+  <footer>任务三 · 加展品 + parallax 视差 · 用 AI 协作完成超纲功能 + 技术表达</footer>
+</div>
+
+<script>
+  // 光影展 + 视差 演示；delay 可调，用于答辩"现场改 delay"
+  function buildParallaxConfig(delay){
+    return {
+      loop: true,
+      speed: 600,
+      parallax: true,
+      grabCursor: true,
+      autoplay: { delay: delay, disableOnInteraction: false },
+      pagination: { el: '#demoPag3', clickable: true }
+    };
+  }
+  var demo = new Swiper('#parallaxDemo', buildParallaxConfig(3000));
+
+  function setDelay(delay){
+    // 改 autoplay.delay：先停掉旧实例，按新 delay 重建
+    demo.destroy(true, true);
+    demo = new Swiper('#parallaxDemo', buildParallaxConfig(delay));
+    document.getElementById('curDelay').textContent = delay;
+    document.getElementById('curSec').textContent = (delay / 1000).toFixed(1);
+  }
+  function setOn(id){
+    ['btn3000','btn1500','btn5000'].forEach(function(b){ document.getElementById(b).classList.remove('on'); });
+    document.getElementById(id).classList.add('on');
+  }
+  document.getElementById('btn3000').addEventListener('click', function(){ setOn('btn3000'); setDelay(3000); });
+  document.getElementById('btn1500').addEventListener('click', function(){ setOn('btn1500'); setDelay(1500); });
+  document.getElementById('btn5000').addEventListener('click', function(){ setOn('btn5000'); setDelay(5000); });
+</script>
+</body>
+</html>

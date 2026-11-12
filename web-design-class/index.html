@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《高级网页设计》课堂实践</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: #ffffff;
+    color: #1f2937;
+    min-height: 100vh;
+  }
+
+  /* 头部 */
+  header {
+    background: linear-gradient(135deg, #0f2b5b, #1d5bbf);
+    color: #fff;
+    padding: 48px 24px;
+    text-align: center;
+  }
+  header .badge {
+    display: inline-block;
+    padding: 5px 16px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.3);
+    font-size: 13px;
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+  }
+  header h1 { font-size: 32px; letter-spacing: 2px; }
+  header h1 b { color: #ffd166; }
+  header p { margin-top: 10px; font-size: 14px; color: #d9e3f5; }
+
+  /* 主体 */
+  main { max-width: 960px; margin: 0 auto; padding: 40px 20px 60px; }
+  .sec-title { font-size: 18px; color: #0f2b5b; margin-bottom: 18px; padding-left: 12px; border-left: 4px solid #1d5bbf; }
+
+  /* 导航卡片网格 */
+  .nav-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  .nav-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: #fff;
+    border: 1px solid #e8ecf5;
+    border-radius: 14px;
+    padding: 24px;
+    transition: all .22s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .nav-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(15, 43, 91, .15);
+    border-color: #1d5bbf;
+  }
+  .nav-card .num {
+    display: inline-block;
+    width: 34px; height: 34px;
+    line-height: 34px;
+    text-align: center;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #0f2b5b, #1d5bbf);
+    color: #fff;
+    font-weight: bold;
+    margin-bottom: 12px;
+  }
+  .nav-card h3 { font-size: 17px; color: #0f2b5b; margin-bottom: 6px; }
+  .nav-card p { font-size: 13px; color: #6b7280; line-height: 1.7; }
+  .nav-card .tag {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .tag-placeholder { background: #f3f4f6; color: #9ca3af; }
+  .tag-game { background: #fef3c7; color: #b45309; }
+  .tag-done { background: #dcfce7; color: #15803d; }
+  .nav-card .arrow {
+    position: absolute;
+    right: 18px; top: 50%;
+    transform: translateY(-50%);
+    color: #cbd5e1;
+    font-size: 20px;
+    transition: all .22s;
+  }
+  .nav-card:hover .arrow { color: #1d5bbf; right: 14px; }
+
+  footer { text-align: center; padding: 24px; color: #9ca3af; font-size: 13px; border-top: 1px solid #f3f4f6; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="badge">高 级 网 页 设 计 · 课 堂 实 践</span>
+  <h1>《高级网页设计》<b>课堂实践</b></h1>
+  <p>学生：马奔 ｜ 2026-2027 学年第一学期</p>
+</header>
+
+<main>
+  <h2 class="sec-title">实践项目导航</h2>
+  <div class="nav-grid">
+
+    <a class="nav-card" href="html-basic.html">
+      <span class="num">1</span>
+      <h3>HTML 基础</h3>
+      <p>网页结构搭建：标题、段落、列表、链接、图片等基础标签实践。</p>
+      <span class="tag tag-placeholder">框架占位</span>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="nav-card" href="self-intro.html">
+      <span class="num">2</span>
+      <h3>自我介绍网页</h3>
+      <p>个人介绍页面：关于我、兴趣爱好、学习目标与个人格言。</p>
+      <span class="tag tag-placeholder">框架占位</span>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="nav-card" href="box-model.html">
+      <span class="num">3</span>
+      <h3>层叠与继承 + 盒模型</h3>
+      <p>CSS 层叠规则、继承机制，以及 padding / border / margin 盒模型示意。</p>
+      <span class="tag tag-placeholder">框架占位</span>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="nav-card" href="image-text.html">
+      <span class="num">4</span>
+      <h3>图文列表</h3>
+      <p>上图下文 + 图上叠加文字的图文混排列表布局实践。</p>
+      <span class="tag tag-placeholder">框架占位</span>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="nav-card" href="catch-ball.html">
+      <span class="num">5</span>
+      <h3>CSS3 + animation · 抓小球小游戏</h3>
+      <p>2 分钟限时抓小球：点中 +2 分，点空 -1 分，可玩的完整小游戏。</p>
+      <span class="tag tag-game">完整可玩</span>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="nav-card" href="task1.html">
+      <span class="num">6</span>
+      <h3>任务一 · 提示词对比验证</h3>
+      <p>用提示词让 AI 生成 Swiper 配置，两轮迭代 + 实测验证，含 live 演示。</p>
+      <span class="tag tag-done">完整内容</span>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="nav-card" href="task2.html">
+      <span class="num">7</span>
+      <h3>任务二 · Swiper 轮播组件练习</h3>
+      <p>自学 Swiper 第 7 种 effect：creative 电影墙，prev/next 拆解 + 可调角度演示。</p>
+      <span class="tag tag-done">完整内容</span>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="nav-card" href="task3.html">
+      <span class="num">8</span>
+      <h3>任务三 · 加展品 + parallax 视差</h3>
+      <p>新增第六件展品爱达·魔都号，叠加 parallax 视差，踩坑修正 AI 首答，delay 可调。</p>
+      <span class="tag tag-done">完整内容</span>
+      <span class="arrow">→</span>
+    </a>
+
+  </div>
+</main>
+
+<footer>《高级网页设计》课堂实践 · 马奔 · 2026-2027-1</footer>
+
+</body>
+</html>

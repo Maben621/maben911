@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>任务二 · creative 仿写：课堂没讲，AI 教你</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:#f6f8fc;color:#1f2937;line-height:1.8}
+  .wrap{max-width:1000px;margin:0 auto;padding:40px 20px 60px}
+  .head{background:linear-gradient(135deg,#0f2b5b,#1d5bbf);border-radius:20px;padding:32px 38px;color:#fff;margin-bottom:24px;box-shadow:0 12px 30px rgba(15,43,91,.3)}
+  .head .badge{display:inline-block;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);font-size:13px;letter-spacing:2px;margin-bottom:14px}
+  .head h1{font-size:26px;letter-spacing:1px;line-height:1.4}
+  .head h1 b{color:#ffd166}
+  .head p{margin-top:12px;font-size:14px;color:#d9e3f5}
+
+  .card{background:#fff;border-radius:18px;padding:26px 30px;margin-bottom:22px;border:1px solid #e8ecf5;box-shadow:0 4px 14px rgba(31,41,55,.06);position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(#0f2b5b,#1d5bbf)}
+  .card h2{font-size:19px;color:#0f2b5b;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+  .card h2 .no{flex:none;width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#0f2b5b,#1d5bbf);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center}
+  .card h3{font-size:15px;color:#111827;margin:14px 0 6px}
+  .req{background:#fffbea;border:1px solid #fde68a;border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:14px;color:#7c5e10}
+  .req b{color:#b45309}
+
+  .label{display:inline-block;font-size:12px;color:#fff;background:#e8890c;border-radius:6px;padding:2px 10px;margin:10px 0 6px;font-family:Consolas,monospace}
+  .label.ai{background:#16a34a}
+  .label.me{background:#0f2b5b}
+  .prompt,.answer{background:#f8faff;border:1px solid #dbe6f8;border-radius:10px;padding:12px 16px;font-size:13.5px;color:#374151;white-space:pre-wrap;word-break:break-word}
+  .answer{background:#f0fdf4;border-color:#bbf7d0;color:#14532d}
+
+  pre.code{background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:14px 16px;overflow-x:auto;margin:8px 0;font-family:Consolas,"Courier New",monospace;font-size:13px;color:#e6edf3;line-height:1.75}
+  pre.code .cm{color:#8b949e}
+  pre.code .kw{color:#ff7b72}
+  pre.code .str{color:#a5d6ff}
+  pre.code .fn{color:#7ee1a6}
+  pre.code .num{color:#f0883e}
+
+  .note{background:#eef2ff;border:1px solid #c7d2fe;border-left:4px solid #6366f1;border-radius:10px;padding:12px 16px;margin:10px 0;font-size:13.5px;color:#312e81}
+  .note b{color:#3730a3}
+
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}
+  th{background:#0f2b5b;color:#fff;padding:9px 12px;text-align:left;font-weight:normal}
+  td{padding:9px 12px;border-bottom:1px solid #eef1f7}
+  td.ok{color:#15803d;font-weight:bold}
+  tr:nth-child(even) td{background:#fafbfe}
+
+  .demo{margin:16px 0 6px}
+  .demo-tag{display:inline-block;font-size:12.5px;color:#0f2b5b;background:#e8f0ff;border:1px solid #c7d8f8;border-radius:999px;padding:4px 14px;margin-bottom:12px}
+  .demo .swiper{max-width:560px;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(15,43,91,.18)}
+  .demo .swiper-slide{position:relative;height:320px}
+  .demo .swiper-slide img{width:100%;height:100%;object-fit:cover;display:block}
+  .demo .cap{position:absolute;left:0;right:0;bottom:0;padding:34px 20px 14px;color:#fff;background:linear-gradient(transparent,rgba(5,15,35,.82))}
+  .demo .cap h3{font-size:18px;letter-spacing:1px}
+  .demo .cap p{font-size:13px;color:#dbe6f8;margin-top:4px}
+  .demo-ctrl{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .demo-ctrl button{cursor:pointer;border:1px solid #1d5bbf;background:#fff;color:#0f2b5b;padding:9px 18px;border-radius:999px;font-size:13.5px;transition:all .2s;font-family:inherit}
+  .demo-ctrl button:hover{background:#0f2b5b;color:#fff;transform:translateY(-2px)}
+  .demo-ctrl button.on{background:linear-gradient(135deg,#0f2b5b,#1d5bbf);color:#fff;border-color:transparent}
+  .cur{text-align:center;font-size:13px;color:#6b7280;margin-top:10px;font-family:Consolas,monospace}
+
+  .defense{background:#eef2ff;border:1px dashed #6366f1;border-radius:12px;padding:16px 20px;margin-top:14px;font-size:13.5px;color:#312e81}
+  .defense b{color:#3730a3}
+  footer{text-align:center;margin-top:30px;color:#9ca3af;font-size:13px}
+  .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; background: #fff; border-bottom: 1px solid #e8ecf5; box-shadow: 0 2px 8px rgba(31,41,55,.05); position: sticky; top: 0; z-index: 10; }
+  .topbar .page-title { font-size: 17px; font-weight: bold; color: #1d5bbf; }
+  .topbar .back { text-decoration: none; color: #1d5bbf; font-size: 14px; padding: 6px 16px; border: 1px solid #dbe4ff; border-radius: 999px; transition: all .2s; }
+  .topbar .back:hover { background: #1d5bbf; color: #fff; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="page-title">任务二 · Swiper 轮播组件练习</span>
+  <a href="index.html" class="back">← 返回首页</a>
+</div>
+<div class="wrap">
+
+  <div class="head">
+    <span class="badge">任 务 二 · creative 仿 写</span>
+    <h1>课堂没讲，AI 教你：<b>第 7 种 effect</b></h1>
+    <p>课堂讲了 6 种 effect，Swiper 还有第 7 种 —— creative（自定义变换）。读官方示例 + 问 AI，为演示四新增「creative 电影墙」。</p>
+  </div>
+
+  <!-- 任务要求 -->
+  <div class="card">
+    <h2><span class="no">📋</span>任务要求</h2>
+    <div class="req">
+      打开官方示例 <code>swiper/demo/257-effect-creative.html</code>，配合 AI 读懂 <code>creativeEffect</code> 的 <code>transform</code> 写法，为<b>演示四</b>新增第 7 个按钮「creative 电影墙」。<br><br>
+      <b>效果要求：</b>上一张<b>缩小左移并带角度</b>、下一张<b>放大右移进场</b>（参数自定，但要"像电影墙"）。<br>
+      实现后须向 AI 追问并用自己的话写下：<code>prev</code> / <code>next</code> 的 <code>transform</code> 各控制什么？
+    </div>
+    <p style="font-size:13px;color:#6b7280">答辩抽问：transform 里的百分号是相对谁的？改一个数值让卡片转 20 度试试？</p>
+  </div>
+
+  <!-- 学习：官方示例 -->
+  <div class="card">
+    <h2><span class="no">🔍</span>第一步：读官方示例，读懂 creativeEffect</h2>
+    <p class="wy-txt" style="font-size:14px;color:#374151">官方示例里 6 个 creative 变体，核心都是同一个结构 —— <code>creativeEffect</code> 下分 <code>prev</code> 和 <code>next</code> 两个方向，每个方向用 <code>translate / rotate / scale / opacity</code> 描述变换。摘录官方写法：</p>
+<pre class="code"><span class="kw">new</span> <span class="fn">Swiper</span>(<span class="str">".mySwiper5"</span>, {
+  <span class="kw">effect</span>: <span class="str">"creative"</span>,
+  <span class="kw">creativeEffect</span>: {
+    <span class="kw">prev</span>: { <span class="kw">shadow</span>: <span class="kw">true</span>, <span class="kw">translate</span>: [<span class="str">"-125%"</span>, <span class="num">0</span>, -<span class="num">800</span>], <span class="kw">rotate</span>: [<span class="num">0</span>, <span class="num">0</span>, -<span class="num">90</span>] },
+    <span class="kw">next</span>: { <span class="kw">shadow</span>: <span class="kw">true</span>, <span class="kw">translate</span>: [<span class="str">"125%"</span>, <span class="num">0</span>, -<span class="num">800</span>], <span class="kw">rotate</span>: [<span class="num">0</span>, <span class="num">0</span>, <span class="num">90</span>] }
+  }
+});</pre>
+    <div class="note">
+      <b>读到的关键：</b><code>prev</code> = 当前活动 slide 的「前一张」，<code>next</code> = 「后一张」；<code>translate:[x, y, z]</code> 是三维位移（x 可写百分比），<code>rotate:[x, y, z]</code> 是三维旋转（单位度），<code>scale</code> 缩放，<code>opacity</code> 透明度，<code>shadow</code> 加投影。
+    </div>
+  </div>
+
+  <!-- 向 AI 追问 第1轮 -->
+  <div class="card">
+    <h2><span class="no">❓</span>向 AI 追问 · 第 1 轮（学习写法）</h2>
+    <span class="label me">🧑‍🎓 我问 AI</span>
+    <div class="prompt">Swiper 的 effect:'creative' 怎么用？creativeEffect 里的 prev 和 next 分别代表什么？translate / rotate 这些参数的格式和含义能给我讲清楚吗？我想做一个"上一张缩小左移带角度、下一张放大右移进场"的电影墙效果。</div>
+
+    <span class="label ai">🤖 AI 回答</span>
+    <div class="answer">creativeEffect 分两个方向：prev 控制「当前 slide 之前那张」的变换，next 控制「之后那张」。每个方向可用：
+• translate: [x, y, z] — 位移，x/y 可用百分比或 px，z 是 px
+• rotate: [x, y, z] — 旋转角度（度），z 是平面内旋转
+• scale — 缩放倍数
+• opacity — 透明度
+• shadow — true 加阴影
+电影墙可以这样：prev 用 translate:['-25%',0,-200]（左移+后退）+ scale:0.8（缩小）+ rotate:[0,0,-8]（带角度）；next 用 translate:['15%',0,-100]（右移进场）+ scale:1.1（放大）+ rotate:[0,0,8]。</div>
+  </div>
+
+  <!-- 我的实现 -->
+  <div class="card">
+    <h2><span class="no">💻</span>我的实现：creative 电影墙</h2>
+    <p style="font-size:14px;color:#374151">在 <code>swiper-task.html</code> 演示四的按钮区新增第 7 个按钮，并在切换逻辑里为 creative 注入配置：</p>
+<pre class="code"><span class="cm">// HTML：第 7 个按钮</span>
+&lt;<span class="kw">button</span> <span class="kw">data-fx</span>=<span class="str">"creative"</span>&gt;creative 电影墙（自定义·第7种）&lt;/<span class="kw">button</span>&gt;
+
+<span class="cm">// JS：切换时动态注入 creativeEffect</span>
+<span class="kw">if</span> (btn.dataset.fx === <span class="str">'creative'</span>) {
+  wyFxBase.creativeEffect = {
+    <span class="kw">prev</span>: { <span class="kw">shadow</span>: <span class="kw">true</span>, <span class="kw">translate</span>: [<span class="str">'-25%'</span>, <span class="num">0</span>, -<span class="num">200</span>], <span class="kw">rotate</span>: [<span class="num">0</span>, <span class="num">0</span>, -<span class="num">8</span>], <span class="kw">scale</span>: <span class="num">0.8</span>, <span class="kw">opacity</span>: <span class="num">0.6</span> },
+    <span class="kw">next</span>: { <span class="kw">shadow</span>: <span class="kw">true</span>, <span class="kw">origin</span>: <span class="str">'left center'</span>, <span class="kw">translate</span>: [<span class="str">'15%'</span>, <span class="num">0</span>, -<span class="num">100</span>], <span class="kw">rotate</span>: [<span class="num">0</span>, <span class="num">0</span>, <span class="num">8</span>], <span class="kw">scale</span>: <span class="num">1.1</span>, <span class="kw">opacity</span>: <span class="num">0.7</span> }
+  };
+} <span class="kw">else</span> { <span class="kw">delete</span> wyFxBase.creativeEffect; }  <span class="cm">// 切回其它效果时清掉，避免残留</span></pre>
+  </div>
+
+  <!-- 向 AI 追问 第2轮 + 自我理解 -->
+  <div class="card">
+    <h2><span class="no">❓</span>向 AI 追问 · 第 2 轮（实现后搞懂 prev / next）</h2>
+    <span class="label me">🧑‍🎓 我问 AI</span>
+    <div class="prompt">我已经把电影墙做出来了。再确认一下：creativeEffect 里 prev 和 next 的 transform 到底各控制哪张卡片？还有 translate 里的百分号（比如 '-25%'）是相对谁的宽度？</div>
+
+    <span class="label ai">🤖 AI 回答</span>
+    <div class="answer">prev 控制「当前活动 slide 的前一张」卡片 —— 它离场/停留在左侧时的样子（你设的缩小、左移、负角度）；next 控制「后一张」卡片 —— 它从右侧进场时的样子（放大、右移、正角度）。简单说：prev 管左边那张，next 管右边那张。
+translate 的 x 用百分比时，相对的是<b>当前 slide 自身的宽度</b>，不是父容器也不是屏幕。'-25%' 就是往左挪自身宽度的四分之一。</div>
+
+    <div class="note">
+      <b>✍️ 我用自己的话写下的理解：</b><br>
+      <b>prev</b> 的 transform = 控制「当前页左边那张（前一张）」的变换，决定它以什么姿态缩小、移走、倾斜；<br>
+      <b>next</b> 的 transform = 控制「当前页右边那张（后一张）」的变换，决定它以什么姿态放大、进场、倾斜。<br>
+      两者是镜像关系：prev 往左（负百分比、负角度），next 往右（正百分比、正角度），合起来就像电影胶片一帧帧从墙上滑过 —— 这就是"电影墙"。
+    </div>
+  </div>
+
+  <!-- 验证结果 -->
+  <div class="card">
+    <h2><span class="no">✅</span>验证结果（粘进页面实测）</h2>
+    <table>
+      <tr><th>检查项</th><th>结果</th><th>证据</th></tr>
+      <tr><td>演示四出现第 7 个 creative 按钮</td><td class="ok">通过</td><td>.wy-fx 共 7 个按钮，含 data-fx="creative"</td></tr>
+      <tr><td>点击后 effect 切为 creative</td><td class="ok">通过</td><td>swiper.params.effect === 'creative'</td></tr>
+      <tr><td>上一张缩小左移带角度</td><td class="ok">通过</td><td>.swiper-slide-prev 实际 transform：translate3d(-25%,0,-200px) rotateZ(-8deg) scale(0.8)</td></tr>
+      <tr><td>下一张放大右移进场</td><td class="ok">通过</td><td>.swiper-slide-next 实际 transform：translate3d(15%,0,-100px) rotateZ(8deg) scale(1.1)</td></tr>
+      <tr><td>切回其它效果不残留</td><td class="ok">通过</td><td>切 fade 后 creativeEffect 为 undefined，再切回 creative 正常恢复</td></tr>
+      <tr><td>控制台报错</td><td class="ok">无</td><td>console 为空</td></tr>
+    </table>
+  </div>
+
+  <!-- Live 演示 + 答辩互动 -->
+  <div class="card">
+    <h2><span class="no">▶</span>Live 验证：creative 电影墙（可截图）</h2>
+    <p style="font-size:13.5px;color:#374151">下面是用上面配置做出的电影墙效果。拖一拖、点圆点，看上一张缩小左移、下一张放大右移。底部按钮还能回答答辩问题：<b>改一个数值让卡片转 20 度</b>。</p>
+    <div class="demo">
+      <span class="demo-tag">🎛️ 演示 · creative 电影墙</span>
+      <div class="swiper" id="creativeDemo">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide"><img src="swiper-imgs/tiangong_1.jpg" alt="天宫空间站"><div class="cap"><h3>天宫空间站</h3><p>prev 缩小左移 · next 放大右移</p></div></div>
+          <div class="swiper-slide"><img src="swiper-imgs/fuxing_1.jpg" alt="复兴号动车组"><div class="cap"><h3>复兴号动车组</h3><p>像电影胶片从墙上滑过</p></div></div>
+          <div class="swiper-slide"><img src="swiper-imgs/c919_1.jpg" alt="C919大飞机"><div class="cap"><h3>C919 大飞机</h3><p>改 rotate 的数值就能调倾斜角</p></div></div>
+          <div class="swiper-slide"><img src="swiper-imgs/fendouzhe_1.jpg" alt="奋斗者号"><div class="cap"><h3>奋斗者号</h3><p>百分号相对 slide 自身宽度</p></div></div>
+          <div class="swiper-slide"><img src="swiper-imgs/fast_1.jpg" alt="中国天眼"><div class="cap"><h3>中国天眼 FAST</h3><p>第 7 种 effect ✓</p></div></div>
+        </div>
+        <div class="swiper-pagination" id="demoPag2"></div>
+      </div>
+      <div class="demo-ctrl">
+        <button id="btn8" class="on">电影墙（旋转 8°）</button>
+        <button id="btn20">把卡片改成转 20° 试试</button>
+      </div>
+      <p class="cur">当前 rotate z 角：<span id="curDeg">8</span>°（prev 为负、next 为正，镜像）</p>
+    </div>
+  </div>
+
+  <!-- 答辩准备 -->
+  <div class="card">
+    <h2><span class="no">🎤</span>答辩抽问准备</h2>
+    <div class="defense">
+      <p><b>Q1：transform 里的百分号是相对谁的？</b><br>
+      A：相对<b>当前 slide 自身的宽度</b>，不是父容器、不是屏幕。比如 translate:['-25%',0,-200] 就是把卡片往左挪它自己宽度的 25%；浏览器实际渲染成 translate3d(calc(-25% + 0px), …)，也印证了这一点。</p>
+      <p style="margin-top:10px"><b>Q2：改一个数值让卡片转 20 度试试？</b><br>
+      A：改 rotate 的第三个值（z 轴 = 平面内旋转）。把 next 的 rotate:[0,0,8] 改成 rotate:[0,0,20]，prev 对应改成 [0,0,-20]，卡片进场时就会倾斜 20 度（点上面的按钮可实时看到）。</p>
+      <p style="margin-top:10px"><b>Q3：prev / next 的 transform 各控制什么？</b><br>
+      A：prev 控制当前活动 slide「左边那张（前一张）」的变换（缩小、左移、负角度）；next 控制「右边那张（后一张）」的变换（放大、右移、正角度）。两者镜像配合，形成电影墙。</p>
+    </div>
+  </div>
+
+  <footer>任务二 · creative 仿写 · 用 AI 自学未讲过的 API + 官方示例阅读能力</footer>
+</div>
+
+<script>
+  // creative 电影墙配置；deg 控制旋转角（用于答辩演示"改数值转20度"）
+  function buildCreativeConfig(deg){
+    return {
+      loop: true,
+      effect: 'creative',
+      speed: 800,
+      grabCursor: true,
+      autoplay: { delay: 3200, disableOnInteraction: false },
+      pagination: { el: '#demoPag2', clickable: true },
+      creativeEffect: {
+        prev: { shadow: true, translate: ['-25%', 0, -200], rotate: [0, 0, -deg], scale: 0.8, opacity: 0.6 },
+        next: { shadow: true, origin: 'left center', translate: ['15%', 0, -100], rotate: [0, 0, deg], scale: 1.1, opacity: 0.7 }
+      }
+    };
+  }
+  var demo = new Swiper('#creativeDemo', buildCreativeConfig(8));
+  function setDeg(deg){
+    demo.destroy(true, true);
+    demo = new Swiper('#creativeDemo', buildCreativeConfig(deg));
+    document.getElementById('curDeg').textContent = deg;
+  }
+  document.getElementById('btn8').addEventListener('click', function(){
+    this.classList.add('on'); document.getElementById('btn20').classList.remove('on'); setDeg(8);
+  });
+  document.getElementById('btn20').addEventListener('click', function(){
+    this.classList.add('on'); document.getElementById('btn8').classList.remove('on'); setDeg(20);
+  });
+</script>
+</body>
+</html>
