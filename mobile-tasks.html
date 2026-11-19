@@ -107,6 +107,15 @@
     transform: translateY(-2px);
   }
 
+  /* ============ 演示录像 ============ */
+  .mb_video {
+    display: block;
+    width: 100%;
+    max-height: 70vh;
+    border-radius: 12px;
+    background: #000;
+  }
+
   /* ============ 任务卡片 ============ */
   .mb_card {
     margin-top: 22px;
@@ -378,6 +387,18 @@
       <a class="mb_action" href="index.html">返回首页</a>
     </div>
   </header>
+
+  <!-- ============ 演示录像 ============ -->
+  <section class="mb_card" id="video">
+    <div class="mb_card-head">
+      <h2>演示录像</h2>
+      <span class="mb_tag">屏幕录制</span>
+    </div>
+    <video class="mb_video" src="media/mobile-tasks-demo.mp4" controls playsinline preload="metadata"></video>
+    <p class="mb_lead" style="margin-top:14px;margin-bottom:0;">
+      四个任务的运行录像；手机端可直接点播放，电脑上建议全屏观看。
+    </p>
+  </section>
 
   <!-- ============ 任务一 ============ -->
   <section class="mb_card" id="task1">
