@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>按下 · 滑动 · 缩放 ｜ 四关答题与技术答辩</title>
+<!--
+  文件：mobile-tasks.html
+  说明：移动端触摸交互 · 四关答题与技术答辩（对应任务一~任务四）
+  作者：Ma Ben（马奔）
+  学号：24001010911
+-->
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: #f4f6fb;
+    color: #1f2937;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mb_wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 26px 18px 70px;
+  }
+
+  /* ============ 头部信息卡 ============ */
+  .mb_hero {
+    background: linear-gradient(135deg, #10224a 0%, #1d5bbf 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 34px 30px 30px;
+    box-shadow: 0 16px 40px rgba(16, 34, 74, .22);
+  }
+
+  .mb_badge {
+    display: inline-block;
+    padding: 5px 15px;
+    font-size: 12.5px;
+    letter-spacing: 2px;
+    color: #dce8ff;
+    background: rgba(255, 255, 255, .13);
+    border: 1px solid rgba(255, 255, 255, .32);
+    border-radius: 999px;
+  }
+
+  .mb_hero h1 {
+    margin: 16px 0 4px;
+    font-size: 34px;
+    letter-spacing: 3px;
+    line-height: 1.3;
+  }
+
+  .mb_hero h1 span {
+    display: block;
+    color: #ffd166;
+    font-size: 22px;
+    letter-spacing: 2px;
+    font-weight: normal;
+    margin-top: 6px;
+  }
+
+  .mb_hero p {
+    margin-top: 14px;
+    font-size: 14px;
+    color: #d6e2f8;
+    max-width: 760px;
+  }
+
+  .mb_meta {
+    margin-top: 14px;
+    font-size: 13px;
+    color: #a9c2ea;
+  }
+
+  .mb_meta b {
+    color: #fff;
+  }
+
+  .mb_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .mb_action {
+    padding: 9px 18px;
+    font-size: 13.5px;
+    text-decoration: none;
+    color: #eaf1ff;
+    background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .34);
+    border-radius: 999px;
+    transition: background .2s, transform .2s;
+  }
+
+  .mb_action:hover {
+    background: rgba(255, 255, 255, .24);
+    transform: translateY(-2px);
+  }
+
+  /* ============ 任务卡片 ============ */
+  .mb_card {
+    margin-top: 22px;
+    padding: 26px 28px 24px;
+    background: #fff;
+    border: 1px solid #e6ebf5;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(20, 40, 80, .05);
+  }
+
+  .mb_card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #eef2f9;
+  }
+
+  .mb_card-head h2 {
+    font-size: 19px;
+    color: #12305f;
+    letter-spacing: 1px;
+  }
+
+  .mb_tag {
+    padding: 3px 12px;
+    font-size: 11.5px;
+    border-radius: 999px;
+    background: #e8f0ff;
+    color: #1d5bbf;
+    border: 1px solid #cfe0ff;
+  }
+
+  .mb_tag.mb_tag_warm {
+    background: #fff4e0;
+    color: #b45309;
+    border-color: #ffe0b2;
+  }
+
+  .mb_tag.mb_tag_green {
+    background: #e7f8ee;
+    color: #15803d;
+    border-color: #c8efd7;
+  }
+
+  .mb_lead {
+    font-size: 13.5px;
+    color: #4b5563;
+    margin-bottom: 10px;
+  }
+
+  .mb_lead b {
+    color: #12305f;
+  }
+
+  .mb_env {
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 12.5px;
+    color: #475569;
+    background: #f6f9ff;
+    border-left: 3px solid #1d5bbf;
+    border-radius: 8px;
+  }
+
+  /* ============ 表格 ============ */
+  .mb_table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table.mb_table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  table.mb_table thead th {
+    padding: 10px 12px;
+    text-align: left;
+    color: #fff;
+    font-weight: normal;
+    letter-spacing: 1px;
+    background: #1d5bbf;
+  }
+
+  table.mb_table thead th:first-child {
+    border-radius: 8px 0 0 0;
+  }
+
+  table.mb_table thead th:last-child {
+    border-radius: 0 8px 0 0;
+  }
+
+  table.mb_table td {
+    padding: 11px 12px;
+    vertical-align: top;
+    border-bottom: 1px solid #eef2f9;
+    color: #374151;
+  }
+
+  table.mb_table tbody tr:nth-child(even) {
+    background: #fafcff;
+  }
+
+  table.mb_table td:first-child {
+    white-space: nowrap;
+    font-weight: bold;
+    color: #12305f;
+  }
+
+  /* 事件名等宽显示 */
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    color: #b02a5b;
+    background: #fdf1f6;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  .mb_arrow {
+    color: #9aa4b8;
+    padding: 0 2px;
+  }
+
+  /* ============ 问答 / 要点 ============ */
+  .mb_qa {
+    margin-top: 18px;
+    padding: 14px 16px;
+    background: #f8faff;
+    border: 1px solid #e6eefc;
+    border-radius: 12px;
+  }
+
+  .mb_qa h3 {
+    font-size: 14px;
+    color: #12305f;
+    margin-bottom: 6px;
+  }
+
+  .mb_qa p {
+    font-size: 13px;
+    color: #4b5563;
+  }
+
+  .mb_qa p + p {
+    margin-top: 8px;
+  }
+
+  .mb_list {
+    margin: 12px 0 0;
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .mb_list li {
+    position: relative;
+    padding-left: 24px;
+    margin-bottom: 9px;
+    font-size: 13px;
+    color: #374151;
+  }
+
+  .mb_list li::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 9px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #1d5bbf;
+  }
+
+  .mb_list li b {
+    color: #12305f;
+  }
+
+  .mb_section-title {
+    margin: 34px 0 16px;
+    padding-left: 12px;
+    font-size: 18px;
+    color: #0f2b5b;
+    border-left: 4px solid #1d5bbf;
+  }
+
+  .mb_pit {
+    margin-top: 16px;
+    padding: 13px 16px;
+    font-size: 13px;
+    color: #7c2d12;
+    background: #fff8f2;
+    border: 1px solid #ffe2cd;
+    border-radius: 12px;
+  }
+
+  .mb_pit b {
+    color: #b45309;
+  }
+
+  .mb_goto {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 9px 18px;
+    font-size: 13px;
+    text-decoration: none;
+    color: #1d5bbf;
+    background: #eaf1ff;
+    border: 1px solid #cfe0ff;
+    border-radius: 999px;
+    transition: background .2s;
+  }
+
+  .mb_goto:hover {
+    background: #dbe8ff;
+  }
+
+  .mb_prompt {
+    margin-bottom: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #334155;
+    background: #f8fafc;
+    border-left: 3px solid #94a3b8;
+    border-radius: 8px;
+  }
+
+  .mb_prompt b {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: #64748b;
+    letter-spacing: 1px;
+  }
+
+  footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    text-align: center;
+    font-size: 12.5px;
+    color: #94a3b8;
+    border-top: 1px solid #e6ebf5;
+  }
+</style>
+</head>
+<body>
+
+<div class="mb_wrap">
+
+  <!-- ============ 头部 ============ -->
+  <header class="mb_hero">
+    <span class="mb_badge">移动端 · 触摸交互</span>
+    <h1>按下 · 滑动 · 缩放<span>四关答题与技术答辩</span></h1>
+    <p>
+      对应课程《移动端触摸交互》的 4 个递进任务：事件观察 → 手势卡片 → 图片查看器 → 摇一摇。
+      本页记录观察结论、验收回答、踩过的坑、AI 提示词与答辩准备。
+    </p>
+    <div class="mb_meta">
+      姓名 / 学号：<b>Ma Ben（马奔） / 24001010911</b> · 高级网页设计 · 2026—2027 学年第一学期
+    </div>
+    <div class="mb_actions">
+      <a class="mb_action" href="mobile-gesture.html">任务二 · 手势卡片</a>
+      <a class="mb_action" href="mobile-zoom.html">任务三 · 图片查看器</a>
+      <a class="mb_action" href="mobile-sensor.html">任务四 · 摇一摇</a>
+      <a class="mb_action" href="index.html">返回首页</a>
+    </div>
+  </header>
+
+  <!-- ============ 任务一 ============ -->
+  <section class="mb_card" id="task1">
+    <div class="mb_card-head">
+      <h2>任务一 · 事件侦探</h2>
+      <span class="mb_tag mb_tag_warm">观察记录 · 不写代码</span>
+    </div>
+
+    <p class="mb_lead">
+      不写代码：用手机或 DevTools 设备模式，对课堂页第 3 节的事件探针区依次做 5 种操作，
+      记录事件触发顺序。
+    </p>
+    <div class="mb_env">
+      记录方式：在事件探针区逐项操作，按控制台日志的真实先后整理。
+      同一操作在电脑设备模式与手机真机上顺序一致，只有 <code>touchmove</code> 的条数会随刷新率和操作时长变化。
+    </div>
+
+    <div class="mb_table-wrap">
+      <table class="mb_table">
+        <thead>
+          <tr>
+            <th>操作</th>
+            <th>实际触发顺序</th>
+            <th>关键观察</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>单击</td>
+            <td>
+              <code>touchstart</code><span class="mb_arrow">→</span><code>touchend</code><span class="mb_arrow">→</span><code>click</code>
+            </td>
+            <td>
+              没有 <code>touchmove</code>；<code>touches.length</code> 在 start 时是 1，到 end 时已经是 0，
+              所以抬手只能用 <code>changedTouches</code>。
+            </td>
+          </tr>
+          <tr>
+            <td>向上拖动</td>
+            <td>
+              <code>touchstart</code><span class="mb_arrow">→</span><code>touchmove</code> × N
+              <span class="mb_arrow">→</span><code>touchend</code>
+            </td>
+            <td>
+              手指每移动一帧就来一条 move；拖动越远、时间越久，N 越大（约 30~60 条）。
+              明显位移后浏览器一般不再补发 <code>click</code>。
+            </td>
+          </tr>
+          <tr>
+            <td>向左快速滑</td>
+            <td>
+              <code>touchstart</code><span class="mb_arrow">→</span><code>touchmove</code> × N（N 较小）
+              <span class="mb_arrow">→</span><code>touchend</code>
+            </td>
+            <td>
+              速度越快，停留时间越短，采样帧反而少，但单帧位移大。
+              所以判断"要不要翻页"应该看距离，而不是看 move 的次数。
+            </td>
+          </tr>
+          <tr>
+            <td>双指触摸</td>
+            <td>
+              第 2 指按下：<code>touchstart</code>（<code>touches.length=2</code>）
+              <span class="mb_arrow">→</span><code>touchmove</code> × N
+              <span class="mb_arrow">→</span>两指先后 <code>touchend</code>
+            </td>
+            <td>
+              第二根手指按下也会再触发一次 <code>touchstart</code>；
+              用 <code>e.touches.length</code> 判断当前是几根手指，这是区分单指/双指的唯一可靠方式。
+            </td>
+          </tr>
+          <tr>
+            <td>长按后抬起</td>
+            <td>
+              <code>touchstart</code><span class="mb_arrow">→</span>（无 move）
+              <span class="mb_arrow">→</span><code>touchend</code><span class="mb_arrow">→</span><code>click</code>
+            </td>
+            <td>
+              DOM 里没有"长按事件"，必须自己在 <code>touchstart</code> 里起定时器、抬手时清掉；
+              长按还可能弹出系统菜单，要配 <code>user-select:none</code>。
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mb_qa">
+      <h3>验收问题 ①：一次拖动里 touchmove 大约触发多少次？和距离什么关系？</h3>
+      <p>
+        大约每一帧一条：60Hz 屏幕约每秒 60 次，120Hz 约每秒 120 次。
+        所以它真正取决于"这次拖动持续了多少帧"，而不是单纯的距离——
+        同样滑 150px，慢慢拖（1 秒）能有几十条，快速甩（0.2 秒）只有十几条。
+      </p>
+    </div>
+
+    <div class="mb_qa">
+      <h3>验收问题 ②：click 出现在 touchend 之前还是之后？</h3>
+      <p>
+        之后。顺序固定是 <code>touchstart</code> → <code>touchmove…</code> → <code>touchend</code> → <code>click</code>。
+        浏览器在 touchend 之后补发一次 click，历史上还会等约 300ms 判断是不是双击。
+        如果 touch 逻辑和 click 逻辑都写，就会出现"点一次执行两次"，必须二选一或在 touch 处理里
+        <code>preventDefault()</code>。
+      </p>
+    </div>
+
+    <div class="mb_qa">
+      <h3>验收问题 ③：把 touchend 换成 touchcancel 会怎样？</h3>
+      <p>
+        <code>touchcancel</code> 只在手势被系统打断时触发（来电、通知横幅、系统手势返回），
+        正常抬手不会触发。换掉之后：正常滑完松手 → 处理函数不执行 → 翻页、计分全部失效；
+        只有被打断时才误触发一次，逻辑正好反了。
+      </p>
+      <p>
+        正确做法是两个都监听：<code>touchend</code> 做业务，<code>touchcancel</code> 只做状态清理
+        （清定时器、复位位移），避免"接个电话回来状态卡死"。
+      </p>
+    </div>
+
+    <div class="mb_pit">
+      <b>加分 · 轨迹草图：</b>把日志里每次 <code>touchmove</code> 的坐标按时间连起来，
+      慢拖是一条近似直线，快滑是短而密的线段，双指缩放是两条向外扩散的轨迹。
+      （手绘照片见提交材料）
+    </div>
+  </section>
+
+  <!-- ============ 任务二 ============ -->
+  <section class="mb_card" id="task2">
+    <div class="mb_card-head">
+      <h2>任务二 · 手势卡片</h2>
+      <span class="mb_tag">手势识别 · DOM 操作</span>
+    </div>
+
+    <p class="mb_lead">
+      一张中华美食卡片，共 4 道菜。左滑下一道、右滑上一道，到头给出提示，切换带 0.3s 过渡。
+    </p>
+
+    <ul class="mb_list">
+      <li><b>① 短距离误触不切换：</b>只比较横向位移 <code>|dx|</code>，小于 40px 直接 return；纵向位移大于横向时也 return（说明用户是在滚页面，不是滑卡片）。</li>
+      <li><b>② 快速连滑不跳两张：</b>切换开始时记一个 300ms 冷却时间戳，冷却期内再滑直接忽略；同时滑出 + 滑入各 150ms，正好与冷却对齐，动画结束才允许下一次。</li>
+      <li><b>③ 拖动时页面不乱滚：</b>卡片容器加 <code>touch-action: pan-y</code>，横向手势归 JS，纵向仍交还浏览器。</li>
+      <li><b>④ 抬手取坐标用 <code>changedTouches[0]</code>：</b>touchend 时那根手指已经从 <code>touches</code> 里移除，用 <code>touches[0]</code> 会拿到别的指头甚至 undefined。</li>
+    </ul>
+
+    <div class="mb_pit">
+      <b>踩过的坑：</b>最初没加 <code>touch-action</code>，手指横滑时整页跟着上下抖，
+      touchmove 坐标也变得断断续续。原因是浏览器把手势优先给了页面滚动。
+      在卡片容器上加 <code>pan-y</code> 后解决（注意不能加在 body 上，否则整页滚不动）。
+    </div>
+
+    <a class="mb_goto" href="mobile-gesture.html">打开任务二演示 →</a>
+  </section>
+
+  <!-- ============ 任务三 ============ -->
+  <section class="mb_card" id="task3">
+    <div class="mb_card-head">
+      <h2>任务三 · 图片查看器</h2>
+      <span class="mb_tag">多指手势 · 变换 · 状态管理</span>
+    </div>
+
+    <p class="mb_lead">
+      双指缩放 1~4 倍、双击在 1x/2x 之间切换、放大后单指拖动查看细节、缩回 1x 自动居中。
+    </p>
+
+    <ul class="mb_list">
+      <li><b>① 以两指中心为基准、图片不跳：</b><code>transform-origin: 0 0</code>，用
+        <code>tx = 当前中点 − (起点中点 − 起点位移) × (新倍数 / 起始倍数)</code>，
+        让"手势起点下方的那块内容"始终跟着两指中点走。</li>
+      <li><b>② 缩放边界：</b>倍数实时夹在 1~4；位移每帧夹进
+        <code>[容器宽 − 内容宽, 0]</code>，放大/缩小时都不会露出黑边。</li>
+      <li><b>③ 1x 不能拖出边界：</b><code>scale &lt;= 1</code> 时直接不响应单指拖动，并且夹紧公式会把 1x 的位置固定居中。</li>
+      <li><b>④ 旋转屏幕不丢状态：</b>倍数和位移都存在 JS 变量里，
+        <code>resize</code> / <code>orientationchange</code> 只重新收边，不重置，所以转屏后还是原来的放大位置。</li>
+    </ul>
+
+    <div class="mb_pit">
+      <b>踩过的坑：</b>最早用 <code>transform-origin: center</code>，一放大画面就往中心"收"，
+      看起来像跳了一下；另外每帧用"上一帧距离"累乘、却忘了在手势开始时清空旧值，
+      第一帧拿残留数据算比例会突然爆掉。改成 0 0 + 中点公式、并用"起始倍数 × 本次距离比"后就稳了。
+    </div>
+
+    <a class="mb_goto" href="mobile-zoom.html">打开任务三演示 →</a>
+  </section>
+
+  <!-- ============ 任务四 ============ -->
+  <section class="mb_card" id="task4">
+    <div class="mb_card-head">
+      <h2>任务四 · 摇一摇抽菜谱</h2>
+      <span class="mb_tag mb_tag_green">设备传感器 · 权限 · 降级</span>
+    </div>
+
+    <p class="mb_lead">
+      A 方案：监听 <code>devicemotion</code>，用 <code>accelerationIncludingGravity</code>
+      计算合成加速度，超过阈值判定为摇动，抽一道今日菜谱。
+    </p>
+
+    <ul class="mb_list">
+      <li><b>① 一次摇动只触发一次：</b>合成加速度超过 18 即触发，触发后进入 1.5s 冷却，冷却期内再摇不再响应。</li>
+      <li><b>② 没有传感器不白屏：</b>无 <code>DeviceMotionEvent</code>、数据为 <code>null</code>、
+        或数据全为 0（桌面常见假数据）都当作"没有传感器"，1.2s 后显示"当前设备不支持，请用手机打开"，
+        并给出"点我抽一次"降级按钮。</li>
+      <li><b>③ iOS 权限：</b>iOS 13+ 的 <code>DeviceMotionEvent.requestPermission()</code>
+        必须由用户点击触发，所以页面上单独放一个"开启体感权限"按钮，拒绝后自动切到手动抽取。</li>
+      <li><b>④ 两个加速度的区别：</b><code>accelerationIncludingGravity</code> 含重力，
+        静止时合成值约 9.8，会随手机姿态变化；<code>acceleration</code> 已扣除重力，静止时接近 0，
+        只反映被外力摇动的那部分。</li>
+    </ul>
+
+    <div class="mb_pit">
+      <b>踩过的坑：</b>桌面浏览器会派发 devicemotion，但数据是全 0。
+      如果只判断"事件有没有来"，就会一直显示"已开启体感"却怎么都摇不动。
+      把全 0 也当成无效数据之后，降级提示才正常出现。
+    </div>
+
+    <a class="mb_goto" href="mobile-sensor.html">打开任务四演示 →</a>
+  </section>
+
+  <!-- ============ AI 提示词 ============ -->
+  <h2 class="mb_section-title">AI 提示词记录</h2>
+
+  <div class="mb_prompt">
+    <b>第 1 条 · 任务二</b>
+    新建 mobile-gesture.html：美食卡片 4 道菜，左右滑动切换，40px 阈值，边界提示，
+    touch-action 用 pan-y，0.3s 过渡 + 300ms 冷却防止一次跳两张。
+  </div>
+
+  <div class="mb_prompt">
+    <b>第 2 条 · 任务三</b>
+    新建 mobile-zoom.html：双指缩放 1~4 倍、以两指中点为基准、双击在 1x/2x 切换（0.25s 过渡）、
+    放大后单指拖动、松手限制在边界内、1x 不能拖出边界、旋转屏幕不丢状态，并说明怎么保证"缩放不跳"。
+  </div>
+
+  <div class="mb_prompt">
+    <b>第 3 条 · 任务四</b>
+    新建 mobile-sensor.html：监听 devicemotion，用 accelerationIncludingGravity 算合成加速度，
+    超过 18 判定摇动，1.5 秒冷却；iOS 用按钮申请权限；检测不到数据时显示"当前设备不支持"
+    并提供降级按钮；页面里写清两个加速度的区别。
+  </div>
+
+  <div class="mb_prompt">
+    <b>第 4 条 · 规范修正</b>
+    所有类名、id、JS 变量前缀改成 mb_，文件头写姓名学号；姓名用英文全拼 Ma Ben。
+  </div>
+
+  <!-- ============ 答辩准备 ============ -->
+  <h2 class="mb_section-title">现场答辩准备</h2>
+
+  <div class="mb_card">
+    <div class="mb_qa" style="margin-top:0;">
+      <h3>问：为什么 touchend 里要用 changedTouches[0]？</h3>
+      <p>touchend 触发时，抬起的那根手指已经从 <code>touches</code> 里移除了。
+        用 <code>touches[0]</code> 拿到的是还留在屏幕上的其它手指，甚至可能是 undefined；
+        <code>changedTouches</code> 才是"本次事件变化的那根手指"，抬手时的坐标只能从这里取。</p>
+    </div>
+
+    <div class="mb_qa">
+      <h3>问：滑动阈值设了多少？设成 5px 会怎样？</h3>
+      <p>设的 40px。手指按下去几乎不可能完全不动，几个像素的抖动很常见；
+        阈值 5px 会把轻微的抖动都判成滑动，轻轻一点就翻页，误触率会非常高。</p>
+    </div>
+
+    <div class="mb_qa">
+      <h3>问：双指缩放时怎么保证图片不"跳"？</h3>
+      <p>原点固定在左上角，缩放时用"手势起点中点下的那块内容"去跟随当前两指中点，
+        再实时夹进边界。整个过程中被手指按住的那一点始终停在手指下面，所以视觉上不会有位置突变。</p>
+    </div>
+
+    <div class="mb_qa">
+      <h3>问：页面加了 touch-action:none 之后发生了什么变化？</h3>
+      <p>这块区域内的滚动和浏览器自带的缩放都被关掉，手势完全交给 JS。
+        代价是它内部不再能滚动；所以只加在需要接管手势的容器上，其余区域保持默认。</p>
+    </div>
+
+    <div class="mb_qa">
+      <h3>问：手机上没有传感器数据时，你的代码会怎么走？</h3>
+      <p>三种情况都归为"没有数据"：没有 <code>DeviceMotionEvent</code>、回调里
+        <code>accelerationIncludingGravity</code> 为 null、或三个轴全 0。
+        1.2s 内没收到有效数据就提示"当前设备不支持"，并显示"点我抽一次"按钮，功能照样可用。</p>
+    </div>
+  </div>
+
+  <footer>
+    Ma Ben（马奔） · 24001010911 · 高级网页设计 2026-2027-1 · 移动端触摸交互
+  </footer>
+
+</div>
+
+</body>
+</html>
