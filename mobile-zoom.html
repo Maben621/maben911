@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图片查看器 · 双指缩放</title>
+<!--
+  文件：mobile-zoom.html
+  任务：移动端事件 · 任务三（图片查看器：双指缩放 + 双击放大 + 拖动）
+  作者：Ma Ben（马奔）
+  学号：24001010911
+  说明：命名前缀统一为 mb_（类名 / id / JS 变量）。
+        缩放不跳的核心：transform-origin 固定 0 0，用"手势起点处的内容点"跟随两指中点计算位移。
+-->
+<style>
+  * {
+    -webkit-tap-highlight-color: transparent;
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    color: #fff;
+    background: #0d1018;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .mb_head {
+    padding: 20px 20px 12px;
+  }
+
+  .mb_head h1 {
+    margin: 0;
+    font-size: 19px;
+    letter-spacing: 2px;
+  }
+
+  .mb_head p {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: #9aa6c6;
+  }
+
+  .mb_stage {
+    padding: 0 12px;
+  }
+
+  /* 查看器：手势全部自己接管 */
+  .mb_viewer {
+    position: relative;
+    width: 100%;
+    height: 62vh;
+    min-height: 280px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #05070c;
+    touch-action: none;        /* 浏览器别缩放、别滚动，这块归我 */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .mb_img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform-origin: 0 0;     /* 关键：以左上角为基准，位移公式才可控 */
+    will-change: transform;
+    pointer-events: none;      /* 事件统一交给容器，避免被图片层吃掉 */
+  }
+
+  /* 只有需要过渡（双击 / 松手回弹）时才加这个类 */
+  .mb_img.mb_anim {
+    transition: transform .25s ease;
+  }
+
+  .mb_scale {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    padding: 4px 10px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: #cfe0ff;
+    background: rgba(10, 14, 24, .72);
+    border: 1px solid rgba(120, 160, 255, .35);
+    border-radius: 999px;
+  }
+
+  .mb_tip {
+    padding: 14px 20px 8px;
+    font-size: 12.5px;
+    line-height: 1.9;
+    color: #96a2c0;
+  }
+
+  .mb_tip b {
+    color: #dbe4ff;
+  }
+
+  .mb_credit {
+    padding: 4px 20px 28px;
+    font-size: 11.5px;
+    color: #66708c;
+  }
+</style>
+</head>
+<body>
+
+  <div class="mb_head">
+    <h1>图片查看器</h1>
+    <p>双指缩放请用手机打开（电脑可在 DevTools 设备模式用鼠标 + 触控模拟）。</p>
+  </div>
+
+  <div class="mb_stage">
+    <div class="mb_viewer" id="mb_viewer">
+      <img class="mb_img" id="mb_img" src="swiper-imgs/modu_1.jpg" alt="爱达·魔都号">
+      <div class="mb_scale" id="mb_scale_label">1.0x</div>
+    </div>
+  </div>
+
+  <div class="mb_tip">
+    <b>操作：</b>双指缩放 1~4 倍 · 双击在 1x / 2x 之间切换 · 放大后单指拖动查看细节 ·
+    松手自动收进边界，缩回 1x 自动居中。
+  </div>
+
+  <div class="mb_credit">Ma Ben · 24001010911</div>
+
+<script>
+  var mb_viewer = document.getElementById('mb_viewer');
+  var mb_img    = document.getElementById('mb_img');
+  var mb_scaleEl = document.getElementById('mb_scale_label');
+
+  /* ===== 状态 =====
+     变换统一写成 transform: translate(tx, ty) scale(scale)，原点固定在左上角(0 0)，
+     这样"内容坐标 ↔ 屏幕坐标"的换算就是一个简单的一次方程。 */
+  var mb_scale = 1;              // 当前总倍数
+  var mb_tx = 0, mb_ty = 0;      // 当前位移（px）
+  var mb_MIN = 1, mb_MAX = 4;    // 缩放范围
+
+  var mb_mode = '';              // '' / 'pinch' / 'drag'
+  var mb_startDist = 0;          // 手势开始时两指距离
+  var mb_startScale = 1;         // 手势开始时的倍数
+  var mb_startMid = { x: 0, y: 0 };  // 手势开始时两指中点（相对容器）
+  var mb_startTx = 0, mb_startTy = 0;
+
+  var mb_dragX = 0, mb_dragY = 0;    // 单指拖动起点
+  var mb_dragTx = 0, mb_dragTy = 0;  // 拖动开始时的位移
+
+  var mb_tapX = 0, mb_tapY = 0, mb_tapTime = 0;  // 用于双击判定
+  var mb_lastTap = 0;
+
+  var mb_DBL_TAP = 300;          // 两次点击间隔小于 300ms 算双击
+  var mb_TAP_MOVE = 10;          // 位移小于 10px 才算"点"而不是"拖"
+
+  /* ===== 工具：两指距离 / 两指中点 ===== */
+  function mb_dist(mb_a, mb_b) {
+    // hypot 就是勾股定理，比手写 Math.sqrt 更直观
+    return Math.hypot(mb_b.clientX - mb_a.clientX, mb_b.clientY - mb_a.clientY);
+  }
+
+  function mb_mid(mb_a, mb_b) {
+    var mb_r = mb_viewer.getBoundingClientRect();
+    return {
+      x: (mb_a.clientX + mb_b.clientX) / 2 - mb_r.left,
+      y: (mb_a.clientY + mb_b.clientY) / 2 - mb_r.top
+    };
+  }
+
+  /* ===== 边界限制：放大后不能露出黑边，1x 时固定居中 ===== */
+  function mb_clamp(mb_x, mb_y, mb_s) {
+    var mb_w = mb_viewer.clientWidth;
+    var mb_h = mb_viewer.clientHeight;
+    var mb_sw = mb_w * mb_s;   // 缩放后的内容宽
+    var mb_sh = mb_h * mb_s;   // 缩放后的内容高
+
+    if (mb_sw <= mb_w) {
+      mb_x = (mb_w - mb_sw) / 2;
+    } else {
+      mb_x = Math.min(0, Math.max(mb_w - mb_sw, mb_x));  // 只能落在 [w-sw, 0]
+    }
+
+    if (mb_sh <= mb_h) {
+      mb_y = (mb_h - mb_sh) / 2;
+    } else {
+      mb_y = Math.min(0, Math.max(mb_h - mb_sh, mb_y));
+    }
+
+    return { x: mb_x, y: mb_y };
+  }
+
+  /* ===== 把状态画到 DOM 上 ===== */
+  function mb_paint(mb_anim) {
+    if (mb_anim) {
+      mb_img.classList.add('mb_anim');
+    } else {
+      mb_img.classList.remove('mb_anim');
+    }
+    mb_img.style.transform = 'translate3d(' + mb_tx + 'px,' + mb_ty + 'px,0) scale(' + mb_scale + ')';
+    mb_scaleEl.textContent = mb_scale.toFixed(1) + 'x';
+  }
+
+  /* ===== touchstart：记录手势起点 ===== */
+  mb_viewer.addEventListener('touchstart', function (mb_e) {
+    mb_img.classList.remove('mb_anim');   // 手势期间不要过渡，保证跟手
+
+    if (mb_e.touches.length >= 2) {
+      // 双指：记录初始距离、初始倍数、初始中点、初始位移
+      mb_mode = 'pinch';
+      mb_startDist = mb_dist(mb_e.touches[0], mb_e.touches[1]);
+      mb_startScale = mb_scale;
+      mb_startMid = mb_mid(mb_e.touches[0], mb_e.touches[1]);
+      mb_startTx = mb_tx;
+      mb_startTy = mb_ty;
+      mb_tapTime = 0;                     // 双指不参与双击判定
+    } else {
+      // 单指：记录拖动起点；同时记下点按的时间和坐标，用于双击
+      mb_mode = 'drag';
+      mb_dragX = mb_e.touches[0].clientX;
+      mb_dragY = mb_e.touches[0].clientY;
+      mb_dragTx = mb_tx;
+      mb_dragTy = mb_ty;
+      mb_tapX = mb_dragX;
+      mb_tapY = mb_dragY;
+      mb_tapTime = Date.now();
+    }
+  }, { passive: true });
+
+  /* ===== touchmove：双指缩放 / 单指拖动 ===== */
+  mb_viewer.addEventListener('touchmove', function (mb_e) {
+    if (mb_mode === 'pinch') {
+      if (mb_e.touches.length < 2) return;
+
+      // 阻止浏览器把这次手势当成整页缩放
+      mb_e.preventDefault();
+
+      var mb_d = mb_dist(mb_e.touches[0], mb_e.touches[1]);
+      if (!mb_startDist) return;
+
+      // 1) 先算"总倍数"：手势起始倍数 × 本帧距离比，再夹在 1~4 倍
+      var mb_s = mb_startScale * (mb_d / mb_startDist);
+      mb_s = Math.min(mb_MAX, Math.max(mb_MIN, mb_s));
+
+      // 2) 相对手势起点放大了多少倍
+      var mb_k = mb_s / mb_startScale;
+
+      // 3) 不跳的关键：让"手势起点中点下的那一块内容"始终跟着当前中点走
+      //    内容坐标 p = (起点中点 - 起点位移) / 起点倍数
+      //    新位移 = 当前中点 - p × 新倍数  → 展开即下面两行
+      var mb_m = mb_mid(mb_e.touches[0], mb_e.touches[1]);
+      mb_tx = mb_m.x - (mb_startMid.x - mb_startTx) * mb_k;
+      mb_ty = mb_m.y - (mb_startMid.y - mb_startTy) * mb_k;
+      mb_scale = mb_s;
+
+      // 4) 立刻夹进边界，防止放大/缩小时漏出黑边
+      var mb_c = mb_clamp(mb_tx, mb_ty, mb_scale);
+      mb_tx = mb_c.x;
+      mb_ty = mb_c.y;
+
+      mb_paint(false);
+      return;
+    }
+
+    if (mb_mode === 'drag') {
+      if (mb_scale <= 1) return;          // 1x 不允许拖动
+      mb_e.preventDefault();
+
+      var mb_rawX = mb_dragTx + (mb_e.touches[0].clientX - mb_dragX);
+      var mb_rawY = mb_dragTy + (mb_e.touches[0].clientY - mb_dragY);
+      var mb_c2 = mb_clamp(mb_rawX, mb_rawY, mb_scale);
+
+      // 超出边界时只走 30%，形成"阻尼"，松手再弹回
+      mb_tx = mb_c2.x + (mb_rawX - mb_c2.x) * 0.3;
+      mb_ty = mb_c2.y + (mb_rawY - mb_c2.y) * 0.3;
+
+      mb_paint(false);
+    }
+  }, { passive: false });   // 非被动，才能 preventDefault
+
+  /* ===== touchend：收尾 + 双击判定 ===== */
+  mb_viewer.addEventListener('touchend', function (mb_e) {
+    // 1) 双指中抬起一根：直接切成拖动，避免"跳一下"
+    if (mb_mode === 'pinch') {
+      if (mb_e.touches.length === 1) {
+        mb_mode = 'drag';
+        mb_dragX = mb_e.touches[0].clientX;
+        mb_dragY = mb_e.touches[0].clientY;
+        mb_dragTx = mb_tx;
+        mb_dragTy = mb_ty;
+        mb_tapTime = 0;
+        return;
+      }
+      mb_mode = '';
+      var mb_c = mb_clamp(mb_tx, mb_ty, mb_scale);
+      mb_tx = mb_c.x;
+      mb_ty = mb_c.y;
+      mb_paint(true);          // 松手回弹，0.25s
+      return;
+    }
+
+    if (mb_mode === 'drag') {
+      mb_mode = '';
+      // 2) 松手后把图片收进边界内
+      var mb_c2 = mb_clamp(mb_tx, mb_ty, mb_scale);
+      mb_tx = mb_c2.x;
+      mb_ty = mb_c2.y;
+      mb_paint(true);
+    }
+
+    // 3) 双击：只剩最后一根手指、位移小、按下到抬起很短
+    if (mb_e.touches.length === 0 && mb_e.changedTouches.length === 1 && mb_tapTime) {
+      var mb_t = mb_e.changedTouches[0];
+      var mb_moved = Math.abs(mb_t.clientX - mb_tapX) + Math.abs(mb_t.clientY - mb_tapY);
+      var mb_dur = Date.now() - mb_tapTime;
+
+      if (mb_moved < mb_TAP_MOVE && mb_dur < 300) {
+        var mb_now = Date.now();
+        if (mb_now - mb_lastTap < mb_DBL_TAP) {
+          mb_lastTap = 0;               // 重置，避免三击被算成两次双击
+          mb_doubleTap(mb_t.clientX, mb_t.clientY);
+        } else {
+          mb_lastTap = mb_now;
+        }
+      }
+      mb_tapTime = 0;
+    }
+  }, { passive: false });
+
+  // 被系统打断也要收尾，避免停在半路
+  mb_viewer.addEventListener('touchcancel', function () {
+    mb_mode = '';
+    var mb_c = mb_clamp(mb_tx, mb_ty, mb_scale);
+    mb_tx = mb_c.x;
+    mb_ty = mb_c.y;
+    mb_paint(true);
+  }, { passive: true });
+
+  /* ===== 双击：1x ↔ 2x，且以双击点为基准 ===== */
+  function mb_doubleTap(mb_cx, mb_cy) {
+    var mb_target = mb_scale > 1.05 ? 1 : 2;
+    var mb_r = mb_viewer.getBoundingClientRect();
+    var mb_x = mb_cx - mb_r.left;
+    var mb_y = mb_cy - mb_r.top;
+
+    // 双击点下的内容坐标，缩放前后保持不动 → 所以不会跳
+    var mb_px = (mb_x - mb_tx) / mb_scale;
+    var mb_py = (mb_y - mb_ty) / mb_scale;
+
+    var mb_c = mb_clamp(mb_x - mb_px * mb_target, mb_y - mb_py * mb_target, mb_target);
+
+    mb_scale = mb_target;
+    mb_tx = mb_c.x;
+    mb_ty = mb_c.y;
+    mb_paint(true);
+  }
+
+  /* ===== 旋转屏幕 / 尺寸变化：保留状态，只重新收边 =====
+     不重置 mb_scale / mb_tx / mb_ty，所以转过屏之后放大倍数仍然在。 */
+  function mb_relayout() {
+    var mb_c = mb_clamp(mb_tx, mb_ty, mb_scale);
+    mb_tx = mb_c.x;
+    mb_ty = mb_c.y;
+    mb_paint(true);
+  }
+
+  window.addEventListener('resize', mb_relayout);
+  window.addEventListener('orientationchange', function () {
+    setTimeout(mb_relayout, 200);   // 等浏览器把新尺寸算完
+  });
+
+  mb_paint(false);
+</script>
+</body>
+</html>

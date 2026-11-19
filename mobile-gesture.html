@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>手势卡片 · 中华美食</title>
+<!--
+  文件：mobile-gesture.html
+  任务：移动端事件 · 任务二（手势卡片：左右滑动切换内容）
+  作者：Ma Ben（马奔）
+  学号：24001010911
+  说明：命名前缀统一为 mb_（类名 / id / JS 变量）。
+        横向手势由本页接管（touch-action: pan-y），纵向仍交还浏览器滚动。
+-->
+<style>
+  * {
+    -webkit-tap-highlight-color: transparent; /* 去掉手机点击时的灰色方块 */
+    box-sizing: border-box;
+  }
+
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    color: #fff;
+    background: radial-gradient(circle at 50% 0%, #1d2440 0%, #0d101c 62%);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .mb_head {
+    padding: 22px 20px 6px;
+  }
+
+  .mb_head h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 2px;
+  }
+
+  .mb_head p {
+    margin: 7px 0 0;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #98a2c0;
+  }
+
+  .mb_stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 20px;
+    min-height: 0;
+  }
+
+  /* 卡片本体：横向手势归我，纵向留给浏览器滚动 */
+  .mb_card {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    height: min(380px, 56vh);
+    padding: 24px;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, .45);
+    touch-action: pan-y;      /* 关键：纵向还能滚页面，横向不滚 */
+    will-change: transform, opacity;
+    transition: transform .15s ease, opacity .15s ease;
+  }
+
+  .mb_card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 78% 12%, rgba(255, 255, 255, .22), transparent 58%);
+    pointer-events: none;
+  }
+
+  .mb_index {
+    position: absolute;
+    top: 20px;
+    left: 24px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    opacity: .75;
+  }
+
+  .mb_badge {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    padding: 5px 12px;
+    font-size: 12px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .26);
+    border: 1px solid rgba(255, 255, 255, .3);
+  }
+
+  .mb_name {
+    margin: 0 0 10px;
+    font-size: 30px;
+    letter-spacing: 3px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .35);
+  }
+
+  .mb_desc {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.85;
+    color: rgba(255, 255, 255, .92);
+  }
+
+  .mb_foot {
+    padding: 4px 20px 26px;
+    text-align: center;
+  }
+
+  .mb_counter {
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: #ccd4ea;
+  }
+
+  .mb_dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .mb_dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .24);
+    transition: transform .2s, background .2s;
+  }
+
+  .mb_dot.mb_on {
+    background: #6ea8ff;
+    transform: scale(1.35);
+  }
+
+  .mb_credit {
+    margin-top: 14px;
+    font-size: 11.5px;
+    color: #66708c;
+    letter-spacing: .5px;
+  }
+
+  /* 边界提示条 */
+  .mb_toast {
+    position: fixed;
+    left: 50%;
+    bottom: 92px;
+    transform: translate(-50%, 14px);
+    padding: 9px 18px;
+    font-size: 13px;
+    white-space: nowrap;
+    color: #dbe4ff;
+    background: rgba(18, 22, 38, .94);
+    border: 1px solid rgba(120, 160, 255, .45);
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+  }
+
+  .mb_toast.mb_show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+</style>
+</head>
+<body>
+
+  <div class="mb_head">
+    <h1>中华美食 · 手势卡片</h1>
+    <p>左右滑动切换上一道 / 下一道；阈值 40px，误触不会切换。</p>
+  </div>
+
+  <div class="mb_stage">
+    <div class="mb_card" id="mb_card">
+      <span class="mb_index" id="mb_index_label">第 1 张</span>
+      <span class="mb_badge">中华美食</span>
+      <h2 class="mb_name" id="mb_name">北京烤鸭</h2>
+      <p class="mb_desc" id="mb_desc"></p>
+    </div>
+  </div>
+
+  <div class="mb_foot">
+    <div class="mb_counter" id="mb_counter">第 1 / 4 张</div>
+    <div class="mb_dots" id="mb_dots"></div>
+    <div class="mb_credit">Ma Ben · 24001010911</div>
+  </div>
+
+  <div class="mb_toast" id="mb_toast">已经是第一张了</div>
+
+<script>
+  /* ===== 基础数据：4 道菜（菜名、简介、渐变背景） ===== */
+  var mb_dishes = [
+    {
+      name: '北京烤鸭',
+      desc: '皮脆肉嫩，片成薄片配荷叶饼、甜面酱与葱丝。一口下去先是脆，再是香。',
+      bg: 'linear-gradient(145deg, #c2410c 0%, #7c2d12 58%, #3f1207 100%)'
+    },
+    {
+      name: '麻婆豆腐',
+      desc: '麻辣烫香、酥嫩鲜活。花椒的麻在舌尖打转，红油裹住每一块嫩豆腐。',
+      bg: 'linear-gradient(145deg, #b91c1c 0%, #7f1d1d 55%, #3b0764 100%)'
+    },
+    {
+      name: '广东虾饺',
+      desc: '澄面皮薄得透光，一口咬开是整只弹牙的鲜虾，蘸一点浙醋最见功夫。',
+      bg: 'linear-gradient(145deg, #0e7490 0%, #155e75 55%, #0f2d3d 100%)'
+    },
+    {
+      name: '兰州牛肉面',
+      desc: '一清二白三红四绿五黄：清汤、白萝卜、红辣油、绿蒜苗、黄亮面条。',
+      bg: 'linear-gradient(145deg, #b45309 0%, #92400e 52%, #422006 100%)'
+    }
+  ];
+
+  var mb_card   = document.getElementById('mb_card');
+  var mb_name   = document.getElementById('mb_name');
+  var mb_desc   = document.getElementById('mb_desc');
+  var mb_indexEl = document.getElementById('mb_index_label');
+  var mb_counter = document.getElementById('mb_counter');
+  var mb_dots   = document.getElementById('mb_dots');
+  var mb_toast  = document.getElementById('mb_toast');
+
+  var mb_index = 0;          // 当前第几张（0 开始）
+  var mb_startX = 0;         // touchstart 时的横向坐标
+  var mb_startY = 0;         // touchstart 时的纵向坐标
+  var mb_lockUntil = 0;      // 冷却截止时间戳，防止一次快速连滑跳两张
+
+  var mb_TAP = 40;           // 阈值：小于 40px 视为误触，不切换
+  var mb_COOLDOWN = 300;     // 冷却 300ms（与 0.3s 过渡动画同步结束）
+  var mb_ANIM = 150;         // 单程 150ms，滑出 + 滑入共 0.3s
+
+  /* ===== 渲染：把第 mb_index 张菜谱写进卡片 ===== */
+  function mb_render() {
+    var mb_d = mb_dishes[mb_index];
+    mb_card.style.background = mb_d.bg;
+    mb_name.textContent = mb_d.name;
+    mb_desc.textContent = mb_d.desc;
+    mb_indexEl.textContent = '第 ' + (mb_index + 1) + ' 张';
+    mb_counter.textContent = '第 ' + (mb_index + 1) + ' / ' + mb_dishes.length + ' 张';
+
+    // 圆点指示器
+    var mb_html = '';
+    for (var mb_i = 0; mb_i < mb_dishes.length; mb_i++) {
+      mb_html += '<span class="mb_dot' + (mb_i === mb_index ? ' mb_on' : '') + '"></span>';
+    }
+    mb_dots.innerHTML = mb_html;
+  }
+
+  /* ===== 边界提示 ===== */
+  var mb_toastTimer = null;
+  function mb_tip(mb_text) {
+    mb_toast.textContent = mb_text;
+    mb_toast.classList.add('mb_show');
+    clearTimeout(mb_toastTimer);
+    mb_toastTimer = setTimeout(function () {
+      mb_toast.classList.remove('mb_show');
+    }, 1400);
+  }
+
+  /* ===== 切换：mb_dir = 1 下一张（左滑） / -1 上一张（右滑） ===== */
+  function mb_go(mb_dir) {
+    // 1) 冷却中：直接忽略，避免快速连滑一次跳两张
+    if (Date.now() < mb_lockUntil) return;
+
+    // 2) 边界判断：到头了只提示，不切换
+    if (mb_dir === 1 && mb_index === mb_dishes.length - 1) {
+      mb_tip('已经是最后一张了');
+      return;
+    }
+    if (mb_dir === -1 && mb_index === 0) {
+      mb_tip('已经是第一张了');
+      return;
+    }
+
+    mb_lockUntil = Date.now() + mb_COOLDOWN;
+
+    // 3) 旧卡片顺着滑动方向滑出（0.15s）
+    mb_card.style.transition = 'transform .15s ease, opacity .15s ease';
+    mb_card.style.transform = 'translateX(' + (mb_dir * -34) + '%)';
+    mb_card.style.opacity = '0';
+
+    setTimeout(function () {
+      // 4) 换内容，并瞬间挪到反方向（此时无过渡，用户看不到）
+      mb_index += mb_dir;
+      mb_card.style.transition = 'none';
+      mb_card.style.transform = 'translateX(' + (mb_dir * 34) + '%)';
+      mb_render();
+
+      // 5) 下一帧再滑回原位（0.15s）
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          mb_card.style.transition = 'transform .15s ease, opacity .15s ease';
+          mb_card.style.transform = 'translateX(0)';
+          mb_card.style.opacity = '1';
+        });
+      });
+    }, mb_ANIM);
+  }
+
+  /* ===== 手势：touchstart 记起点，touchend 算位移 ===== */
+  mb_card.addEventListener('touchstart', function (mb_e) {
+    var mb_t = mb_e.touches[0];
+    mb_startX = mb_t.clientX;
+    mb_startY = mb_t.clientY;
+  }, { passive: true });
+
+  mb_card.addEventListener('touchend', function (mb_e) {
+    // 抬手时这根手指已不在 touches 里，必须用 changedTouches
+    var mb_t = mb_e.changedTouches[0];
+    var mb_dx = mb_t.clientX - mb_startX;   // 横向位移
+    var mb_dy = mb_t.clientY - mb_startY;   // 纵向位移
+
+    // 纵向为主：说明用户在滚页面，不处理横向切换
+    if (Math.abs(mb_dy) > Math.abs(mb_dx)) return;
+
+    // 阈值：短距离误触不切换
+    if (Math.abs(mb_dx) < mb_TAP) return;
+
+    mb_go(mb_dx < 0 ? 1 : -1);   // 左滑 dx<0 → 下一张
+  }, { passive: true });
+
+  // 被系统打断（来电、通知）时清掉坐标，避免状态卡住
+  mb_card.addEventListener('touchcancel', function () {
+    mb_startX = 0;
+    mb_startY = 0;
+    mb_card.style.transition = 'transform .15s ease, opacity .15s ease';
+    mb_card.style.transform = 'translateX(0)';
+    mb_card.style.opacity = '1';
+  }, { passive: true });
+
+  mb_render();
+</script>
+</body>
+</html>

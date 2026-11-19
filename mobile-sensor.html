@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>摇一摇 · 今日菜谱</title>
+<!--
+  文件：mobile-sensor.html
+  任务：移动端事件 · 任务四 A 方案（摇一摇：deviceMotion + 降级）
+  作者：Ma Ben（马奔）
+  学号：24001010911
+  说明：命名前缀统一为 mb_（类名 / id / JS 变量）。
+        监听 devicemotion，用 accelerationIncludingGravity 算合成加速度，
+        超过阈值 18 判定摇动，触发后 1.5s 冷却；无数据/无权限时走降级按钮。
+-->
+<style>
+  * {
+    -webkit-tap-highlight-color: transparent;
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    color: #fff;
+    background: radial-gradient(circle at 50% 8%, #1c2340 0%, #0b0e18 66%);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .mb_head {
+    padding: 26px 20px 4px;
+    text-align: center;
+  }
+
+  .mb_head h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 3px;
+  }
+
+  .mb_head p {
+    margin: 9px 0 0;
+    font-size: 13px;
+    color: #9aa6c6;
+  }
+
+  .mb_main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 12px 20px 20px;
+  }
+
+  /* 手机图形：摇动时左右晃一下 */
+  .mb_phone {
+    width: 82px;
+    height: 124px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: #8fa0c6;
+    border: 2px solid rgba(120, 160, 255, .5);
+    border-radius: 14px;
+  }
+
+  .mb_phone.mb_shake {
+    animation: mb_shake .5s ease;
+  }
+
+  @keyframes mb_shake {
+    0%   { transform: rotate(0deg); }
+    20%  { transform: rotate(-12deg); }
+    40%  { transform: rotate(12deg); }
+    60%  { transform: rotate(-8deg); }
+    80%  { transform: rotate(8deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  /* 菜谱结果卡片 */
+  .mb_result {
+    width: min(420px, 100%);
+    padding: 26px 22px;
+    text-align: center;
+    border-radius: 18px;
+    background: linear-gradient(140deg, #b45309 0%, #7c2d12 100%);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+  }
+
+  .mb_result.mb_pop {
+    animation: mb_pop .45s cubic-bezier(.2, 1.4, .4, 1);
+  }
+
+  @keyframes mb_pop {
+    0%   { transform: scale(.7); opacity: .2; }
+    60%  { transform: scale(1.05); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+
+  .mb_label {
+    display: block;
+    font-size: 11.5px;
+    letter-spacing: 3px;
+    color: rgba(255, 255, 255, .72);
+    margin-bottom: 10px;
+  }
+
+  .mb_result h2 {
+    margin: 0 0 10px;
+    font-size: 26px;
+    letter-spacing: 3px;
+  }
+
+  .mb_result p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, .88);
+  }
+
+  .mb_status {
+    min-height: 20px;
+    font-size: 13px;
+    color: #94a1c2;
+    text-align: center;
+  }
+
+  .mb_btn {
+    display: none;
+    padding: 11px 24px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #dbe4ff;
+    background: rgba(40, 60, 110, .55);
+    border: 1px solid rgba(120, 160, 255, .5);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .mb_btn:active {
+    background: rgba(70, 100, 170, .7);
+  }
+
+  .mb_note {
+    margin: 0 16px 26px;
+    padding: 18px 18px 6px;
+    font-size: 12.5px;
+    line-height: 1.9;
+    color: #96a2c0;
+    background: rgba(24, 30, 48, .7);
+    border: 1px solid rgba(90, 110, 160, .35);
+    border-radius: 14px;
+  }
+
+  .mb_note h3 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: #dbe4ff;
+    letter-spacing: 1px;
+  }
+
+  .mb_note p {
+    margin: 0 0 12px;
+  }
+
+  .mb_note b {
+    color: #cfe0ff;
+  }
+
+  .mb_credit {
+    padding: 0 20px 24px;
+    font-size: 11.5px;
+    color: #66708c;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+  <div class="mb_head">
+    <h1>摇一摇 · 今日菜谱</h1>
+    <p>摇一摇手机，抽今日菜谱</p>
+  </div>
+
+  <div class="mb_main">
+    <div class="mb_phone" id="mb_phone">摇我</div>
+
+    <div class="mb_result" id="mb_result">
+      <span class="mb_label">今日推荐</span>
+      <h2 id="mb_name">番茄炒蛋</h2>
+      <p id="mb_desc">酸甜下饭，五分钟就能出锅。</p>
+    </div>
+
+    <div class="mb_status" id="mb_status">正在检测设备传感器…</div>
+
+    <!-- iOS 13+ 必须由用户点击才能申请体感权限 -->
+    <button class="mb_btn" id="mb_perm_btn" type="button">开启体感权限</button>
+
+    <!-- 降级方案：没有传感器 / 没权限时显示 -->
+    <button class="mb_btn" id="mb_fallback_btn" type="button">点我抽一次（降级）</button>
+  </div>
+
+  <div class="mb_note">
+    <h3>accelerationIncludingGravity 与 acceleration 的区别</h3>
+    <p>
+      <b>accelerationIncludingGravity</b>：包含重力的原始加速度。手机静止时合成值约
+      9.8 m/s²，手机怎么倾斜，重力在三个轴上的分量就怎么变，所以它同时反映"姿态"。
+    </p>
+    <p>
+      <b>acceleration</b>：设备已经扣掉重力的加速度，静止时三个轴都接近 0，
+      只反映"被外力推、摇"的那部分。
+    </p>
+    <p>
+      本页按任务要求用 <b>accelerationIncludingGravity</b> + 阈值 18：静止值约 9.8，
+      只有摇动产生的冲击才会超过 18，因此不会误触发。
+    </p>
+
+    <h3>为什么必须做降级</h3>
+    <p>
+      电脑浏览器、部分安卓机型、iOS 未授权、隐私模式都可能拿不到 devicemotion 数据。
+      如果不写降级分支，页面就是"摇不动、没反应、一片空白"，用户以为坏了。
+      所以检测不到有效数据时提示"当前设备不支持，请用手机打开"，
+      并给出"点我抽一次"按钮，保证任何设备上功能都能用。
+    </p>
+  </div>
+
+  <div class="mb_credit">Ma Ben · 24001010911</div>
+
+<script>
+  /* ===== 菜谱数据 ===== */
+  var mb_dishes = [
+    { name: '番茄炒蛋', desc: '酸甜下饭，五分钟就能出锅。' },
+    { name: '青椒肉丝', desc: '大火快炒，青椒脆、肉丝嫩。' },
+    { name: '红烧排骨', desc: '小火慢炖，收汁到发亮最好吃。' },
+    { name: '蒜蓉西兰花', desc: '水开焯十秒，蒜香一激就上桌。' },
+    { name: '酸辣土豆丝', desc: '切得越细越脆，出锅前淋一勺醋。' },
+    { name: '紫菜蛋花汤', desc: '水滚关火再淋蛋液，蛋花才成絮。' }
+  ];
+
+  var mb_phoneEl   = document.getElementById('mb_phone');
+  var mb_resultEl  = document.getElementById('mb_result');
+  var mb_nameEl    = document.getElementById('mb_name');
+  var mb_descEl    = document.getElementById('mb_desc');
+  var mb_statusEl  = document.getElementById('mb_status');
+  var mb_permBtn   = document.getElementById('mb_perm_btn');
+  var mb_fallbackBtn = document.getElementById('mb_fallback_btn');
+
+  var mb_THRESHOLD = 18;      // 合成加速度阈值（m/s²）
+  var mb_COOLDOWN  = 1500;    // 触发后 1.5s 冷却，防止一次摇动触发多次
+  var mb_cooling   = false;   // 是否在冷却期
+  var mb_hasData   = false;   // 是否收到过有效传感器数据
+  var mb_started   = false;   // 是否已经挂上 devicemotion 监听
+  var mb_lastIndex = -1;      // 上一次抽到的菜，避免连续重复
+
+  /* ===== 抽一道菜 + 弹出动画 ===== */
+  function mb_pick(mb_source) {
+    var mb_i = 0;
+    do {
+      mb_i = Math.floor(Math.random() * mb_dishes.length);
+    } while (mb_dishes.length > 1 && mb_i === mb_lastIndex);
+
+    mb_lastIndex = mb_i;
+    mb_nameEl.textContent = mb_dishes[mb_i].name;
+    mb_descEl.textContent = mb_dishes[mb_i].desc;
+
+    // 重新触发动画：先移除类、强制重排、再加回去
+    mb_resultEl.classList.remove('mb_pop');
+    void mb_resultEl.offsetWidth;
+    mb_resultEl.classList.add('mb_pop');
+
+    mb_phoneEl.classList.remove('mb_shake');
+    void mb_phoneEl.offsetWidth;
+    mb_phoneEl.classList.add('mb_shake');
+
+    mb_statusEl.textContent = mb_source === 'shake'
+      ? '检测到摇动，已为你抽取'
+      : '已手动抽取（降级方案）';
+  }
+
+  /* ===== devicemotion 回调：判断摇动 ===== */
+  function mb_onMotion(mb_e) {
+    // 有些设备/浏览器会派发事件但数据是 null，这种情况视为"没有数据"
+    var mb_a = mb_e.accelerationIncludingGravity;
+    if (!mb_a || mb_a.x === null || mb_a.y === null || mb_a.z === null) return;
+
+    // 桌面浏览器有时会派发"全 0"的假数据；真机静止时合成值必然接近 9.8，
+    // 所以全 0 一律当作没有传感器数据，走降级分支。
+    if (mb_a.x === 0 && mb_a.y === 0 && mb_a.z === 0) return;
+
+    if (!mb_hasData) {
+      mb_hasData = true;
+      mb_statusEl.textContent = '已开启体感，摇一摇手机试试';
+      mb_fallbackBtn.style.display = 'none';
+    }
+
+    // 合成加速度 = √(x² + y² + z²)，静止时约 9.8
+    var mb_mag = Math.sqrt(mb_a.x * mb_a.x + mb_a.y * mb_a.y + mb_a.z * mb_a.z);
+
+    if (mb_mag > mb_THRESHOLD && !mb_cooling) {
+      mb_cooling = true;          // 进入冷却，1.5s 内不再触发
+      mb_pick('shake');
+      setTimeout(function () {
+        mb_cooling = false;
+      }, mb_COOLDOWN);
+    }
+  }
+
+  /* ===== 挂监听 + 超时检测是否支持 ===== */
+  function mb_start() {
+    if (mb_started) return;
+    mb_started = true;
+
+    window.addEventListener('devicemotion', mb_onMotion);
+
+    // 1.2s 内收不到有效数据 → 判定为不支持，显示降级按钮
+    setTimeout(function () {
+      if (!mb_hasData) {
+        mb_statusEl.textContent = '当前设备不支持，请用手机打开';
+        mb_fallbackBtn.style.display = 'inline-block';
+      }
+    }, 1200);
+  }
+
+  /* ===== 能力检测：没有事件 / iOS 需授权 / 直接可用 ===== */
+  var mb_DME = window.DeviceMotionEvent;
+
+  if (!mb_DME) {
+    // 连构造函数都没有，肯定不支持
+    mb_statusEl.textContent = '当前设备不支持，请用手机打开';
+    mb_fallbackBtn.style.display = 'inline-block';
+  } else if (typeof mb_DME.requestPermission === 'function') {
+    // iOS 13+：必须由用户点击才能申请
+    mb_statusEl.textContent = 'iOS 需要先点下面的按钮授权';
+    mb_permBtn.style.display = 'inline-block';
+  } else {
+    // 安卓 / 桌面：直接监听（桌面通常会因为没数据而在超时后降级）
+    mb_start();
+  }
+
+  mb_permBtn.addEventListener('click', function () {
+    mb_DME.requestPermission().then(function (mb_res) {
+      mb_permBtn.style.display = 'none';
+      if (mb_res === 'granted') {
+        mb_start();
+      } else {
+        mb_statusEl.textContent = '未获得体感权限，已切换为手动抽取';
+        mb_fallbackBtn.style.display = 'inline-block';
+      }
+    }).catch(function () {
+      mb_permBtn.style.display = 'none';
+      mb_statusEl.textContent = '授权失败，已切换为手动抽取';
+      mb_fallbackBtn.style.display = 'inline-block';
+    });
+  });
+
+  mb_fallbackBtn.addEventListener('click', function () {
+    mb_pick('manual');
+  });
+</script>
+</body>
+</html>

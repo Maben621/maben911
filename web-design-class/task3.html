@@ -158,8 +158,8 @@
     <span class="label ai">🤖 AI 回答（修正后）</span>
     <div class="answer">抱歉，光开 <code>parallax: true</code> 还不够 —— 你还得在<b>想要视差的子元素</b>上加 <code>data-swiper-parallax</code> 属性，值是位移量（数字=px，百分号=相对元素自身宽度）。Swiper 只对带这个属性的元素计算位移。完整例子：
 <pre class="code">&lt;<span class="kw">div</span> <span class="kw">class</span>=<span class="str">"swiper-slide"</span>&gt;
-  &lt;<span class="kw">img</span> <span class="kw">src</span>=<span class="str">"a.jpg"</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"-10%"</span>&gt;   <span class="cm">// 图片反向慢移</span>
-  &lt;<span class="kw">div</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"30%"</span>&gt;标题文字&lt;/<span class="kw">div</span>&gt;  <span class="cm">// 文字同向快移</span>
+  &lt;<span class="kw">img</span> <span class="kw">src</span>=<span class="str">"a.jpg"</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"-25%"</span>&gt;   <span class="cm">// 图片反向慢移</span>
+  &lt;<span class="kw">div</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"70%"</span>&gt;标题文字&lt;/<span class="kw">div</span>&gt;  <span class="cm">// 文字同向快移</span>
 &lt;/<span class="kw">div</span>&gt;
 
 <span class="kw">new</span> <span class="fn">Swiper</span>(<span class="str">'.mySwiper'</span>, { <span class="kw">parallax</span>: <span class="kw">true</span> });</pre>
@@ -167,7 +167,7 @@
 
     <span class="label ok">✅ 我的修正：补上 data-swiper-parallax 后生效</span>
     <div class="note">
-      <b>我改了什么：</b>给 <code>#wySw1</code> 里<b>每一张 slide</b> 的 <code>img</code> 加 <code>data-swiper-parallax="-10%"</code>（图片反向慢移，像远景），给 <code>.wy-cap</code> 加 <code>data-swiper-parallax="30%"</code>（标题同向快移，像近景）。再拖 —— 图片和标题明显以不同速度移动，层次出来了。<br>
+      <b>我改了什么：</b>给 <code>#wySw1</code> 里<b>每一张 slide</b> 的 <code>img</code> 加 <code>data-swiper-parallax="-25%"</code>（图片反向慢移，像远景），给 <code>.wy-cap</code> 加 <code>data-swiper-parallax="70%"</code>（标题同向快移，像近景）。再拖 —— 图片和标题明显以不同速度移动，层次出来了。<br>
       <b>根因：</b><code>parallax: true</code> 只是"总开关"，Swiper 还需要靠 <code>data-swiper-parallax</code> 属性去定位"该移动谁、移多少"。没有属性 = 没有目标 = 白开。这一步是我自己<b>发现问题 → 追问 AI → 读懂原因 → 动手补上</b>的，不是照搬。
     </div>
   </div>
@@ -179,13 +179,13 @@
     <h3>① HTML：第六张 slide + 视差标记</h3>
 <pre class="code"><span class="cm">&lt;!-- 前五张结构相同，均补上 data-swiper-parallax；这里展示天眼 + 新增的魔都号 --&gt;</span>
 &lt;<span class="kw">div</span> <span class="kw">class</span>=<span class="str">"swiper-slide"</span>&gt;
-  &lt;<span class="kw">img</span> <span class="kw">src</span>=<span class="str">"swiper-imgs/fast_1.jpg"</span> <span class="kw">alt</span>=<span class="str">"中国天眼"</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"-10%"</span>&gt;
-  &lt;<span class="kw">div</span> <span class="kw">class</span>=<span class="str">"wy-cap"</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"30%"</span>&gt;&lt;<span class="kw">h3</span>&gt;中国天眼 FAST&lt;/<span class="kw">h3</span>&gt;&lt;<span class="kw">p</span>&gt;500 米口径…&lt;/<span class="kw">p</span>&gt;&lt;/<span class="kw">div</span>&gt;
+  &lt;<span class="kw">img</span> <span class="kw">src</span>=<span class="str">"swiper-imgs/fast_1.jpg"</span> <span class="kw">alt</span>=<span class="str">"中国天眼"</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"-25%"</span>&gt;
+  &lt;<span class="kw">div</span> <span class="kw">class</span>=<span class="str">"wy-cap"</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"70%"</span>&gt;&lt;<span class="kw">h3</span>&gt;中国天眼 FAST&lt;/<span class="kw">h3</span>&gt;&lt;<span class="kw">p</span>&gt;500 米口径…&lt;/<span class="kw">p</span>&gt;&lt;/<span class="kw">div</span>&gt;
 &lt;/<span class="kw">div</span>&gt;
 <span class="cm">&lt;!-- 第六件展品：爱达·魔都号 --&gt;</span>
 &lt;<span class="kw">div</span> <span class="kw">class</span>=<span class="str">"swiper-slide"</span>&gt;
-  &lt;<span class="kw">img</span> <span class="kw">src</span>=<span class="str">"swiper-imgs/modu_1.jpg"</span> <span class="kw">alt</span>=<span class="str">"爱达魔都号"</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"-10%"</span>&gt;
-  &lt;<span class="kw">div</span> <span class="kw">class</span>=<span class="str">"wy-cap"</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"30%"</span>&gt;&lt;<span class="kw">h3</span>&gt;爱达·魔都号&lt;/<span class="kw">h3</span>&gt;&lt;<span class="kw">p</span>&gt;2024 年 1 月首航 · 首艘国产大型邮轮&lt;/<span class="kw">p</span>&gt;&lt;/<span class="kw">div</span>&gt;
+  &lt;<span class="kw">img</span> <span class="kw">src</span>=<span class="str">"swiper-imgs/modu_1.jpg"</span> <span class="kw">alt</span>=<span class="str">"爱达魔都号"</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"-25%"</span>&gt;
+  &lt;<span class="kw">div</span> <span class="kw">class</span>=<span class="str">"wy-cap"</span> <span class="kw">data-swiper-parallax</span>=<span class="str">"70%"</span>&gt;&lt;<span class="kw">h3</span>&gt;爱达·魔都号&lt;/<span class="kw">h3</span>&gt;&lt;<span class="kw">p</span>&gt;2024 年 1 月首航 · 首艘国产大型邮轮&lt;/<span class="kw">p</span>&gt;&lt;/<span class="kw">div</span>&gt;
 &lt;/<span class="kw">div</span>&gt;</pre>
     <h3>② JS：初始化开启 parallax</h3>
 <pre class="code"><span class="cm">// 演示一：最小轮播（任务三 · 开启 parallax 视差）</span>
@@ -203,7 +203,7 @@
       <tr><td>光影展有 6 张 slide</td><td class="ok">通过</td><td>#wySw1 .swiper-slide 共 6 个</td></tr>
       <tr><td>第六张「爱达·魔都号」显示</td><td class="ok">通过</td><td>modu_1.jpg 加载成功（HTTP 200），h3 文案正确</td></tr>
       <tr><td>parallax 生效</td><td class="ok">通过</td><td>拖动时 img 与 .wy-cap 的 transform:translate3d 数值不同（错位移动）</td></tr>
-      <tr><td>data-swiper-parallax 属性存在</td><td class="ok">通过</td><td>6 张 slide 的 img 均带 -10%，.wy-cap 均带 30%</td></tr>
+      <tr><td>data-swiper-parallax 属性存在</td><td class="ok">通过</td><td>6 张 slide 的 img 均带 -25%，.wy-cap 均带 70%</td></tr>
       <tr><td>第一张对比（AI 第一次给的版本）</td><td class="no">不通过</td><td>只有 parallax:true、无 data 属性 → 拖动无任何 transform 差异（已修正）</td></tr>
       <tr><td>控制台报错</td><td class="ok">无</td><td>console 为空</td></tr>
     </table>
@@ -220,12 +220,12 @@
       <span class="demo-tag">🎛️ 演示 · 光影展 + 视差</span>
       <div class="swiper" id="parallaxDemo">
         <div class="swiper-wrapper">
-          <div class="swiper-slide"><img src="swiper-imgs/tiangong_1.jpg" alt="天宫空间站" data-swiper-parallax="-10%"><div class="cap" data-swiper-parallax="30%"><h3>天宫空间站</h3><p>2022 年全面建成 · 中国人的太空家园</p></div></div>
-          <div class="swiper-slide"><img src="swiper-imgs/fuxing_1.jpg" alt="复兴号动车组" data-swiper-parallax="-10%"><div class="cap" data-swiper-parallax="30%"><h3>复兴号动车组</h3><p>350 km/h · 世界商业运营最高时速</p></div></div>
-          <div class="swiper-slide"><img src="swiper-imgs/c919_1.jpg" alt="C919大飞机" data-swiper-parallax="-10%"><div class="cap" data-swiper-parallax="30%"><h3>C919 大飞机</h3><p>2023 年商业首航 · 国产干线客机翱翔蓝天</p></div></div>
-          <div class="swiper-slide"><img src="swiper-imgs/fendouzhe_1.jpg" alt="奋斗者号" data-swiper-parallax="-10%"><div class="cap" data-swiper-parallax="30%"><h3>奋斗者号</h3><p>10909 米 · 触碰地球第四极马里亚纳海沟</p></div></div>
-          <div class="swiper-slide"><img src="swiper-imgs/fast_1.jpg" alt="中国天眼" data-swiper-parallax="-10%"><div class="cap" data-swiper-parallax="30%"><h3>中国天眼 FAST</h3><p>500 米口径 · 世界最大单口径射电望远镜</p></div></div>
-          <div class="swiper-slide"><img src="swiper-imgs/modu_1.jpg" alt="爱达魔都号" data-swiper-parallax="-10%"><div class="cap" data-swiper-parallax="30%"><h3>爱达·魔都号</h3><p>2024 年 1 月首航 · 首艘国产大型邮轮</p></div></div>
+          <div class="swiper-slide"><img src="swiper-imgs/tiangong_1.jpg" alt="天宫空间站" data-swiper-parallax="-25%"><div class="cap" data-swiper-parallax="70%"><h3>天宫空间站</h3><p>2022 年全面建成 · 中国人的太空家园</p></div></div>
+          <div class="swiper-slide"><img src="swiper-imgs/fuxing_1.jpg" alt="复兴号动车组" data-swiper-parallax="-25%"><div class="cap" data-swiper-parallax="70%"><h3>复兴号动车组</h3><p>350 km/h · 世界商业运营最高时速</p></div></div>
+          <div class="swiper-slide"><img src="swiper-imgs/c919_1.jpg" alt="C919大飞机" data-swiper-parallax="-25%"><div class="cap" data-swiper-parallax="70%"><h3>C919 大飞机</h3><p>2023 年商业首航 · 国产干线客机翱翔蓝天</p></div></div>
+          <div class="swiper-slide"><img src="swiper-imgs/fendouzhe_1.jpg" alt="奋斗者号" data-swiper-parallax="-25%"><div class="cap" data-swiper-parallax="70%"><h3>奋斗者号</h3><p>10909 米 · 触碰地球第四极马里亚纳海沟</p></div></div>
+          <div class="swiper-slide"><img src="swiper-imgs/fast_1.jpg" alt="中国天眼" data-swiper-parallax="-25%"><div class="cap" data-swiper-parallax="70%"><h3>中国天眼 FAST</h3><p>500 米口径 · 世界最大单口径射电望远镜</p></div></div>
+          <div class="swiper-slide"><img src="swiper-imgs/modu_1.jpg" alt="爱达魔都号" data-swiper-parallax="-25%"><div class="cap" data-swiper-parallax="70%"><h3>爱达·魔都号</h3><p>2024 年 1 月首航 · 首艘国产大型邮轮</p></div></div>
         </div>
         <div class="swiper-pagination" id="demoPag3"></div>
       </div>
@@ -235,7 +235,7 @@
         <button id="btn5000">现场改成 5000ms</button>
       </div>
       <p class="cur">当前 autoplay.delay = <span id="curDelay">3000</span> ms（每张停留 <span id="curSec">3.0</span> 秒）</p>
-      <p class="cur">视差标记：img=data-swiper-parallax="-10%"（远景慢移） · 标题=data-swiper-parallax="30%"（近景快移）</p>
+      <p class="cur">视差标记：img=data-swiper-parallax="-25%"（远景慢移） · 标题=data-swiper-parallax="70%"（近景快移）</p>
     </div>
   </div>
 
@@ -246,16 +246,16 @@
       <p class="q"><b>Q1：这段代码什么意思？</b><br>
       A：两层意思。<br>
       &nbsp;&nbsp;• <code>new Swiper('#wySw1', { speed:500, parallax:true })</code> —— 初始化光影展轮播，<code>speed:500</code> 是切换动画 500ms，<code>parallax:true</code> 是开启视差模块的总开关。<br>
-      &nbsp;&nbsp;• slide 里的 <code>data-swiper-parallax="-10%" / "30%"</code> —— 标记哪些子元素要参与视差、以及位移幅度。拖动时 Swiper 根据进度给这些元素加 <code>transform: translate3d(...)</code>，让它们和 slide 本体以不同速度移动，产生前后层次。</p>
+      &nbsp;&nbsp;• slide 里的 <code>data-swiper-parallax="-25%" / "70%"</code> —— 标记哪些子元素要参与视差、以及位移幅度。拖动时 Swiper 根据进度给这些元素加 <code>transform: translate3d(...)</code>，让它们和 slide 本体以不同速度移动，产生前后层次。</p>
 
       <p class="q"><b>Q2：AI 第一次给的哪里不对？你改了什么？</b><br>
       A：AI 第一次只给了 <code>parallax: true</code> 这一个参数，说"加上就有视差"。但<b>漏掉了关键前提</b>：必须在 slide 的子元素上加 <code>data-swiper-parallax</code> 属性，Swiper 才知道"移动谁、移多少"。结果我粘进去完全没效果，图片文字一起平移。<br>
-      &nbsp;&nbsp;我没有直接信，而是自己拖动验证发现不对 → 回去追问 AI"为什么没效果" → AI 才补充要加 <code>data-swiper-parallax</code> 属性 → 我给每张 slide 的 img 加 <code>-10%</code>、给标题加 <code>30%</code>，再拖就生效了。<b>这一步是"验证→发现问题→追问→修正"，不是无脑照搬。</b></p>
+      &nbsp;&nbsp;我没有直接信，而是自己拖动验证发现不对 → 回去追问 AI"为什么没效果" → AI 才补充要加 <code>data-swiper-parallax</code> 属性 → 我给每张 slide 的 img 加 <code>-25%</code>、给标题加 <code>70%</code>，再拖就生效了。<b>这一步是"验证→发现问题→追问→修正"，不是无脑照搬。</b></p>
 
       <p class="q"><b>Q3：新参数（parallax / data-swiper-parallax）的作用？</b><br>
       A：<br>
       &nbsp;&nbsp;• <code>parallax: true</code> —— 视差总开关，让 Swiper 启动视差计算逻辑。<br>
-      &nbsp;&nbsp;• <code>data-swiper-parallax</code> 的<b>值</b> —— 位移幅度：<b>正数</b>=顺着 slide 滑动方向多移（近景快），<b>负数</b>=反着移（远景慢）；纯数字单位是 <b>px</b>，带 <b>%</b> 相对元素自身宽度。值越大视差越强。我给图片 <code>-10%</code>（远景）、标题 <code>30%</code>（近景），一快一慢就有空间感。</p>
+      &nbsp;&nbsp;• <code>data-swiper-parallax</code> 的<b>值</b> —— 位移幅度：<b>正数</b>=顺着 slide 滑动方向多移（近景快），<b>负数</b>=反着移（远景慢）；纯数字单位是 <b>px</b>，带 <b>%</b> 相对元素自身宽度。值越大视差越强。我给图片 <code>-25%</code>（远景）、标题 <code>70%</code>（近景），一快一慢就有空间感。</p>
 
       <p class="q"><b>Q4：现场把 delay 改成指定值，解释预期变化？</b><br>
       A：<code>delay</code> 在 <code>autoplay:{ delay: 毫秒 }</code> 里，是自动播放每张的停留时间。<br>
