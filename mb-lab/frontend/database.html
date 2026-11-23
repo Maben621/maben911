@@ -1,0 +1,49 @@
+<!--
+  姓名：马奔 | 学号：24001010911 | 时间：2026-11-19 | 大模型：DeepSeek-V4.1-Flash
+  说明：数据库连接页面，输入用户名 / 密码测试 MySQL 连接
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据库连接 | 学生成绩管理系统</title>
+  <link rel="stylesheet" href="css/mb_database.css">
+</head>
+<body>
+  <div class="mb_wrap">
+    <a class="mb_back" href="index.html">← 返回首页</a>
+
+    <header class="mb_head">
+      <h1 class="mb_head_title">数据库连接</h1>
+      <p class="mb_head_desc">输入 MySQL 用户名与密码，测试能否成功连接数据库</p>
+    </header>
+
+    <form class="mb_card" id="mb_form" novalidate>
+      <div class="mb_field">
+        <label class="mb_label" for="mb_user">用户名</label>
+        <input class="mb_input" id="mb_user" type="text" autocomplete="username" placeholder="请输入数据库用户名">
+      </div>
+
+      <div class="mb_field">
+        <label class="mb_label" for="mb_password">密码</label>
+        <input class="mb_input" id="mb_password" type="password" autocomplete="current-password" placeholder="请输入数据库密码">
+      </div>
+
+      <div class="mb_actions">
+        <button class="mb_btn mb_btn--primary" id="mb_submit" type="submit">连接数据库</button>
+        <button class="mb_btn" id="mb_reset" type="button">重置为默认</button>
+      </div>
+
+      <div class="mb_result" id="mb_result" role="status" aria-live="polite">
+        <span class="mb_result_title">等待连接</span>
+        <span class="mb_result_detail">默认账号会自动填入，点击「连接数据库」开始测试。</span>
+      </div>
+    </form>
+
+    <footer class="mb_footer">maben · 24001010911 · 学生成绩管理系统</footer>
+  </div>
+
+  <script src="js/mb_database.js"></script>
+</body>
+</html>

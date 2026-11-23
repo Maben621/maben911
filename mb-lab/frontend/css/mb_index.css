@@ -1,0 +1,284 @@
+/*
+  姓名：马奔 | 学号：24001010911 | 时间：2026-11-19 | 大模型：DeepSeek-V4.1-Flash
+  说明：学生成绩管理系统 - 首页样式（深色渐变 + 玻璃质感卡片）
+*/
+
+:root {
+  --mb_bg_deep: #060b1c;
+  --mb_bg_mid: #0d1730;
+  --mb_accent: #41e0c8;
+  --mb_accent_2: #7a8dff;
+  --mb_text: #eaf2ff;
+  --mb_text_dim: #93a4c4;
+  --mb_line: rgba(120, 180, 255, 0.18);
+  --mb_card: rgba(17, 29, 55, 0.66);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  color: var(--mb_text);
+  background: radial-gradient(circle at 18% 12%, #16305c 0%, transparent 55%),
+    radial-gradient(circle at 82% 88%, #1d2a63 0%, transparent 58%),
+    linear-gradient(155deg, var(--mb_bg_deep) 0%, var(--mb_bg_mid) 52%, #070d20 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== 背景动画画布 ===== */
+.mb_canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ===== 页面容器 ===== */
+.mb_page {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 72px 28px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+/* ===== 头部 ===== */
+.mb_header {
+  text-align: center;
+}
+
+.mb_badge {
+  display: inline-block;
+  margin-bottom: 22px;
+  padding: 7px 18px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--mb_accent);
+  border: 1px solid rgba(65, 224, 200, 0.4);
+  border-radius: 999px;
+  background: rgba(65, 224, 200, 0.08);
+}
+
+.mb_title {
+  font-size: 46px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  background: linear-gradient(100deg, #ffffff 8%, var(--mb_accent) 48%, var(--mb_accent_2) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.mb_subtitle {
+  margin-top: 12px;
+  font-size: 14px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--mb_text_dim);
+}
+
+.mb_meta {
+  margin: 34px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  list-style: none;
+}
+
+.mb_meta_item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border: 1px solid var(--mb_line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(6px);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.mb_meta_item:hover {
+  border-color: rgba(65, 224, 200, 0.5);
+  transform: translateY(-2px);
+}
+
+.mb_meta_label {
+  font-size: 13px;
+  color: var(--mb_text_dim);
+}
+
+.mb_meta_value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--mb_text);
+}
+
+/* ===== 导航主体 ===== */
+.mb_main {
+  width: 100%;
+}
+
+.mb_nav {
+  padding: 32px 30px 34px;
+  border: 1px solid var(--mb_line);
+  border-radius: 20px;
+  background: var(--mb_card);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 22px 60px rgba(3, 8, 22, 0.55);
+}
+
+.mb_nav_title {
+  margin-bottom: 24px;
+  padding-left: 14px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  border-left: 3px solid var(--mb_accent);
+}
+
+.mb_nav_grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 18px;
+}
+
+.mb_nav_item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 22px 24px;
+  border: 1px solid var(--mb_line);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  text-decoration: none;
+  color: inherit;
+  overflow: hidden;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.mb_nav_item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(65, 224, 200, 0.16), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.mb_nav_item:hover {
+  transform: translateY(-4px);
+  border-color: rgba(65, 224, 200, 0.55);
+  box-shadow: 0 18px 38px rgba(1, 10, 30, 0.6);
+}
+
+.mb_nav_item:hover::after {
+  opacity: 1;
+}
+
+.mb_nav_item--current {
+  border-color: rgba(65, 224, 200, 0.45);
+}
+
+.mb_nav_index {
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--mb_accent);
+  font-weight: 600;
+}
+
+.mb_nav_name {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.mb_nav_desc {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--mb_text_dim);
+}
+
+.mb_nav_state {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--mb_accent);
+  border: 1px solid rgba(65, 224, 200, 0.35);
+  border-radius: 999px;
+  background: rgba(65, 224, 200, 0.1);
+}
+
+.mb_nav_item--empty {
+  border-style: dashed;
+  color: var(--mb_text_dim);
+  opacity: 0.75;
+}
+
+.mb_nav_item--empty:hover {
+  transform: none;
+  border-color: var(--mb_line);
+  box-shadow: none;
+}
+
+.mb_nav_item--empty .mb_nav_index {
+  color: var(--mb_text_dim);
+}
+
+/* ===== 页脚 ===== */
+.mb_footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 26px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--mb_text_dim);
+  border-top: 1px solid var(--mb_line);
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 640px) {
+  .mb_page {
+    padding: 46px 18px 30px;
+    gap: 32px;
+  }
+
+  .mb_title {
+    font-size: 30px;
+    letter-spacing: 2px;
+  }
+
+  .mb_nav {
+    padding: 24px 18px 26px;
+  }
+
+  .mb_nav_grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mb_footer {
+    justify-content: center;
+    text-align: center;
+  }
+}

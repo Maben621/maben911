@@ -1,0 +1,9 @@
+﻿本项目是学生成绩管理系统，后端 Node.js + Express，数据库 MySQL。
+
+启动方式：双击根目录的 mb_start_server.bat。
+
+目录结构：frontend/ 放前端页面，backend/ 放 Node.js 后端代码。
+
+数据库名 mb_grade_system，表有 mb_student / mb_course / mb_score。
+
+API Key 只存在 backend/.env，前端不会下发任何 API Key。

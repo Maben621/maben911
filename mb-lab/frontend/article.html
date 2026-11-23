@@ -1,0 +1,61 @@
+<!--
+  姓名：马奔 | 学号：24001010911 | 时间：2026-11-19 | 大模型：DeepSeek-V4.1-Flash
+  说明：图文列表页，展示后端接口 URL + JSON 原文 + 图文卡片
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图文列表 | 学生成绩管理系统</title>
+  <link rel="stylesheet" href="css/mb_article.css">
+</head>
+<body>
+  <div class="mb_wrap">
+    <a class="mb_back" href="index.html">← 返回首页</a>
+
+    <header class="mb_head">
+      <h1 class="mb_head_title">图文列表</h1>
+      <p class="mb_head_desc">图文数据来自后端接口，实际查询 MySQL 数据库中的 mb_article 表</p>
+    </header>
+
+    <!-- 后端接口信息卡片 -->
+    <section class="mb_api_card">
+      <div class="mb_api_title">后端接口</div>
+      <div class="mb_api_row">
+        <span class="mb_api_label">请求方式</span>
+        <span class="mb_api_method">GET</span>
+      </div>
+      <div class="mb_api_row">
+        <span class="mb_api_label">接口地址</span>
+        <span class="mb_api_url" id="mb_api_url">/api/article/list</span>
+        <button class="mb_copy" id="mb_copy_btn" type="button">复制</button>
+      </div>
+      <div class="mb_api_row">
+        <span class="mb_api_label">数据表</span>
+        <span class="mb_api_table">mb_article</span>
+      </div>
+      <div class="mb_api_row">
+        <span class="mb_api_label">返回条数</span>
+        <span id="mb_api_count">加载中...</span>
+      </div>
+      <div class="mb_api_row mb_api_row--filter">
+        <span class="mb_api_label">标签筛选</span>
+        <select id="mb_tag_select" class="mb_tag_select">
+          <option value="">全部</option>
+        </select>
+      </div>
+      <pre class="mb_api_json" id="mb_api_json">加载中...</pre>
+    </section>
+
+    <!-- 图文卡片列表 -->
+    <main class="mb_grid" id="mb_grid">
+      <div class="mb_loading">正在从 /api/article/list 拉取数据，请稍候…</div>
+    </main>
+
+    <footer class="mb_footer">maben · 24001010911 · 学生成绩管理系统</footer>
+  </div>
+
+  <script src="js/mb_article.js"></script>
+</body>
+</html>

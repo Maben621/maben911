@@ -1,0 +1,44 @@
+<!--
+  姓名：马奔 | 学号：24001010911 | 时间：2026-11-19 | 大模型：DeepSeek-V4.1-Flash
+  说明：图文画廊 gallery.html —— 顶部接口地址，下图上文网格卡片，图片失败占位块，移动端适配
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图文画廊 | 学生成绩管理系统</title>
+  <link rel="stylesheet" href="css/mb_gallery.css">
+</head>
+<body>
+  <div class="mb_wrap">
+    <a class="mb_back" href="index.html">← 返回首页</a>
+
+    <header class="mb_head">
+      <h1 class="mb_head_title">图文画廊</h1>
+      <p class="mb_head_desc">数据来自后端 GET /api/gallery，存储在 MySQL mb_gallery 表</p>
+    </header>
+
+    <!-- 顶部接口信息 -->
+    <section class="mb_api">
+      <div class="mb_api_label">后端接口地址</div>
+      <div class="mb_api_row">
+        <span class="mb_api_method">GET</span>
+        <span class="mb_api_url" id="mb_api_url">/api/gallery</span>
+        <button class="mb_api_copy" id="mb_api_copy" type="button">复制</button>
+        <span class="mb_api_table">数据表：mb_gallery</span>
+      </div>
+      <pre class="mb_api_json" id="mb_api_json">正在请求 /api/gallery ...</pre>
+    </section>
+
+    <!-- 网格卡片 -->
+    <main class="mb_grid" id="mb_grid">
+      <div class="mb_state">正在从后端拉取图文数据，请稍候…</div>
+    </main>
+
+    <footer class="mb_footer">maben · 24001010911 · 学生成绩管理系统</footer>
+  </div>
+
+  <script src="js/mb_gallery.js"></script>
+</body>
+</html>

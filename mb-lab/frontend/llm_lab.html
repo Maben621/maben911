@@ -1,0 +1,153 @@
+<!--
+  姓名：马奔 | 学号：24001010911 | 时间：2026-11-23 | 大模型：DeepSeek-V4.1-Flash
+  说明：LLM 实践操作痕迹展示页面 — 4 个 tab
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLM 实践痕迹展示 | 学生成绩管理系统</title>
+  <link rel="stylesheet" href="css/mb_lab.css">
+</head>
+<body>
+  <div class="mb_wrap">
+    <a class="mb_back" href="index.html">← 返回首页</a>
+
+    <header class="mb_head">
+      <h1 class="mb_head_title">LLM 实践操作痕迹展示</h1>
+      <p class="mb_head_desc">课程实践 · 任务 2：后端 API + 任务 3：多模态（多平台切换 / 知识库 / 图像识别 / 语音识别）</p>
+    </header>
+
+    <!-- Tab 导航 -->
+    <nav class="mb_tabs">
+      <button class="mb_tab mb_tab--active" data-tab="platform">1 多平台客服</button>
+      <button class="mb_tab" data-tab="kb">2 知识库 RAG</button>
+      <button class="mb_tab" data-tab="vision">3 图像识别</button>
+      <button class="mb_tab" data-tab="voice">4 语音识别</button>
+    </nav>
+
+    <!-- ========== Tab 1：多平台客服 ========== -->
+    <section class="mb_pane mb_pane--active" data-pane="platform">
+      <div class="mb_api">
+        <span class="mb_api_method">POST</span>
+        <span class="mb_api_url">/api/customer-service/chat</span>
+        <span class="mb_api_note">前端带 platform 参数 → 后端查表切换 BASE_URL + API_KEY + MODEL，进程不重启</span>
+      </div>
+      <iframe class="mb_iframe" src="customer_service.html" referrerpolicy="no-referrer"></iframe>
+    </section>
+
+    <!-- ========== Tab 2：知识库 RAG ========== -->
+    <section class="mb_pane" data-pane="kb">
+      <div class="mb_api">
+        <span class="mb_api_method">POST</span>
+        <span class="mb_api_url">/api/kb/upload · /api/kb/ask · /api/kb/list</span>
+        <span class="mb_api_note">文件 → BGE-Large embedding → 本地 JSON 存向量 → cosine 检索 → Qwen 回答</span>
+      </div>
+
+      <div class="mb_kb_grid">
+        <!-- 左：文件管理 -->
+        <div class="mb_card">
+          <div class="mb_card_head">
+            <h3>① 上传文件</h3>
+            <span class="mb_kb_stats" id="mb_kb_stats">加载中…</span>
+          </div>
+          <p class="mb_hint">支持 .txt / .md / .json（≤ 200KB）。系统会按空行切块、生成 embedding 向量存到本地。</p>
+          <div class="mb_upload">
+            <label class="mb_file_btn" for="mb_kb_file">选择文件</label>
+            <input type="file" id="mb_kb_file" accept=".txt,.md,.json,.csv" hidden>
+            <span class="mb_file_name" id="mb_kb_file_name">未选择文件</span>
+            <button class="mb_primary" id="mb_kb_upload" type="button">上传并生成向量</button>
+          </div>
+          <div class="mb_kb_files" id="mb_kb_files"></div>
+          <!-- 示例知识片段 -->
+          <details class="mb_example">
+            <summary>快速测试：复制一段文本试试</summary>
+<pre class="mb_example_code" contenteditable="true" spellcheck="false">
+【一段示例知识】（把这段存成 .txt 上传即可测试）
+
+1. 关于本项目：这是一个学生成绩管理系统，后端 Node.js + Express，数据库 MySQL。
+2. 启动方式：双击根目录的 mb_start_server.bat。
+3. 目录结构：frontend/ 放前端页面，backend/ 放 Node.js 后端代码。
+4. 数据库名 mb_grade_system，表有 mb_student / mb_course / mb_score。
+5. API Key 只存在 backend/.env，前端不会下发任何 API Key。
+</pre>
+          </details>
+        </div>
+
+        <!-- 右：问答 -->
+        <div class="mb_card">
+          <div class="mb_card_head"><h3>② 问答知识库</h3></div>
+          <textarea class="mb_kb_question" id="mb_kb_q" rows="2" placeholder="问：怎么启动本项目？"></textarea>
+          <button class="mb_primary" id="mb_kb_ask" type="button">提问</button>
+          <div class="mb_kb_answer" id="mb_kb_answer">
+            <span class="mb_hint">答案会出现在这里</span>
+          </div>
+          <div class="mb_kb_sources" id="mb_kb_sources"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Tab 3：图像识别 ========== -->
+    <section class="mb_pane" data-pane="vision">
+      <div class="mb_api">
+        <span class="mb_api_method">POST</span>
+        <span class="mb_api_url">/api/vision/analyze</span>
+        <span class="mb_api_note">图片 base64 → Qwen2.5-VL-7B-Instruct（7B 多模态模型）</span>
+      </div>
+      <div class="mb_vision_grid">
+        <div class="mb_card">
+          <h3>① 选择图片</h3>
+          <div class="mb_vision_upload">
+            <label class="mb_file_btn" for="mb_vision_file">选择图片（≤ 3MB）</label>
+            <input type="file" id="mb_vision_file" accept="image/*" hidden>
+            <span class="mb_file_name" id="mb_vision_file_name">未选择</span>
+          </div>
+          <div class="mb_prompt_bar">
+            <label>分析提示词</label>
+            <input class="mb_prompt" id="mb_vision_prompt" value="请详细描述这张图片里的内容，包括物体、文字、场景、颜色等。" placeholder="可自定义">
+          </div>
+          <div class="mb_img_preview" id="mb_img_preview">
+            <span class="mb_hint">图片预览区域</span>
+          </div>
+        </div>
+        <div class="mb_card">
+          <h3>② 识别结果</h3>
+          <button class="mb_primary" id="mb_vision_analyze" type="button" disabled>开始识别</button>
+          <div class="mb_vision_result" id="mb_vision_result">
+            <span class="mb_hint">识别结果出现在这里</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Tab 4：语音识别 ========== -->
+    <section class="mb_pane" data-pane="voice">
+      <div class="mb_api">
+        <span class="mb_api_method">浏览器</span>
+        <span class="mb_api_url">Web Speech API（webkitSpeechRecognition）</span>
+        <span class="mb_api_note">Chrome / Edge 原生支持，不需要后端 API Key。可选：语音→LLM 回答（复用 /api/chat）</span>
+      </div>
+      <div class="mb_voice_grid">
+        <div class="mb_card">
+          <h3>① 录音识别</h3>
+          <p class="mb_hint">点击"开始录音"后对着麦克风说话，识别结果会实时出现在下方。Chrome/Edge 效果最佳。</p>
+          <div class="mb_voice_ctrl">
+            <button class="mb_primary" id="mb_voice_start" type="button">🎤 开始录音</button>
+            <button class="mb_danger" id="mb_voice_stop" type="button" disabled>■ 停止</button>
+            <span class="mb_voice_status" id="mb_voice_status">待开始</span>
+          </div>
+          <div class="mb_voice_wave" id="mb_voice_wave"></div>
+          <textarea class="mb_voice_text" id="mb_voice_text" rows="4" placeholder="识别的文字会出现在这里…"></textarea>
+          <button class="mb_secondary" id="mb_voice_send" type="button">把识别结果发给 AI 聊天（/api/chat）</button>
+          <div class="mb_voice_reply" id="mb_voice_reply"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mb_footer">maben · 24001010911 · LLM 实践痕迹展示</footer>
+  </div>
+
+  <script src="js/mb_lab.js"></script>
+</body>
+</html>

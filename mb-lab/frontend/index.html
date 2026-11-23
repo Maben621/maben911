@@ -1,0 +1,104 @@
+<!--
+  姓名：马奔 | 学号：24001010911 | 时间：2026-11-19 | 大模型：DeepSeek-V4.1-Flash
+  说明：学生成绩管理系统 - 首页（项目介绍 + 页面导航）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学生成绩管理系统 | maben</title>
+  <link rel="stylesheet" href="css/mb_index.css">
+</head>
+<body>
+  <!-- 背景动画画布 -->
+  <canvas id="mb_canvas" class="mb_canvas"></canvas>
+
+  <div class="mb_page">
+    <header class="mb_header">
+      <p class="mb_badge">课程作业 · 模仿项目</p>
+      <h1 class="mb_title">学生成绩管理系统</h1>
+      <p class="mb_subtitle">Student Score Management System</p>
+
+      <ul class="mb_meta">
+        <li class="mb_meta_item">
+          <span class="mb_meta_label">姓名</span>
+          <span class="mb_meta_value">maben</span>
+        </li>
+        <li class="mb_meta_item">
+          <span class="mb_meta_label">学号</span>
+          <span class="mb_meta_value">24001010911</span>
+        </li>
+        <li class="mb_meta_item">
+          <span class="mb_meta_label">项目类别</span>
+          <span class="mb_meta_value">模仿</span>
+        </li>
+      </ul>
+    </header>
+
+    <main class="mb_main">
+      <section class="mb_nav">
+        <h2 class="mb_nav_title">页面导航</h2>
+        <div class="mb_nav_grid">
+          <!-- 新页面完成后，按下方 a 标签格式在此追加入口 -->
+          <a class="mb_nav_item mb_nav_item--current" href="index.html">
+            <span class="mb_nav_index">01</span>
+            <span class="mb_nav_name">首页</span>
+            <span class="mb_nav_desc">项目介绍与所有页面入口</span>
+            <span class="mb_nav_state">当前页面</span>
+          </a>
+
+          <a class="mb_nav_item" href="database.html">
+            <span class="mb_nav_index">02</span>
+            <span class="mb_nav_name">数据库连接</span>
+            <span class="mb_nav_desc">输入用户名与密码测试 MySQL 连接</span>
+          </a>
+
+          <a class="mb_nav_item" href="news.html">
+            <span class="mb_nav_index">03</span>
+            <span class="mb_nav_name">科技新闻</span>
+            <span class="mb_nav_desc">后端接口 + MySQL mb_news 表数据展示</span>
+          </a>
+
+          <a class="mb_nav_item" href="article.html">
+            <span class="mb_nav_index">04</span>
+            <span class="mb_nav_name">图文列表</span>
+            <span class="mb_nav_desc">带网络图片的图文卡片，来自 mb_article 表</span>
+          </a>
+
+          <a class="mb_nav_item" href="gallery.html">
+            <span class="mb_nav_index">05</span>
+            <span class="mb_nav_name">图文画廊</span>
+            <span class="mb_nav_desc">GET /api/gallery 接口 + 上图下文网格，图片失败占位块</span>
+          </a>
+
+          <a class="mb_nav_item" href="ai_chat.html">
+            <span class="mb_nav_index">06</span>
+            <span class="mb_nav_name">AI 聊天</span>
+            <span class="mb_nav_desc">POST /api/ai/chat 接口，后端代理硅基流动大模型</span>
+          </a>
+
+          <a class="mb_nav_item" href="customer_service.html">
+            <span class="mb_nav_index">07</span>
+            <span class="mb_nav_name">在线客服</span>
+            <span class="mb_nav_desc">POST /api/customer-service/chat，后端代理七牛 Conatus</span>
+          </a>
+
+          <a class="mb_nav_item" href="llm_lab.html">
+            <span class="mb_nav_index">08</span>
+            <span class="mb_nav_name">LLM 实践痕迹</span>
+            <span class="mb_nav_desc">多平台切换 · 知识库 RAG · 图像识别 · 语音识别</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="mb_footer">
+      <span>学生成绩管理系统</span>
+      <span>maben · 24001010911</span>
+    </footer>
+  </div>
+
+  <script src="js/mb_index.js"></script>
+</body>
+</html>

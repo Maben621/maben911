@@ -1,0 +1,76 @@
+<!--
+  姓名：马奔 | 学号：24001010911 | 时间：2026-11-23 | 大模型：DeepSeek-V4.1-Flash
+  说明：在线客服页面 —— 调用后端 /api/customer-service/chat，由后端代理七牛 Conatus 模型
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>在线客服 | 学生成绩管理系统</title>
+  <link rel="stylesheet" href="css/mb_cs.css">
+</head>
+<body>
+  <div class="mb_wrap">
+    <a class="mb_back" href="index.html">← 返回首页</a>
+
+    <header class="mb_head">
+      <h1 class="mb_head_title">在线客服</h1>
+      <p class="mb_head_desc">前端 → 后端 <code>POST /api/customer-service/chat</code> → 七牛 Conatus 免费模型</p>
+    </header>
+
+    <!-- 接口信息 -->
+    <section class="mb_api">
+      <span class="mb_api_method">POST</span>
+      <span class="mb_api_url">/api/customer-service/chat</span>
+      <button class="mb_api_copy" id="mb_api_copy" type="button">复制</button>
+      <span class="mb_api_note">密钥仅保存在后端 .env，不在页面中出现</span>
+    </section>
+
+    <!-- 客服对话面板 -->
+    <section class="mb_panel">
+      <div class="mb_panel_bar">
+        <div class="mb_brand">
+          <span class="mb_brand_dot"></span>
+          <span class="mb_brand_name">小奔客服</span>
+          <span class="mb_brand_status">在线</span>
+        </div>
+        <label class="mb_model_label" for="mb_platform" style="margin-left:auto;">平台</label>
+        <select class="mb_model" id="mb_platform">
+          <option value="qiniu">七牛</option>
+          <option value="siliconflow">硅基流动</option>
+        </select>
+        <button class="mb_clear" id="mb_clear" type="button">清空对话</button>
+      </div>
+
+      <div class="mb_chat" id="mb_chat">
+        <div class="mb_msg mb_msg--cs">
+          <div class="mb_avatar mb_avatar--cs">客</div>
+          <div class="mb_bubble">
+            您好！欢迎来到「中华美食街」，我是小奔客服 🤖<br>
+            可以问我：营业时间、招牌菜推荐、配送范围。
+          </div>
+        </div>
+      </div>
+
+      <!-- 快捷提问 -->
+      <div class="mb_chips" id="mb_chips">
+        <button class="mb_chip" type="button">你们几点营业？</button>
+        <button class="mb_chip" type="button">有什么招牌菜？</button>
+        <button class="mb_chip" type="button">配送范围到哪里？</button>
+        <button class="mb_chip" type="button">你知道北京天气吗？</button>
+      </div>
+
+      <!-- 输入区 -->
+      <div class="mb_input_bar">
+        <textarea class="mb_input" id="mb_input" rows="2" placeholder="有什么问题？按 Enter 发送，Shift + Enter 换行"></textarea>
+        <button class="mb_send" id="mb_send" type="button">发送</button>
+      </div>
+    </section>
+
+    <footer class="mb_footer">maben · 24001010911 · 七牛在线客服</footer>
+  </div>
+
+  <script src="js/mb_cs.js"></script>
+</body>
+</html>

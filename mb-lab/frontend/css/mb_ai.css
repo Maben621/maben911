@@ -1,0 +1,235 @@
+/*
+  姓名：马奔 | 学号：24001010911 | 时间：2026-11-23 | 大模型：DeepSeek-V4.1-Flash
+  说明：AI 聊天页面样式 —— 深色科技风，聊天气泡、输入栏、移动端适配
+*/
+
+:root {
+  --mb_bg_a: #060b1c;
+  --mb_bg_b: #0d1730;
+  --mb_accent: #41e0c8;
+  --mb_accent_2: #7a8dff;
+  --mb_text: #eaf2ff;
+  --mb_text_dim: #93a4c4;
+  --mb_line: rgba(120, 180, 255, 0.18);
+  --mb_card: rgba(17, 29, 55, 0.65);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  color: var(--mb_text);
+  background: radial-gradient(circle at 16% 8%, #16305c 0%, transparent 55%),
+              radial-gradient(circle at 86% 92%, #1d2a63 0%, transparent 58%),
+              linear-gradient(155deg, var(--mb_bg_a) 0%, var(--mb_bg_b) 52%, #070d20 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mb_wrap {
+  width: 100%; max-width: 860px; margin: 0 auto;
+  padding: 44px 22px 28px;
+  display: flex; flex-direction: column;
+  min-height: 100vh;
+}
+
+.mb_back {
+  align-self: flex-start;
+  display: inline-block; margin-bottom: 20px; padding: 8px 16px;
+  font-size: 13px; color: var(--mb_accent); text-decoration: none;
+  border: 1px solid rgba(65, 224, 200, 0.35); border-radius: 999px;
+  background: rgba(65, 224, 200, 0.08);
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+.mb_back:hover { background: rgba(65, 224, 200, 0.16); transform: translateX(-3px); }
+
+.mb_head { margin-bottom: 18px; }
+.mb_head_title {
+  font-size: 30px; font-weight: 700; letter-spacing: 2px;
+  background: linear-gradient(100deg, #ffffff 10%, var(--mb_accent) 90%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.mb_head_desc { margin-top: 8px; font-size: 13px; color: var(--mb_text_dim); }
+.mb_head_desc code {
+  padding: 1px 6px; font-family: Consolas, Menlo, monospace; font-size: 12px;
+  color: #8fe0ff; border: 1px solid var(--mb_line); border-radius: 4px;
+}
+
+/* 接口信息条 */
+.mb_api {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  padding: 12px 16px; margin-bottom: 14px;
+  font-size: 13px;
+  border: 1px solid var(--mb_line); border-radius: 12px;
+  background: var(--mb_card); backdrop-filter: blur(12px);
+}
+.mb_api_method {
+  padding: 3px 10px; font-weight: 600; color: #04231f;
+  border-radius: 6px; background: var(--mb_accent);
+}
+.mb_api_url { font-family: Consolas, Menlo, monospace; color: #8fe0ff; }
+.mb_api_copy {
+  padding: 3px 10px; font-size: 12px; color: var(--mb_accent);
+  border: 1px solid rgba(65, 224, 200, 0.35); border-radius: 6px;
+  background: transparent; cursor: pointer;
+  transition: background 0.2s ease;
+}
+.mb_api_copy:hover { background: rgba(65, 224, 200, 0.12); }
+.mb_api_note { margin-left: auto; font-size: 12px; color: var(--mb_text_dim); }
+
+/* 聊天面板 */
+.mb_panel {
+  flex: 1; display: flex; flex-direction: column;
+  border: 1px solid var(--mb_line); border-radius: 16px;
+  background: var(--mb_card); backdrop-filter: blur(14px);
+  box-shadow: 0 22px 60px rgba(3, 8, 22, 0.55);
+  overflow: hidden;
+}
+
+.mb_panel_bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--mb_line);
+  background: rgba(8, 16, 36, 0.5);
+}
+.mb_model_label { font-size: 13px; color: var(--mb_text_dim); }
+.mb_model {
+  flex: 1; max-width: 320px;
+  padding: 6px 10px; font-size: 13px; color: var(--mb_text);
+  border: 1px solid var(--mb_line); border-radius: 8px;
+  background: rgba(6, 14, 32, 0.9); outline: none; cursor: pointer;
+}
+.mb_clear {
+  margin-left: auto; padding: 6px 14px; font-size: 12px;
+  color: var(--mb_text_dim); cursor: pointer;
+  border: 1px solid var(--mb_line); border-radius: 8px; background: transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.mb_clear:hover { color: #ff8aa0; border-color: rgba(255, 138, 160, 0.5); }
+
+/* 聊天区 */
+.mb_chat {
+  flex: 1; min-height: 320px; max-height: 52vh;
+  padding: 18px 16px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 16px;
+  scroll-behavior: smooth;
+}
+.mb_chat::-webkit-scrollbar { width: 6px; }
+.mb_chat::-webkit-scrollbar-thumb { background: rgba(120, 180, 255, 0.25); border-radius: 3px; }
+
+.mb_msg { display: flex; gap: 10px; align-items: flex-start; }
+.mb_msg--user { flex-direction: row-reverse; }
+
+.mb_avatar {
+  flex: 0 0 34px; width: 34px; height: 34px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
+  background: linear-gradient(135deg, rgba(65, 224, 200, 0.9), rgba(46, 130, 200, 0.9));
+  color: #04231f;
+}
+.mb_msg--user .mb_avatar {
+  background: linear-gradient(135deg, rgba(122, 141, 255, 0.95), rgba(90, 90, 200, 0.95));
+  color: #0a0f28;
+}
+
+.mb_bubble {
+  max-width: 76%; padding: 11px 14px;
+  font-size: 14px; line-height: 1.75;
+  border: 1px solid var(--mb_line); border-radius: 12px;
+  background: rgba(12, 22, 45, 0.85);
+  word-break: break-word; white-space: pre-wrap;
+}
+.mb_msg--user .mb_bubble {
+  background: linear-gradient(135deg, rgba(43, 92, 160, 0.75), rgba(52, 60, 130, 0.75));
+  border-color: rgba(122, 141, 255, 0.35);
+}
+.mb_bubble code {
+  padding: 1px 5px; font-family: Consolas, Menlo, monospace; font-size: 13px;
+  color: #8fe0ff; background: rgba(0, 0, 0, 0.35); border-radius: 4px;
+}
+.mb_bubble--error {
+  color: #ffb3c1; border-color: rgba(255, 138, 160, 0.45);
+  background: rgba(80, 20, 36, 0.45);
+}
+
+/* 打字光标 */
+.mb_cursor {
+  display: inline-block; width: 2px; height: 15px; margin-left: 2px;
+  vertical-align: -3px; background: var(--mb_accent);
+  animation: mbBlink 0.9s steps(1) infinite;
+}
+@keyframes mbBlink { 50% { opacity: 0; } }
+
+/* 等待动画 */
+.mb_dots { display: inline-flex; gap: 4px; align-items: center; height: 15px; }
+.mb_dots i {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--mb_accent);
+  animation: mbBounce 1.1s infinite ease-in-out;
+}
+.mb_dots i:nth-child(2) { animation-delay: 0.18s; }
+.mb_dots i:nth-child(3) { animation-delay: 0.36s; }
+@keyframes mbBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-5px); opacity: 1; }
+}
+
+/* 快捷提问 */
+.mb_chips {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 0 16px 12px;
+}
+.mb_chip {
+  padding: 6px 12px; font-size: 12px; color: var(--mb_text_dim);
+  border: 1px dashed var(--mb_line); border-radius: 999px;
+  background: transparent; cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.mb_chip:hover { color: var(--mb_accent); border-color: rgba(65, 224, 200, 0.5); }
+
+/* 输入区 */
+.mb_input_bar {
+  display: flex; gap: 10px; align-items: flex-end;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--mb_line);
+  background: rgba(8, 16, 36, 0.55);
+}
+.mb_input {
+  flex: 1; resize: none; max-height: 140px;
+  padding: 10px 12px; font-size: 14px; line-height: 1.6;
+  font-family: inherit; color: var(--mb_text);
+  border: 1px solid var(--mb_line); border-radius: 10px;
+  background: rgba(6, 14, 32, 0.9); outline: none;
+  transition: border-color 0.2s ease;
+}
+.mb_input:focus { border-color: rgba(65, 224, 200, 0.55); }
+.mb_input::placeholder { color: rgba(147, 164, 196, 0.65); }
+
+.mb_send {
+  flex: 0 0 auto; padding: 10px 22px;
+  font-size: 14px; font-weight: 600; color: #04231f;
+  border: none; border-radius: 10px; cursor: pointer;
+  background: linear-gradient(135deg, var(--mb_accent), #56c8ff);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.mb_send:hover { transform: translateY(-1px); }
+.mb_send:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.mb_footer {
+  margin-top: 18px; text-align: center;
+  font-size: 12px; letter-spacing: 1px; color: var(--mb_text_dim);
+}
+
+/* 移动端适配 */
+@media (max-width: 560px) {
+  .mb_wrap { padding: 28px 12px 18px; }
+  .mb_head_title { font-size: 24px; }
+  .mb_api_note { display: none; }
+  .mb_chat { max-height: 56vh; min-height: 260px; padding: 14px 12px; }
+  .mb_bubble { max-width: 84%; font-size: 13px; }
+  .mb_chips { padding: 0 12px 10px; }
+  .mb_input_bar { padding: 10px 12px 12px; }
+  .mb_send { padding: 10px 16px; }
+  .mb_model { max-width: none; }
+}

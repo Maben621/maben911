@@ -1,0 +1,231 @@
+/*
+  姓名：马奔 | 学号：24001010911 | 时间：2026-11-19 | 大模型：DeepSeek-V4.1-Flash
+  说明：数据库连接页面样式
+*/
+
+:root {
+  --mb_bg_deep: #060b1c;
+  --mb_bg_mid: #0d1730;
+  --mb_accent: #41e0c8;
+  --mb_text: #eaf2ff;
+  --mb_text_dim: #93a4c4;
+  --mb_line: rgba(120, 180, 255, 0.18);
+  --mb_card: rgba(17, 29, 55, 0.7);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  color: var(--mb_text);
+  background: radial-gradient(circle at 16% 10%, #16305c 0%, transparent 55%),
+    radial-gradient(circle at 84% 90%, #1d2a63 0%, transparent 58%),
+    linear-gradient(155deg, var(--mb_bg_deep) 0%, var(--mb_bg_mid) 52%, #070d20 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mb_wrap {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 56px 24px 36px;
+}
+
+.mb_back {
+  display: inline-block;
+  margin-bottom: 28px;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--mb_accent);
+  text-decoration: none;
+  border: 1px solid rgba(65, 224, 200, 0.35);
+  border-radius: 999px;
+  background: rgba(65, 224, 200, 0.08);
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.mb_back:hover {
+  background: rgba(65, 224, 200, 0.16);
+  transform: translateX(-3px);
+}
+
+.mb_head {
+  margin-bottom: 26px;
+}
+
+.mb_head_title {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  background: linear-gradient(100deg, #ffffff 10%, var(--mb_accent) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.mb_head_desc {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--mb_text_dim);
+}
+
+.mb_card {
+  padding: 28px 26px 30px;
+  border: 1px solid var(--mb_line);
+  border-radius: 18px;
+  background: var(--mb_card);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 22px 60px rgba(3, 8, 22, 0.55);
+}
+
+.mb_field {
+  margin-bottom: 20px;
+}
+
+.mb_label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--mb_text_dim);
+}
+
+.mb_input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--mb_text);
+  border: 1px solid var(--mb_line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.mb_input::placeholder {
+  color: rgba(147, 164, 196, 0.7);
+}
+
+.mb_input:focus {
+  border-color: rgba(65, 224, 200, 0.6);
+  box-shadow: 0 0 0 3px rgba(65, 224, 200, 0.12);
+}
+
+.mb_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.mb_btn {
+  flex: 1 1 140px;
+  padding: 12px 18px;
+  font-size: 15px;
+  font-family: inherit;
+  letter-spacing: 1px;
+  color: var(--mb_text);
+  border: 1px solid var(--mb_line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+}
+
+.mb_btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(65, 224, 200, 0.5);
+}
+
+.mb_btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.mb_btn--primary {
+  color: #04231f;
+  font-weight: 600;
+  border-color: transparent;
+  background: linear-gradient(100deg, #41e0c8, #7a8dff);
+}
+
+.mb_btn--primary:hover {
+  background: linear-gradient(100deg, #57f0d8, #8f9fff);
+}
+
+.mb_result {
+  margin-top: 24px;
+  padding: 16px 18px;
+  border: 1px solid var(--mb_line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.mb_result_title {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mb_result_detail {
+  display: block;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--mb_text_dim);
+  word-break: break-all;
+}
+
+.mb_result--loading {
+  border-color: rgba(122, 141, 255, 0.45);
+  background: rgba(122, 141, 255, 0.1);
+}
+
+.mb_result--success {
+  border-color: rgba(65, 224, 200, 0.55);
+  background: rgba(65, 224, 200, 0.1);
+}
+
+.mb_result--success .mb_result_title {
+  color: var(--mb_accent);
+}
+
+.mb_result--error {
+  border-color: rgba(255, 107, 129, 0.55);
+  background: rgba(255, 107, 129, 0.1);
+}
+
+.mb_result--error .mb_result_title {
+  color: #ff8aa0;
+}
+
+.mb_footer {
+  margin-top: 30px;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--mb_text_dim);
+}
+
+@media (max-width: 480px) {
+  .mb_wrap {
+    padding: 36px 16px 26px;
+  }
+
+  .mb_head_title {
+    font-size: 25px;
+  }
+
+  .mb_card {
+    padding: 22px 18px 24px;
+  }
+}
