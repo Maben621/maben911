@@ -1,0 +1,104 @@
+﻿﻿// 姓名：马奔 | 学号：24001010911 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+// 会话与消息模型
+const mb_pool = require('../config/mb_db');
+
+const mb_fields = 'mb_id, mb_title, mb_type, mb_avatar, mb_last_msg, mb_last_time, mb_unread, mb_member_count, mb_tag, mb_created_at';
+
+function mb_build_where({ type, kw }) {
+  const mb_where = [];
+  const mb_params = [];
+  if (type && type !== '全部') {
+    mb_where.push('mb_type = ?');
+    mb_params.push(type);
+  }
+  if (kw) {
+    mb_where.push('(mb_title LIKE ? OR mb_last_msg LIKE ?)');
+    mb_params.push(`%${kw}%`, `%${kw}%`);
+  }
+  return { mb_where_sql: mb_where.length ? `WHERE ${mb_where.join(' AND ')}` : '', mb_params };
+}
+
+async function mb_find_conversation_page({ page = 1, size = 10, type = '', kw = '' }) {
+  const { mb_where_sql, mb_params } = mb_build_where({ type, kw });
+  const mb_offset = (Number(page) - 1) * Number(size);
+  const [mb_count_rows] = await mb_pool.query(
+    `SELECT COUNT(*) AS mb_total FROM mb_conversation ${mb_where_sql}`,
+    mb_params
+  );
+  const [mb_rows] = await mb_pool.query(
+    `SELECT ${mb_fields} FROM mb_conversation ${mb_where_sql} ORDER BY mb_last_time DESC LIMIT ? OFFSET ?`,
+    [...mb_params, Number(size), mb_offset]
+  );
+  return { mb_total: mb_count_rows[0].mb_total, mb_list: mb_rows };
+}
+
+async function mb_find_conversation_by_id(mb_id) {
+  const [mb_rows] = await mb_pool.query(`SELECT ${mb_fields} FROM mb_conversation WHERE mb_id = ? LIMIT 1`, [mb_id]);
+  return mb_rows[0] || null;
+}
+
+async function mb_find_messages_by_conv_id(mb_conv_id) {
+  const [mb_rows] = await mb_pool.query(
+    'SELECT mb_id, mb_conv_id, mb_sender, mb_content, mb_msg_type, mb_time FROM mb_message WHERE mb_conv_id = ? ORDER BY mb_time ASC',
+    [mb_conv_id]
+  );
+  return mb_rows;
+}
+
+async function mb_create_message({ mb_conv_id, mb_sender, mb_content, mb_msg_type = 'text' }) {
+  const [mb_result] = await mb_pool.query(
+    'INSERT INTO mb_message (mb_conv_id, mb_sender, mb_content, mb_msg_type, mb_time) VALUES (?, ?, ?, ?, NOW())',
+    [mb_conv_id, mb_sender, mb_content, mb_msg_type]
+  );
+  await mb_pool.query(
+    'UPDATE mb_conversation SET mb_last_msg = ?, mb_last_time = NOW() WHERE mb_id = ?',
+    [mb_content, mb_conv_id]
+  );
+  const [mb_rows] = await mb_pool.query(
+    'SELECT mb_id, mb_conv_id, mb_sender, mb_content, mb_msg_type, mb_time FROM mb_message WHERE mb_id = ?',
+    [mb_result.insertId]
+  );
+  return mb_rows[0];
+}
+
+async function mb_create_conversation(mb_data) {
+  const [mb_result] = await mb_pool.query(
+    'INSERT INTO mb_conversation (mb_title, mb_type, mb_avatar, mb_last_msg, mb_last_time, mb_unread, mb_member_count, mb_tag) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    [
+      mb_data.mb_title, mb_data.mb_type || '单聊', mb_data.mb_avatar || 'blue',
+      mb_data.mb_last_msg || '', mb_data.mb_last_time || new Date(),
+      Number(mb_data.mb_unread) || 0, Number(mb_data.mb_member_count) || 2, mb_data.mb_tag || ''
+    ]
+  );
+  return mb_find_conversation_by_id(mb_result.insertId);
+}
+
+async function mb_update_conversation(mb_id, mb_data) {
+  await mb_pool.query(
+    'UPDATE mb_conversation SET mb_title = ?, mb_type = ?, mb_avatar = ?, mb_last_msg = ?, mb_last_time = ?, mb_unread = ?, mb_member_count = ?, mb_tag = ? WHERE mb_id = ?',
+    [
+      mb_data.mb_title, mb_data.mb_type, mb_data.mb_avatar, mb_data.mb_last_msg,
+      mb_data.mb_last_time, Number(mb_data.mb_unread) || 0,
+      Number(mb_data.mb_member_count) || 2, mb_data.mb_tag || '', mb_id
+    ]
+  );
+  return mb_find_conversation_by_id(mb_id);
+}
+
+async function mb_delete_conversation(mb_id) {
+  const [mb_result] = await mb_pool.query('DELETE FROM mb_conversation WHERE mb_id = ?', [mb_id]);
+  await mb_pool.query('DELETE FROM mb_message WHERE mb_conv_id = ?', [mb_id]);
+  return mb_result.affectedRows > 0;
+}
+
+module.exports = {
+  mb_find_conversation_page,
+  mb_find_conversation_by_id,
+  mb_find_messages_by_conv_id,
+  mb_create_message,
+  mb_create_conversation,
+  mb_update_conversation,
+  mb_delete_conversation
+};
+
+

@@ -1,0 +1,18 @@
+# 姓名：马奔 | 学号：24001010911 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+# 依赖
+node_modules/
+
+# 环境变量与凭据
+.env
+backend/.env
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 临时文件
+*.log
+_tmp_docx/
+.screenshots/

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <!-- 姓名：马奔 | 学号：24001010911 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>钉钉 - 注册</title>
+  <link rel="stylesheet" href="css/maben.css">
+</head>
+<body>
+  <div class="mb_app mb_login">
+    <div class="mb_login_head">
+      <a class="mb_icon_btn" href="login.html" title="返回登录" style="margin-left:-8px;">
+        <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_back"></use></svg>
+      </a>
+      <div class="mb_login_slogan" style="margin-top:34px;font-size:25px;">你好，欢迎使用钉钉</div>
+      <div class="mb_login_step_desc" style="padding-left:2px;">请完善个人信息，完成账号注册</div>
+    </div>
+
+    <div class="mb_login_panel">
+      <form id="mb_register_form" novalidate>
+        <div class="mb_login_form">
+          <div class="mb_field">
+            <span class="mb_field_label">姓名</span>
+            <input class="mb_field_input" id="mb_register_name" type="text" maxlength="10" placeholder="请输入姓名">
+          </div>
+          <div class="mb_field_tip" id="mb_name_tip" style="display:none;"></div>
+          <div class="mb_field">
+            <span class="mb_field_label">+86</span>
+            <input class="mb_field_input" id="mb_register_phone" type="tel" maxlength="11" placeholder="请输入手机号码">
+          </div>
+          <div class="mb_field_tip" id="mb_register_phone_tip" style="display:none;"></div>
+          <div class="mb_field">
+            <span class="mb_field_label">密码</span>
+            <input class="mb_field_input" id="mb_register_password" type="password" maxlength="20" placeholder="请设置密码（6-20位）">
+            <button class="mb_field_eye" id="mb_register_eye" type="button" title="显示密码">
+              <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_eye"></use></svg>
+            </button>
+          </div>
+          <div class="mb_field_tip" id="mb_password_tip" style="display:none;"></div>
+
+          <div class="mb_login_agreement">
+            <label class="mb_checkbox mb_checkbox_checked" id="mb_register_agree_label">
+              <span class="mb_checkbox_box">
+                <svg class="mb_icon" style="font-size:10px;"><use href="fonts/mb_iconfont.svg#mb_icon_check"></use></svg>
+              </span>
+              <span>我已阅读并同意<a href="about.html">服务协议</a>、<a href="about.html">隐私权政策</a></span>
+            </label>
+          </div>
+
+          <button class="mb_btn mb_login_btn" id="mb_register_submit" type="submit">下一步</button>
+          <div class="mb_login_agreement" style="text-align:center;">
+            <a class="mb_link_btn" href="login.html">已有账号？返回登录</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/mb_common.js"></script>
+  <script src="js/mb_register.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <!-- 姓名：马奔 | 学号：24001010911 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>钉钉 - 会话详情</title>
+  <link rel="stylesheet" href="css/maben.css">
+</head>
+<body>
+  <div class="mb_app mb_app_chat">
+    <header class="mb_chat_header" id="mb_header">
+      <button class="mb_icon_btn" id="mb_back_btn" type="button" title="返回">
+        <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_back"></use></svg>
+      </button>
+      <div class="mb_chat_header_title">
+        <div class="mb_chat_header_name" id="mb_conv_title">会话详情</div>
+        <div class="mb_chat_header_sub" id="mb_conv_sub">加载中</div>
+      </div>
+      <button class="mb_icon_btn" id="mb_summary_btn" type="button" title="AI 摘要">
+        <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_summary"></use></svg>
+      </button>
+      <button class="mb_icon_btn" id="mb_more_btn" type="button" title="更多">
+        <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_more"></use></svg>
+      </button>
+    </header>
+
+    <div class="mb_summary_bar" id="mb_summary_bar">
+      <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_ai"></use></svg>
+      AI 摘要：一键提炼群聊要点与待办
+    </div>
+
+    <main class="mb_chat_list" id="mb_chat_list">
+      <div class="mb_loading"><span class="mb_spinner"></span>正在加载聊天记录</div>
+    </main>
+
+    <div class="mb_chat_inputbar">
+      <button class="mb_icon_btn" type="button" id="mb_voice_btn" title="语音">
+        <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_mic"></use></svg>
+      </button>
+      <input class="mb_chat_input" id="mb_chat_input" type="text" placeholder="输入消息，回车发送" autocomplete="off">
+      <button class="mb_icon_btn" type="button" id="mb_emoji_btn" title="表情">
+        <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_smile"></use></svg>
+      </button>
+      <button class="mb_chat_send" id="mb_send_btn" type="button" title="发送">
+        <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_send"></use></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mb_modal_mask" id="mb_summary_modal">
+    <div class="mb_modal_panel">
+      <div class="mb_modal_title">AI 会话摘要</div>
+      <div class="mb_modal_text" id="mb_summary_text">正在生成摘要...</div>
+      <div class="mb_modal_footer">
+        <button class="mb_btn mb_btn_light" id="mb_summary_close" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/mb_common.js"></script>
+  <script src="js/mb_detail.js"></script>
+</body>
+</html>
