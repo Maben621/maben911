@@ -519,3 +519,40 @@
 | 404 | 资源不存在 |
 | 409 | 数据冲突（手机号已注册） |
 | 500 | 服务器内部错误 |
+
+## 五、修改记录（按时间追加）
+
+### 2026-12-16 后台联系人接口联动单聊会话（编号 22-24）
+
+- 修改接口：
+  - `POST /api/admin/contact` 新增联系人后自动创建同名单聊会话（`mb_conversation.mb_contact_id` 关联）
+  - `PUT /api/admin/contact/:id` 修改姓名时同步修改对应单聊会话名称
+  - `DELETE /api/admin/contact/:id` 删除联系人时同步删除对应单聊会话及消息
+- 同时 `GET /api/conversation/list`、`GET /api/conversation/detail` 返回的会话对象新增字段 `mb_contact_id`（未关联联系人为 `null`）
+
+`POST /api/admin/contact` 请求示例：
+
+```json
+{ "mb_name": "张博鑫", "mb_position": "老师", "mb_dept": "603", "mb_phone": "15042192008", "mb_status": "在线" }
+```
+
+响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "新增成功",
+  "data": {
+    "mb_id": 11,
+    "mb_name": "张博鑫",
+    "mb_position": "老师",
+    "mb_dept": "603",
+    "mb_phone": "15042192008",
+    "mb_status": "在线",
+    "mb_created_at": "2026-12-16T02:00:00.000Z",
+    "mb_conv_id": 11
+  }
+}
+```
+
+修改时间：2026-12-16

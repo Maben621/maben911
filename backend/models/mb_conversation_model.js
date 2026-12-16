@@ -2,7 +2,7 @@
 // 会话与消息模型
 const mb_pool = require('../config/mb_db');
 
-const mb_fields = 'mb_id, mb_title, mb_type, mb_avatar, mb_last_msg, mb_last_time, mb_unread, mb_member_count, mb_tag, mb_created_at';
+const mb_fields = 'mb_id, mb_title, mb_type, mb_avatar, mb_last_msg, mb_last_time, mb_unread, mb_member_count, mb_tag, mb_contact_id, mb_created_at';
 
 function mb_build_where({ type, kw }) {
   const mb_where = [];
@@ -63,11 +63,12 @@ async function mb_create_message({ mb_conv_id, mb_sender, mb_content, mb_msg_typ
 
 async function mb_create_conversation(mb_data) {
   const [mb_result] = await mb_pool.query(
-    'INSERT INTO mb_conversation (mb_title, mb_type, mb_avatar, mb_last_msg, mb_last_time, mb_unread, mb_member_count, mb_tag) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    'INSERT INTO mb_conversation (mb_title, mb_type, mb_avatar, mb_last_msg, mb_last_time, mb_unread, mb_member_count, mb_tag, mb_contact_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
     [
       mb_data.mb_title, mb_data.mb_type || '单聊', mb_data.mb_avatar || 'blue',
       mb_data.mb_last_msg || '', mb_data.mb_last_time || new Date(),
-      Number(mb_data.mb_unread) || 0, Number(mb_data.mb_member_count) || 2, mb_data.mb_tag || ''
+      Number(mb_data.mb_unread) || 0, Number(mb_data.mb_member_count) || 2, mb_data.mb_tag || '',
+      mb_data.mb_contact_id || null
     ]
   );
   return mb_find_conversation_by_id(mb_result.insertId);
@@ -91,6 +92,28 @@ async function mb_delete_conversation(mb_id) {
   return mb_result.affectedRows > 0;
 }
 
+// 根据联系人自动创建同名单聊会话，供消息列表展示
+async function mb_create_contact_conversation(mb_contact) {
+  const mb_colors = ['blue', 'orange', 'green', 'purple', 'pink', 'cyan'];
+  const mb_avatar = mb_colors[Number(mb_contact.mb_id) % mb_colors.length];
+  const [mb_result] = await mb_pool.query(
+    'INSERT INTO mb_conversation (mb_title, mb_type, mb_avatar, mb_last_msg, mb_last_time, mb_unread, mb_member_count, mb_tag, mb_contact_id) VALUES (?, ?, ?, ?, NOW(), 0, 2, ?, ?)',
+    [mb_contact.mb_name, '单聊', mb_avatar, '', '', mb_contact.mb_id]
+  );
+  return mb_find_conversation_by_id(mb_result.insertId);
+}
+
+async function mb_update_contact_conversation_title(mb_contact_id, mb_title) {
+  await mb_pool.query('UPDATE mb_conversation SET mb_title = ? WHERE mb_contact_id = ?', [mb_title, mb_contact_id]);
+}
+
+async function mb_delete_conversations_by_contact_id(mb_contact_id) {
+  const [mb_rows] = await mb_pool.query('SELECT mb_id FROM mb_conversation WHERE mb_contact_id = ?', [mb_contact_id]);
+  for (const mb_row of mb_rows) {
+    await mb_delete_conversation(mb_row.mb_id);
+  }
+}
+
 module.exports = {
   mb_find_conversation_page,
   mb_find_conversation_by_id,
@@ -98,7 +121,10 @@ module.exports = {
   mb_create_message,
   mb_create_conversation,
   mb_update_conversation,
-  mb_delete_conversation
+  mb_delete_conversation,
+  mb_create_contact_conversation,
+  mb_update_contact_conversation_title,
+  mb_delete_conversations_by_contact_id
 };
 
 

@@ -6,7 +6,10 @@ const {
   mb_find_conversation_by_id,
   mb_create_conversation,
   mb_update_conversation,
-  mb_delete_conversation
+  mb_delete_conversation,
+  mb_create_contact_conversation,
+  mb_update_contact_conversation_title,
+  mb_delete_conversations_by_contact_id
 } = require('../models/mb_conversation_model');
 const {
   mb_find_contact_page,
@@ -106,7 +109,8 @@ async function mb_contact_create(req, res) {
     return;
   }
   const mb_row = await mb_create_contact(req.body);
-  mb_ok(res, mb_row, '新增成功');
+  const mb_conv = await mb_create_contact_conversation(mb_row);
+  mb_ok(res, { ...mb_row, mb_conv_id: mb_conv.mb_id }, '新增成功');
 }
 
 async function mb_contact_update(req, res) {
@@ -117,6 +121,7 @@ async function mb_contact_update(req, res) {
     return;
   }
   const mb_row = await mb_update_contact(mb_id, { ...mb_exist, ...req.body });
+  await mb_update_contact_conversation_title(mb_id, mb_row.mb_name);
   mb_ok(res, mb_row, '修改成功');
 }
 
@@ -127,6 +132,7 @@ async function mb_contact_delete(req, res) {
     mb_fail(res, 404, '联系人不存在');
     return;
   }
+  await mb_delete_conversations_by_contact_id(mb_id);
   mb_ok(res, null, '删除成功');
 }
 

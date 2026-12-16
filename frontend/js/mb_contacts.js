@@ -8,7 +8,7 @@ function mb_render_friend_avatars(mb_list) {
     return;
   }
   const mb_colors = ['blue', 'orange', 'green', 'purple', 'pink', 'cyan'];
-  mb_box.innerHTML = mb_list.slice(0, 8).map((mb_item, mb_index) => `
+  mb_box.innerHTML = mb_list.map((mb_item, mb_index) => `
     <a href="list.html" style="display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 10px 8px 0;width:48px;">
       <span class="mb_avatar mb_avatar_${mb_colors[mb_index % mb_colors.length]} mb_avatar_round" style="width:46px;height:46px;">
         ${mb_icon('mine')}
@@ -20,7 +20,7 @@ function mb_render_friend_avatars(mb_list) {
 }
 
 async function mb_load_friends() {
-  const mb_result = await mb_api('/api/contact/list?page=1&size=8');
+  const mb_result = await mb_api('/api/contact/list?page=1&size=50');
   if (mb_result.code !== 0 || !mb_result.data) return;
   mb_render_friend_avatars(mb_result.data.mb_list || []);
   console.log('[mb_contacts] 好友预览加载完成', mb_result.data.mb_total);

@@ -197,3 +197,14 @@ INSERT INTO `mb_app` (`mb_name`, `mb_desc`, `mb_icon`, `mb_color`, `mb_category`
 3. 方式一：在 backend 目录执行 `node scripts/mb_init_db.js`。
 4. 方式二：使用 MySQL 客户端执行 `source backend/sql/mb_init.sql`（或 `mysql -u root -p < backend/sql/mb_init.sql`）。
 5. 执行完成后，五张表及其测试数据即创建完毕；默认账号为 13800138000 / 123456。
+
+## 四、变更记录（按执行顺序追加）
+
+### 2026-12-16 会话表关联联系人字段
+
+```sql
+-- 会话表增加关联联系人字段：后台新增联系人时自动生成同名单聊会话，供前端消息列表展示
+ALTER TABLE `mb_conversation`
+  ADD COLUMN `mb_contact_id` INT UNSIGNED NULL DEFAULT NULL COMMENT '关联联系人ID（单聊）' AFTER `mb_tag`,
+  ADD KEY `idx_mb_contact_id` (`mb_contact_id`);
+```

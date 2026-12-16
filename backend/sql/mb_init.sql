@@ -166,3 +166,8 @@ INSERT INTO `mb_app` (`mb_name`, `mb_desc`, `mb_icon`, `mb_color`, `mb_category`
 ('考勤打卡', '人脸/指纹打卡', 'checkin', '#1677ff', '人事', 8),
 ('智能人事', '入转调离一站式', 'staff', '#13c2c2', '人事', 9),
 ('公告', '组织消息触达', 'notice', '#fa541c', '管理', 10);
+
+-- 2026-12-16 变更：会话表关联联系人（后台新增联系人时自动创建同名单聊会话）
+ALTER TABLE `mb_conversation`
+  ADD COLUMN `mb_contact_id` INT UNSIGNED NULL DEFAULT NULL COMMENT '关联联系人ID（单聊）' AFTER `mb_tag`,
+  ADD KEY `idx_mb_contact_id` (`mb_contact_id`);
