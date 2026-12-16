@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <!-- 姓名：马奔 | 学号：24001010911 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>钉钉仿站 - 后台管理</title>
+  <link rel="stylesheet" href="css/maben.css">
+</head>
+<body class="mb_admin_body">
+  <div class="mb_admin_layout">
+    <aside class="mb_admin_sidebar">
+      <div class="mb_admin_logo">
+        <span class="mb_admin_logo_icon">
+          <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_work"></use></svg>
+        </span>
+        <span>钉钉仿站后台</span>
+      </div>
+      <div class="mb_admin_nav">
+        <div class="mb_admin_nav_item mb_admin_nav_item_active" data-mb-section="dashboard">
+          <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_chart"></use></svg>
+          <span>数据仪表盘</span>
+        </div>
+        <div class="mb_admin_nav_item" data-mb-section="conversation">
+          <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_message"></use></svg>
+          <span>会话管理</span>
+        </div>
+        <div class="mb_admin_nav_item" data-mb-section="contact">
+          <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_contacts"></use></svg>
+          <span>联系人管理</span>
+        </div>
+        <div class="mb_admin_nav_item" data-mb-section="app">
+          <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_app"></use></svg>
+          <span>应用管理</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="mb_admin_main">
+      <div class="mb_admin_topbar">
+        <div>
+          <div class="mb_admin_topbar_title" id="mb_admin_title">数据仪表盘</div>
+          <div class="mb_admin_topbar_sub">钉钉仿站 · 高级网页设计 I 三级项目</div>
+        </div>
+        <div class="mb_admin_topbar_right">
+          <span class="mb_admin_user">
+            <span class="mb_avatar mb_avatar_orange mb_avatar_sm" id="mb_admin_avatar">
+              <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_mine"></use></svg>
+            </span>
+            <span id="mb_admin_user_name">管理员</span>
+          </span>
+          <a class="mb_btn mb_btn_light mb_btn_sm" href="index.html">返回前台</a>
+          <button class="mb_btn mb_btn_danger mb_btn_sm" id="mb_admin_logout" type="button">退出登录</button>
+        </div>
+      </div>
+
+      <section id="mb_section_dashboard">
+        <div class="mb_stat_grid" id="mb_stat_grid">
+          <div class="mb_stat_card"><div class="mb_stat_label">用户总数</div><div class="mb_stat_value" id="mb_stat_user">-</div></div>
+          <div class="mb_stat_card"><div class="mb_stat_label">会话总数</div><div class="mb_stat_value" id="mb_stat_conversation">-</div></div>
+          <div class="mb_stat_card"><div class="mb_stat_label">消息总数</div><div class="mb_stat_value" id="mb_stat_message">-</div></div>
+          <div class="mb_stat_card"><div class="mb_stat_label">联系人总数</div><div class="mb_stat_value" id="mb_stat_contact">-</div></div>
+          <div class="mb_stat_card"><div class="mb_stat_label">应用总数</div><div class="mb_stat_value" id="mb_stat_app">-</div></div>
+        </div>
+        <div class="mb_charts">
+          <div class="mb_chart_card">
+            <div class="mb_chart_title">近 7 天消息量 <span>数据来源：/api/admin/stat/overview</span></div>
+            <canvas class="mb_chart_canvas" id="mb_chart_trend"></canvas>
+          </div>
+          <div class="mb_chart_card">
+            <div class="mb_chart_title">会话类型分布 <span>按 mb_type 统计</span></div>
+            <canvas class="mb_chart_canvas" id="mb_chart_type"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="mb_admin_panel" id="mb_section_conversation" style="display:none;">
+        <div class="mb_admin_panel_head">
+          <div class="mb_admin_panel_title">会话管理</div>
+          <div class="mb_toolbar">
+            <input id="mb_search_conversation" type="text" placeholder="搜索会话名称 / 消息">
+            <button class="mb_btn mb_btn_sm" id="mb_add_conversation" type="button">新增会话</button>
+          </div>
+        </div>
+        <div class="mb_table_wrap">
+          <table class="mb_table">
+            <thead>
+              <tr>
+                <th>ID</th><th>会话名称</th><th>类型</th><th>最后消息</th><th>最后时间</th>
+                <th>未读</th><th>成员</th><th>标签</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="mb_tbody_conversation"></tbody>
+          </table>
+        </div>
+        <div class="mb_pager mb_pager_admin">
+          <span id="mb_pager_info_conversation">第 1 / 1 页</span>
+          <button class="mb_pager_btn" id="mb_prev_conversation" type="button">上一页</button>
+          <button class="mb_pager_btn" id="mb_next_conversation" type="button">下一页</button>
+        </div>
+      </section>
+
+      <section class="mb_admin_panel" id="mb_section_contact" style="display:none;">
+        <div class="mb_admin_panel_head">
+          <div class="mb_admin_panel_title">联系人管理</div>
+          <div class="mb_toolbar">
+            <input id="mb_search_contact" type="text" placeholder="搜索姓名 / 职位 / 部门">
+            <button class="mb_btn mb_btn_sm" id="mb_add_contact" type="button">新增联系人</button>
+          </div>
+        </div>
+        <div class="mb_table_wrap">
+          <table class="mb_table">
+            <thead>
+              <tr><th>ID</th><th>姓名</th><th>职位</th><th>部门</th><th>手机号</th><th>状态</th><th>操作</th></tr>
+            </thead>
+            <tbody id="mb_tbody_contact"></tbody>
+          </table>
+        </div>
+        <div class="mb_pager mb_pager_admin">
+          <span id="mb_pager_info_contact">第 1 / 1 页</span>
+          <button class="mb_pager_btn" id="mb_prev_contact" type="button">上一页</button>
+          <button class="mb_pager_btn" id="mb_next_contact" type="button">下一页</button>
+        </div>
+      </section>
+
+      <section class="mb_admin_panel" id="mb_section_app" style="display:none;">
+        <div class="mb_admin_panel_head">
+          <div class="mb_admin_panel_title">应用管理</div>
+          <div class="mb_toolbar">
+            <input id="mb_search_app" type="text" placeholder="搜索应用名称 / 分类">
+            <button class="mb_btn mb_btn_sm" id="mb_add_app" type="button">新增应用</button>
+          </div>
+        </div>
+        <div class="mb_table_wrap">
+          <table class="mb_table">
+            <thead>
+              <tr><th>ID</th><th>应用名称</th><th>简介</th><th>分类</th><th>图标</th><th>颜色</th><th>排序</th><th>操作</th></tr>
+            </thead>
+            <tbody id="mb_tbody_app"></tbody>
+          </table>
+        </div>
+        <div class="mb_pager mb_pager_admin">
+          <span id="mb_pager_info_app">第 1 / 1 页</span>
+          <button class="mb_pager_btn" id="mb_prev_app" type="button">上一页</button>
+          <button class="mb_pager_btn" id="mb_next_app" type="button">下一页</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="mb_modal_mask mb_admin_modal" id="mb_admin_form_modal">
+    <div class="mb_modal_panel">
+      <div class="mb_modal_title" id="mb_admin_form_title">新增</div>
+      <div class="mb_admin_form" id="mb_admin_form" style="margin-top:16px;"></div>
+      <div class="mb_modal_footer">
+        <button class="mb_btn mb_btn_light" id="mb_admin_form_cancel" type="button">取消</button>
+        <button class="mb_btn" id="mb_admin_form_save" type="button">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/mb_demo_data.js"></script>
+  <script src="js/mb_demo_api.js"></script>
+  <script src="js/mb_common.js"></script>
+  <script src="js/mb_admin.js"></script>
+</body>
+</html>

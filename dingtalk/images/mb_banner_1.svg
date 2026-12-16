@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 220">
+  <!-- 姓名：马奔 | 学号：24001010911 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash -->
+  <defs>
+    <linearGradient id="mb_bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f7bff"/>
+      <stop offset="1" stop-color="#59b0ff"/>
+    </linearGradient>
+    <linearGradient id="mb_glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+  <rect width="690" height="220" fill="url(#mb_bg1)"/>
+  <circle cx="590" cy="40" r="130" fill="#ffffff" opacity="0.12"/>
+  <circle cx="660" cy="190" r="90" fill="#ffffff" opacity="0.10"/>
+  <circle cx="90" cy="200" r="70" fill="#ffffff" opacity="0.08"/>
+  <g opacity="0.9">
+    <rect x="470" y="58" width="168" height="104" rx="18" fill="url(#mb_glass)" stroke="#ffffff" stroke-opacity="0.45"/>
+    <rect x="492" y="82" width="92" height="10" rx="5" fill="#ffffff" opacity="0.7"/>
+    <rect x="492" y="104" width="124" height="8" rx="4" fill="#ffffff" opacity="0.45"/>
+    <rect x="492" y="124" width="70" height="8" rx="4" fill="#ffffff" opacity="0.45"/>
+    <rect x="492" y="142" width="46" height="12" rx="6" fill="#ffffff" opacity="0.8"/>
+  </g>
+  <g opacity="0.5">
+    <circle cx="410" cy="70" r="6" fill="#ffffff"/>
+    <circle cx="440" cy="110" r="4" fill="#ffffff"/>
+    <circle cx="392" cy="150" r="5" fill="#ffffff"/>
+  </g>
+</svg>

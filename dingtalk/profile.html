@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <!-- 姓名：马奔 | 学号：24001010911 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>钉钉 - 我的</title>
+  <link rel="stylesheet" href="css/maben.css">
+</head>
+<body>
+  <div class="mb_app mb_app_tabbar">
+    <header class="mb_header" id="mb_header">
+      <div class="mb_header_title" style="text-align:left;">我的</div>
+      <div class="mb_header_actions">
+        <a class="mb_icon_btn" href="about.html" title="设置">
+          <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_settings"></use></svg>
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <section class="mb_profile_card">
+        <div class="mb_profile_top">
+          <span class="mb_avatar mb_avatar_orange mb_avatar_lg" id="mb_profile_avatar">
+            <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_mine"></use></svg>
+          </span>
+          <div style="flex:1;min-width:0;">
+            <div class="mb_profile_name" id="mb_profile_name">未登录</div>
+            <div class="mb_profile_tags">
+              <span class="mb_tag_soft">未认证</span>
+              <span class="mb_tag_soft">标准版</span>
+              <span class="mb_tag_soft">钉钉指数 0</span>
+            </div>
+          </div>
+          <button class="mb_btn mb_btn_light mb_btn_sm" id="mb_edit_profile" type="button">
+            <svg class="mb_icon" style="font-size:13px;"><use href="fonts/mb_iconfont.svg#mb_icon_edit"></use></svg>
+            编辑资料
+          </button>
+        </div>
+        <div class="mb_profile_sub" id="mb_profile_company">登录后查看所属组织</div>
+        <div class="mb_profile_sig">
+          <span id="mb_profile_signature">暂无个性签名</span>
+          <a href="login.html" id="mb_profile_login_link" style="color:#1677ff;">去登录</a>
+        </div>
+      </section>
+
+      <section class="mb_cell_group" style="margin-top:12px;">
+        <div class="mb_cell">
+          <span class="mb_cell_icon mb_cell_icon_purple">
+            <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_star"></use></svg>
+          </span>
+          <div class="mb_cell_body">
+            <div class="mb_cell_title">365 会员</div>
+          </div>
+          <span class="mb_cell_value">未开通</span>
+          <svg class="mb_icon mb_cell_arrow"><use href="fonts/mb_iconfont.svg#mb_icon_arrow"></use></svg>
+        </div>
+        <div class="mb_cell">
+          <span class="mb_cell_icon mb_cell_icon_orange">
+            <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_notice"></use></svg>
+          </span>
+          <div class="mb_cell_body">
+            <div class="mb_cell_title">权益</div>
+          </div>
+          <span class="mb_cell_value">签到可得 1 积分</span>
+          <svg class="mb_icon mb_cell_arrow"><use href="fonts/mb_iconfont.svg#mb_icon_arrow"></use></svg>
+        </div>
+      </section>
+
+      <section class="mb_cell_group">
+        <div class="mb_cell" data-mb-action="moment">
+          <span class="mb_cell_icon mb_cell_icon_green">
+            <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_ai"></use></svg>
+          </span>
+          <div class="mb_cell_body"><div class="mb_cell_title">我的动态</div></div>
+          <svg class="mb_icon mb_cell_arrow"><use href="fonts/mb_iconfont.svg#mb_icon_arrow"></use></svg>
+        </div>
+        <div class="mb_cell" data-mb-action="wallet">
+          <span class="mb_cell_icon">
+            <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_wallet"></use></svg>
+          </span>
+          <div class="mb_cell_body"><div class="mb_cell_title">钱包</div></div>
+          <svg class="mb_icon mb_cell_arrow"><use href="fonts/mb_iconfont.svg#mb_icon_arrow"></use></svg>
+        </div>
+        <div class="mb_cell" data-mb-action="favorite">
+          <span class="mb_cell_icon mb_cell_icon_orange">
+            <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_star"></use></svg>
+          </span>
+          <div class="mb_cell_body"><div class="mb_cell_title">收藏</div></div>
+          <svg class="mb_icon mb_cell_arrow"><use href="fonts/mb_iconfont.svg#mb_icon_arrow"></use></svg>
+        </div>
+      </section>
+
+      <section class="mb_cell_group">
+        <div class="mb_cell" data-mb-action="discover">
+          <span class="mb_cell_icon mb_cell_icon_orange">
+            <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_scan"></use></svg>
+          </span>
+          <div class="mb_cell_body"><div class="mb_cell_title">发现</div></div>
+          <svg class="mb_icon mb_cell_arrow"><use href="fonts/mb_iconfont.svg#mb_icon_arrow"></use></svg>
+        </div>
+        <div class="mb_cell" data-mb-action="help">
+          <span class="mb_cell_icon">
+            <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_help"></use></svg>
+          </span>
+          <div class="mb_cell_body"><div class="mb_cell_title">客服与帮助</div></div>
+          <svg class="mb_icon mb_cell_arrow"><use href="fonts/mb_iconfont.svg#mb_icon_arrow"></use></svg>
+        </div>
+        <a class="mb_cell" href="about.html">
+          <span class="mb_cell_icon mb_cell_icon_cyan">
+            <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_help"></use></svg>
+          </span>
+          <div class="mb_cell_body"><div class="mb_cell_title">关于钉钉仿站</div></div>
+          <svg class="mb_icon mb_cell_arrow"><use href="fonts/mb_iconfont.svg#mb_icon_arrow"></use></svg>
+        </a>
+      </section>
+
+      <section class="mb_cell_group">
+        <div class="mb_cell mb_cell_danger" id="mb_logout_cell">
+          <span class="mb_cell_icon mb_cell_icon_pink">
+            <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_logout"></use></svg>
+          </span>
+          <div class="mb_cell_body"><div class="mb_cell_title">退出登录</div></div>
+          <svg class="mb_icon mb_cell_arrow"><use href="fonts/mb_iconfont.svg#mb_icon_arrow"></use></svg>
+        </div>
+      </section>
+
+      <section class="mb_section">
+        <div class="mb_section_title">快速入口</div>
+        <div class="mb_chips" style="padding:0;flex-wrap:wrap;">
+          <a class="mb_chip" href="index.html">消息首页</a>
+          <a class="mb_chip" href="list.html">消息列表</a>
+          <a class="mb_chip" href="work.html">工作台</a>
+          <a class="mb_chip" href="contacts.html">通讯录</a>
+          <a class="mb_chip" href="ai.html">AI 助手</a>
+          <a class="mb_chip" href="admin.html">后台管理</a>
+        </div>
+      </section>
+    </main>
+
+    <nav class="mb_tabbar">
+      <a class="mb_tabbar_item" href="index.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_message"></use></svg>
+        <span class="mb_tabbar_label">消息</span>
+      </a>
+      <a class="mb_tabbar_item" href="collaboration.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_folder"></use></svg>
+        <span class="mb_tabbar_label">协作</span>
+      </a>
+      <a class="mb_tabbar_item" href="work.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_work"></use></svg>
+        <span class="mb_tabbar_label">工作台</span>
+      </a>
+      <a class="mb_tabbar_item" href="contacts.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_contacts"></use></svg>
+        <span class="mb_tabbar_label">通讯录</span>
+      </a>
+      <a class="mb_tabbar_item mb_tabbar_item_active" href="profile.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_mine"></use></svg>
+        <span class="mb_tabbar_label">我的</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="mb_modal_mask" id="mb_edit_modal">
+    <div class="mb_modal_panel">
+      <div class="mb_modal_title">编辑个人资料</div>
+      <div class="mb_login_form" style="margin-top:16px;">
+        <div class="mb_field">
+          <span class="mb_field_label">姓名</span>
+          <input class="mb_field_input" id="mb_edit_name" type="text" maxlength="10" placeholder="请输入姓名">
+        </div>
+        <div class="mb_field">
+          <span class="mb_field_label">组织</span>
+          <input class="mb_field_input" id="mb_edit_company" type="text" maxlength="30" placeholder="请输入所属组织">
+        </div>
+        <div class="mb_field">
+          <span class="mb_field_label">签名</span>
+          <input class="mb_field_input" id="mb_edit_signature" type="text" maxlength="30" placeholder="请输入个性签名">
+        </div>
+      </div>
+      <div class="mb_modal_footer">
+        <button class="mb_btn mb_btn_light" id="mb_edit_cancel" type="button">取消</button>
+        <button class="mb_btn" id="mb_edit_save" type="button">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/mb_demo_data.js"></script>
+  <script src="js/mb_demo_api.js"></script>
+  <script src="js/mb_common.js"></script>
+  <script src="js/mb_profile.js"></script>
+</body>
+</html>
