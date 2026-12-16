@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <!-- 姓名：马奔 | 学号：24001010911 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>钉钉 - 工作台</title>
+  <link rel="stylesheet" href="css/maben.css">
+</head>
+<body>
+  <div class="mb_app mb_app_tabbar">
+    <header class="mb_header" id="mb_header">
+      <a class="mb_header_user" href="profile.html">
+        <span class="mb_avatar mb_avatar_orange mb_header_avatar" id="mb_header_avatar">
+          <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_mine"></use></svg>
+        </span>
+        <span class="mb_header_name" id="mb_user_name">马奔</span>
+        <svg class="mb_icon" style="font-size:11px;color:#8a9099;"><use href="fonts/mb_iconfont.svg#mb_icon_arrow"></use></svg>
+      </a>
+      <div class="mb_header_actions">
+        <button class="mb_icon_btn" type="button" id="mb_work_scan">
+          <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_qr"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div class="mb_work_greeting">
+        <div class="mb_work_greeting_title" id="mb_greeting">你好~</div>
+        <div class="mb_work_greeting_desc">这是你的专属工作台</div>
+      </div>
+
+      <div class="mb_quick_cards">
+        <button class="mb_quick_card" type="button" id="mb_create_team" style="border:none;text-align:left;">
+          <div class="mb_quick_card_title">创建企业 / 团队</div>
+          <div class="mb_quick_card_desc">快速创建，开启高效协作</div>
+        </button>
+        <button class="mb_quick_card" type="button" id="mb_join_team" style="border:none;text-align:left;">
+          <div class="mb_quick_card_title">加入企业团队</div>
+          <div class="mb_quick_card_desc">扫码或输入团队号加入</div>
+        </button>
+      </div>
+
+      <section class="mb_section">
+        <div class="mb_section_title">为你推荐
+          <a class="mb_section_more" href="about.html">全部应用 ›</a>
+        </div>
+        <div class="mb_chips" id="mb_app_chips" style="padding:0 0 10px;">
+          <button class="mb_chip mb_chip_active" type="button" data-mb-category="全部">全部</button>
+          <button class="mb_chip" type="button" data-mb-category="AI办公">AI办公</button>
+          <button class="mb_chip" type="button" data-mb-category="协同">协同</button>
+          <button class="mb_chip" type="button" data-mb-category="管理">管理</button>
+          <button class="mb_chip" type="button" data-mb-category="人事">人事</button>
+        </div>
+        <div class="mb_grid_apps" id="mb_app_grid">
+          <div class="mb_skeleton"></div>
+          <div class="mb_skeleton"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="mb_tabbar">
+      <a class="mb_tabbar_item" href="index.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_message"></use></svg>
+        <span class="mb_tabbar_label">消息</span>
+      </a>
+      <a class="mb_tabbar_item" href="collaboration.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_folder"></use></svg>
+        <span class="mb_tabbar_label">协作</span>
+      </a>
+      <a class="mb_tabbar_item mb_tabbar_item_active" href="work.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_work"></use></svg>
+        <span class="mb_tabbar_label">工作台</span>
+      </a>
+      <a class="mb_tabbar_item" href="contacts.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_contacts"></use></svg>
+        <span class="mb_tabbar_label">通讯录</span>
+      </a>
+      <a class="mb_tabbar_item" href="profile.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_mine"></use></svg>
+        <span class="mb_tabbar_label">我的</span>
+      </a>
+    </nav>
+  </div>
+
+  <script src="js/mb_demo_data.js"></script>
+  <script src="js/mb_demo_api.js"></script>
+  <script src="js/mb_common.js"></script>
+  <script src="js/mb_work.js"></script>
+</body>
+</html>

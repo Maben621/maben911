@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <!-- 姓名：马奔 | 学号：24001010911 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>钉钉 - 消息列表</title>
+  <link rel="stylesheet" href="css/maben.css">
+</head>
+<body>
+  <div class="mb_app mb_app_tabbar">
+    <header class="mb_header" id="mb_header">
+      <div class="mb_header_left">
+        <button class="mb_icon_btn" id="mb_back_btn" type="button" title="返回">
+          <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_back"></use></svg>
+        </button>
+      </div>
+      <div class="mb_header_title">消息列表</div>
+      <div class="mb_header_right">
+        <a class="mb_icon_btn" href="contacts.html" title="通讯录">
+          <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_contacts"></use></svg>
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <div class="mb_searchbar">
+        <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_search"></use></svg>
+        <input id="mb_search_input" type="search" placeholder="搜索会话名称或消息内容" autocomplete="off">
+        <button class="mb_search_clear" id="mb_search_clear" type="button" title="清空">×</button>
+      </div>
+
+      <div class="mb_chips" id="mb_list_chips">
+        <button class="mb_chip mb_chip_active" type="button" data-mb-type="全部">全部</button>
+        <button class="mb_chip" type="button" data-mb-type="单聊">单聊</button>
+        <button class="mb_chip" type="button" data-mb-type="群聊">群聊</button>
+        <button class="mb_chip" type="button" data-mb-type="外部群">外部群</button>
+        <button class="mb_chip" type="button" data-mb-type="服务号">服务号</button>
+      </div>
+
+      <section class="mb_section" style="margin-top:10px;">
+        <div class="mb_section_title">最近搜索
+          <button class="mb_link_btn" id="mb_clear_history" type="button">清空</button>
+        </div>
+        <div class="mb_chips" id="mb_history_chips" style="padding:0;flex-wrap:wrap;">
+          <span class="mb_section_more">暂无搜索记录</span>
+        </div>
+      </section>
+
+      <section class="mb_conv_list" id="mb_list_body" style="margin-top:12px;">
+        <div class="mb_skeleton"></div>
+        <div class="mb_skeleton"></div>
+      </section>
+
+      <div class="mb_pager">
+        <button class="mb_pager_btn" id="mb_prev_btn" type="button">上一页</button>
+        <span id="mb_page_info">第 1 / 1 页</span>
+        <button class="mb_pager_btn" id="mb_next_btn" type="button">下一页</button>
+      </div>
+    </main>
+
+    <nav class="mb_tabbar">
+      <a class="mb_tabbar_item" href="index.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_message"></use></svg>
+        <span class="mb_tabbar_label">消息</span>
+      </a>
+      <a class="mb_tabbar_item" href="collaboration.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_folder"></use></svg>
+        <span class="mb_tabbar_label">协作</span>
+      </a>
+      <a class="mb_tabbar_item" href="work.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_work"></use></svg>
+        <span class="mb_tabbar_label">工作台</span>
+      </a>
+      <a class="mb_tabbar_item" href="contacts.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_contacts"></use></svg>
+        <span class="mb_tabbar_label">通讯录</span>
+      </a>
+      <a class="mb_tabbar_item" href="profile.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_mine"></use></svg>
+        <span class="mb_tabbar_label">我的</span>
+      </a>
+    </nav>
+  </div>
+
+  <script src="js/mb_demo_data.js"></script>
+  <script src="js/mb_demo_api.js"></script>
+  <script src="js/mb_common.js"></script>
+  <script src="js/mb_list.js"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <!-- 姓名：马奔 | 学号：24001010911 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>钉钉 - 消息</title>
+  <link rel="stylesheet" href="css/maben.css">
+</head>
+<body>
+  <div class="mb_app mb_app_tabbar">
+    <header class="mb_header" id="mb_header">
+      <a class="mb_header_user" href="profile.html">
+        <span class="mb_avatar mb_avatar_orange mb_header_avatar" id="mb_header_avatar">
+          <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_mine"></use></svg>
+        </span>
+        <span class="mb_header_name" id="mb_user_name">马奔</span>
+        <svg class="mb_icon" style="font-size:11px;color:#8a9099;"><use href="fonts/mb_iconfont.svg#mb_icon_arrow"></use></svg>
+      </a>
+      <div class="mb_header_actions">
+        <a class="mb_icon_btn mb_icon_btn_ai" href="ai.html" title="AI 助手">
+          <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_ai"></use></svg>
+        </a>
+        <button class="mb_icon_btn" id="mb_scan_btn" type="button" title="扫一扫">
+          <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_scan"></use></svg>
+        </button>
+        <button class="mb_icon_btn" id="mb_add_btn" type="button" title="发起会话">
+          <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_plus"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div class="mb_chips" id="mb_type_chips">
+        <button class="mb_chip mb_chip_active" type="button" data-mb-filter="全部">全部 <span class="mb_chip_count" id="mb_count_all">0</span></button>
+        <button class="mb_chip" type="button" data-mb-filter="未读">未读 <span class="mb_chip_count" id="mb_count_unread">0</span></button>
+        <button class="mb_chip" type="button" data-mb-filter="@我">@我 <span class="mb_chip_count" id="mb_count_at">0</span></button>
+        <button class="mb_chip" type="button" data-mb-filter="单聊">单聊</button>
+        <button class="mb_chip" type="button" data-mb-filter="群聊">群聊</button>
+        <button class="mb_chip" type="button" data-mb-filter="服务号">服务号</button>
+      </div>
+
+      <div class="mb_banner" id="mb_banner">
+        <a class="mb_banner_slide mb_banner_slide_active" href="ai.html">
+          <img class="mb_banner_img" src="images/mb_banner_1.svg" alt="AI 时代的先进工作方式">
+          <div class="mb_banner_text">
+            <strong>AI 时代的先进工作方式</strong>
+            钉钉 AI 助理，让协作更高效
+          </div>
+        </a>
+        <a class="mb_banner_slide" href="work.html">
+          <img class="mb_banner_img" src="images/mb_banner_2.svg" alt="学习圈全新上线">
+          <div class="mb_banner_text">
+            <strong>学习圈全新上线</strong>
+            AI 听记、作业、打卡一站完成
+          </div>
+        </a>
+        <a class="mb_banner_slide" href="work.html">
+          <img class="mb_banner_img" src="images/mb_banner_3.svg" alt="数字化工作台">
+          <div class="mb_banner_text">
+            <strong>数字化工作台</strong>
+            审批、待办、会议统一入口
+          </div>
+        </a>
+        <div class="mb_banner_dots" id="mb_banner_dots">
+          <span class="mb_banner_dot mb_banner_dot_active"></span>
+          <span class="mb_banner_dot"></span>
+          <span class="mb_banner_dot"></span>
+        </div>
+      </div>
+
+      <section class="mb_conv_list" id="mb_conv_list">
+        <div class="mb_skeleton"></div>
+        <div class="mb_skeleton"></div>
+        <div class="mb_skeleton"></div>
+      </section>
+
+      <div class="mb_pager">
+        <a class="mb_pager_btn" href="list.html" style="display:inline-flex;align-items:center;justify-content:center;">查看全部消息</a>
+      </div>
+
+      <section class="mb_section">
+        <div class="mb_section_title">页面导航 <span class="mb_section_more">课程演示入口</span></div>
+        <div class="mb_chips" style="padding:0;flex-wrap:wrap;">
+          <a class="mb_chip" href="index.html">首页</a>
+          <a class="mb_chip" href="collaboration.html">协作</a>
+          <a class="mb_chip" href="list.html">消息列表</a>
+          <a class="mb_chip" href="contacts.html">通讯录</a>
+          <a class="mb_chip" href="work.html">工作台</a>
+          <a class="mb_chip" href="profile.html">我的</a>
+          <a class="mb_chip" href="login.html">登录</a>
+          <a class="mb_chip" href="register.html">注册</a>
+          <a class="mb_chip" href="about.html">关于帮助</a>
+          <a class="mb_chip" href="ai.html">AI 助手</a>
+          <a class="mb_chip" href="admin.html">后台管理</a>
+        </div>
+      </section>
+    </main>
+
+    <button class="mb_backtop" id="mb_backtop" type="button" title="返回顶部">
+      <svg class="mb_icon"><use href="fonts/mb_iconfont.svg#mb_icon_arrow"></use></svg>
+    </button>
+
+    <nav class="mb_tabbar">
+      <a class="mb_tabbar_item mb_tabbar_item_active" href="index.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_message"></use></svg>
+        <span class="mb_tabbar_label">消息</span>
+        <i class="mb_tabbar_dot" id="mb_tabbar_badge">0</i>
+      </a>
+      <a class="mb_tabbar_item" href="collaboration.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_folder"></use></svg>
+        <span class="mb_tabbar_label">协作</span>
+      </a>
+      <a class="mb_tabbar_item" href="work.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_work"></use></svg>
+        <span class="mb_tabbar_label">工作台</span>
+      </a>
+      <a class="mb_tabbar_item" href="contacts.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_contacts"></use></svg>
+        <span class="mb_tabbar_label">通讯录</span>
+      </a>
+      <a class="mb_tabbar_item" href="profile.html">
+        <svg class="mb_icon mb_tabbar_icon"><use href="fonts/mb_iconfont.svg#mb_icon_mine"></use></svg>
+        <span class="mb_tabbar_label">我的</span>
+      </a>
+    </nav>
+  </div>
+
+  <script src="js/mb_demo_data.js"></script>
+  <script src="js/mb_demo_api.js"></script>
+  <script src="js/mb_common.js"></script>
+  <script src="js/mb_index.js"></script>
+</body>
+</html>
