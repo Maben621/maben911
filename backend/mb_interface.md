@@ -556,3 +556,49 @@
 ```
 
 修改时间：2026-12-16
+
+## 2026-12-17 角色区分（管理员 / 游客）
+
+### POST /api/user/login、POST /api/user/register、GET /api/user/profile、PUT /api/user/profile
+
+请求参数不变。响应中的 `mb_user` 新增 `mb_role` 字段：`admin` 表示管理员，`guest` 表示游客（注册账号默认 guest）。
+
+响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "登录成功",
+  "data": {
+    "mb_token": "xxx.yyy",
+    "mb_user": {
+      "mb_id": 1,
+      "mb_name": "马奔",
+      "mb_phone": "13800138000",
+      "mb_avatar": "orange",
+      "mb_company": "大连东软信息学院",
+      "mb_signature": "basi 中",
+      "mb_role": "admin"
+    }
+  }
+}
+```
+
+### /api/admin/*（所有后台接口）
+
+鉴权由登录校验升级为管理员校验：游客账号携带有效 token 访问时返回 HTTP 403：
+
+```json
+{ "code": 403, "msg": "无管理员权限，游客账号不能访问后台", "data": null }
+```
+
+修改时间：2026-12-17
+
+## 2026-12-17 会话数据按账号隔离
+
+- GET `/api/conversation/list`、`/api/conversation/search`：需在请求头携带 `Authorization: Bearer token`，只返回当前登录用户的会话；未登录返回空列表。
+- GET `/api/conversation/detail?id=1`：未登录返回 `401`；访问不属于当前账号的会话返回 `404 会话不存在`。
+- POST `/api/conversation/message`、`/api/ai/summary`：只能操作当前登录用户自己的会话。
+- 后台 `/api/admin/conversation` 只管理当前管理员自己的会话。
+
+修改时间：2026-12-17

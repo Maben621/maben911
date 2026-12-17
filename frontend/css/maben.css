@@ -422,6 +422,13 @@ textarea {
   border-radius: 16px;
   overflow: hidden;
   box-shadow: var(--mb_shadow);
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.mb_banner:active {
+  cursor: grabbing;
 }
 
 .mb_banner_slide {
@@ -474,11 +481,46 @@ textarea {
   border-radius: 3px;
   background: rgba(255, 255, 255, 0.55);
   transition: width 0.3s ease, background 0.3s ease;
+  cursor: pointer;
 }
 
 .mb_banner_dot_active {
   width: 14px;
   background: #fff;
+}
+
+.mb_banner_arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.28);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 3;
+  opacity: 0.75;
+  transition: opacity 0.25s ease, background 0.25s ease;
+}
+
+.mb_banner_arrow:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.mb_banner_prev {
+  left: 8px;
+}
+
+.mb_banner_next {
+  right: 8px;
 }
 
 /* ==================== 卡片与单元格 ==================== */

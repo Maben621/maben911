@@ -20,6 +20,7 @@ function mb_sign_token(mb_user) {
   const mb_payload = Buffer.from(JSON.stringify({
     mb_id: mb_user.mb_id,
     mb_name: mb_user.mb_name,
+    mb_role: mb_user.mb_role || 'guest',
     mb_exp: Date.now() + 7 * 24 * 60 * 60 * 1000
   })).toString('base64url');
   const mb_sig = crypto

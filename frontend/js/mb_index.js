@@ -88,10 +88,14 @@ function mb_init_filter_chips() {
 }
 
 function mb_init_carousel() {
+  const mb_banner = document.getElementById('mb_banner');
   const mb_slides = document.querySelectorAll('#mb_banner .mb_banner_slide');
   const mb_dots = document.querySelectorAll('#mb_banner_dots .mb_banner_dot');
-  if (!mb_slides.length) return;
+  if (!mb_banner || !mb_slides.length) return;
   let mb_current = 0;
+  let mb_timer = null;
+  let mb_resume_timer = null;
+  let mb_swiped = false;
   const mb_go = (mb_index) => {
     mb_current = (mb_index + mb_slides.length) % mb_slides.length;
     mb_slides.forEach((mb_slide, mb_i) => {
@@ -101,14 +105,100 @@ function mb_init_carousel() {
       mb_dot.classList.toggle('mb_banner_dot_active', mb_i === mb_current);
     });
   };
-  let mb_timer = setInterval(() => mb_go(mb_current + 1), 4000);
+  const mb_stop_auto = () => {
+    clearInterval(mb_timer);
+    clearTimeout(mb_resume_timer);
+  };
+  const mb_start_auto = () => {
+    clearInterval(mb_timer);
+    mb_timer = setInterval(() => mb_go(mb_current + 1), 4000);
+  };
+  // 手动操作后暂停自动播放 8 秒，避免刚翻过去又被自动切走
+  const mb_pause_auto = () => {
+    mb_stop_auto();
+    mb_resume_timer = setTimeout(mb_start_auto, 8000);
+  };
+  const mb_manual_go = (mb_step) => {
+    mb_go(mb_current + mb_step);
+    mb_pause_auto();
+  };
+  mb_start_auto();
+
   mb_dots.forEach((mb_dot, mb_i) => {
     mb_dot.addEventListener('click', () => {
-      clearInterval(mb_timer);
       mb_go(mb_i);
-      mb_timer = setInterval(() => mb_go(mb_current + 1), 4000);
+      mb_pause_auto();
     });
   });
+
+  // 鼠标悬停时暂停自动播放，移开后恢复
+  mb_banner.addEventListener('mouseenter', mb_stop_auto);
+  mb_banner.addEventListener('mouseleave', mb_start_auto);
+
+  // 左右箭头点击翻页
+  const mb_prev = document.getElementById('mb_banner_prev');
+  const mb_next = document.getElementById('mb_banner_next');
+  if (mb_prev) mb_prev.addEventListener('click', (mb_event) => { mb_event.preventDefault(); mb_manual_go(-1); });
+  if (mb_next) mb_next.addEventListener('click', (mb_event) => { mb_event.preventDefault(); mb_manual_go(1); });
+
+  // 触摸滑动翻页（移动端）
+  let mb_touch_start_x = 0;
+  let mb_touch_start_y = 0;
+  let mb_touch_dx = 0;
+  mb_banner.addEventListener('touchstart', (mb_event) => {
+    if (mb_event.touches.length !== 1) return;
+    mb_touch_start_x = mb_event.touches[0].clientX;
+    mb_touch_start_y = mb_event.touches[0].clientY;
+    mb_touch_dx = 0;
+    mb_stop_auto();
+  }, { passive: true });
+  mb_banner.addEventListener('touchmove', (mb_event) => {
+    if (mb_event.touches.length !== 1) return;
+    mb_touch_dx = mb_event.touches[0].clientX - mb_touch_start_x;
+    const mb_dy = mb_event.touches[0].clientY - mb_touch_start_y;
+    if (Math.abs(mb_touch_dx) > Math.abs(mb_dy) && mb_event.cancelable) {
+      mb_event.preventDefault();
+    }
+  }, { passive: false });
+  mb_banner.addEventListener('touchend', () => {
+    if (Math.abs(mb_touch_dx) > 40) {
+      mb_swiped = true;
+      mb_go(mb_current + (mb_touch_dx < 0 ? 1 : -1));
+      setTimeout(() => { mb_swiped = false; }, 300);
+    }
+    mb_touch_dx = 0;
+    mb_pause_auto();
+  });
+
+  // 鼠标按住拖动翻页（电脑端）
+  let mb_mouse_down = false;
+  let mb_mouse_start_x = 0;
+  mb_banner.addEventListener('mousedown', (mb_event) => {
+    if (mb_event.button !== 0) return;
+    mb_mouse_down = true;
+    mb_mouse_start_x = mb_event.clientX;
+    mb_stop_auto();
+  });
+  window.addEventListener('mouseup', (mb_event) => {
+    if (!mb_mouse_down) return;
+    mb_mouse_down = false;
+    const mb_dx = mb_event.clientX - mb_mouse_start_x;
+    if (Math.abs(mb_dx) > 40) {
+      mb_swiped = true;
+      mb_go(mb_current + (mb_dx < 0 ? 1 : -1));
+      setTimeout(() => { mb_swiped = false; }, 300);
+    }
+    mb_pause_auto();
+  });
+
+  // 滑动/拖动后拦截误触发的链接跳转
+  mb_banner.addEventListener('click', (mb_event) => {
+    if (mb_swiped) {
+      mb_event.preventDefault();
+      mb_event.stopPropagation();
+      mb_swiped = false;
+    }
+  }, true);
 }
 
 function mb_init_buttons() {

@@ -23,6 +23,7 @@ CREATE TABLE `mb_user` (
   `mb_avatar` VARCHAR(30) NOT NULL DEFAULT 'blue' COMMENT '头像配色',
   `mb_company` VARCHAR(100) NOT NULL DEFAULT '' COMMENT '所属组织',
   `mb_signature` VARCHAR(100) NOT NULL DEFAULT '' COMMENT '个性签名',
+  `mb_role` VARCHAR(20) NOT NULL DEFAULT 'guest' COMMENT '角色：admin 管理员 / guest 游客',
   `mb_created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间',
   PRIMARY KEY (`mb_id`),
   UNIQUE KEY `uk_mb_phone` (`mb_phone`)
@@ -83,15 +84,15 @@ CREATE TABLE `mb_app` (
 -- ==================== 测试数据 ====================
 
 -- 用户测试数据（默认密码均为 123456，存储为 sha256(密码+盐)）
-INSERT INTO `mb_user` (`mb_name`, `mb_phone`, `mb_password`, `mb_avatar`, `mb_company`, `mb_signature`, `mb_created_at`) VALUES
-('马奔', '13800138000', SHA2(CONCAT('123456','mb_dingtalk_2026'),256), 'orange', '大连东软信息学院', 'basi 中', '2026-01-08 09:00:00'),
-('吕珍珍', '13800138001', SHA2(CONCAT('123456','mb_dingtalk_2026'),256), 'blue', '大连东软信息学院', '班主任，负责24级计算机789班', '2026-01-10 09:00:00'),
-('徐子涵', '13800138002', SHA2(CONCAT('123456','mb_dingtalk_2026'),256), 'cyan', '大连东软信息学院', '学习委员，认真做事', '2026-01-12 10:30:00'),
-('孙博聪', '13800138003', SHA2(CONCAT('123456','mb_dingtalk_2026'),256), 'green', '大连东软信息学院', '操作系统课代表', '2026-02-01 14:20:00'),
-('徐丹', '13800138004', SHA2(CONCAT('123456','mb_dingtalk_2026'),256), 'pink', '钉钉（中国）信息技术有限公司', '产品经理，专注协同办公', '2026-02-15 11:00:00'),
-('韩明', '13800138005', SHA2(CONCAT('123456','mb_dingtalk_2026'),256), 'purple', '钉钉（中国）信息技术有限公司', '前端工程师', '2026-03-02 09:40:00'),
-('王雨', '13800138006', SHA2(CONCAT('123456','mb_dingtalk_2026'),256), 'orange', '钉钉（中国）信息技术有限公司', 'UI 设计师', '2026-03-18 16:10:00'),
-('陈晨', '13800138007', SHA2(CONCAT('123456','mb_dingtalk_2026'),256), 'cyan', '大连东软信息学院', '测试工程师方向', '2026-04-06 08:50:00');
+INSERT INTO `mb_user` (`mb_name`, `mb_phone`, `mb_password`, `mb_avatar`, `mb_company`, `mb_signature`, `mb_role`, `mb_created_at`) VALUES
+('马奔', '13800138000', SHA2(CONCAT('123456','mb_dingtalk_2026'),256), 'orange', '大连东软信息学院', 'basi 中', 'admin', '2026-01-08 09:00:00'),
+('吕珍珍', '13800138001', SHA2(CONCAT('123456','mb_dingtalk_2026'),256), 'blue', '大连东软信息学院', '班主任，负责24级计算机789班', 'guest', '2026-01-10 09:00:00'),
+('徐子涵', '13800138002', SHA2(CONCAT('123456','mb_dingtalk_2026'),256), 'cyan', '大连东软信息学院', '学习委员，认真做事', 'guest', '2026-01-12 10:30:00'),
+('孙博聪', '13800138003', SHA2(CONCAT('123456','mb_dingtalk_2026'),256), 'green', '大连东软信息学院', '操作系统课代表', 'guest', '2026-02-01 14:20:00'),
+('徐丹', '13800138004', SHA2(CONCAT('123456','mb_dingtalk_2026'),256), 'pink', '钉钉（中国）信息技术有限公司', '产品经理，专注协同办公', 'guest', '2026-02-15 11:00:00'),
+('韩明', '13800138005', SHA2(CONCAT('123456','mb_dingtalk_2026'),256), 'purple', '钉钉（中国）信息技术有限公司', '前端工程师', 'guest', '2026-03-02 09:40:00'),
+('王雨', '13800138006', SHA2(CONCAT('123456','mb_dingtalk_2026'),256), 'orange', '钉钉（中国）信息技术有限公司', 'UI 设计师', 'guest', '2026-03-18 16:10:00'),
+('陈晨', '13800138007', SHA2(CONCAT('123456','mb_dingtalk_2026'),256), 'cyan', '大连东软信息学院', '测试工程师方向', 'guest', '2026-04-06 08:50:00');
 
 -- 会话测试数据
 INSERT INTO `mb_conversation` (`mb_title`, `mb_type`, `mb_avatar`, `mb_last_msg`, `mb_last_time`, `mb_unread`, `mb_member_count`, `mb_tag`, `mb_created_at`) VALUES
@@ -171,3 +172,9 @@ INSERT INTO `mb_app` (`mb_name`, `mb_desc`, `mb_icon`, `mb_color`, `mb_category`
 ALTER TABLE `mb_conversation`
   ADD COLUMN `mb_contact_id` INT UNSIGNED NULL DEFAULT NULL COMMENT '关联联系人ID（单聊）' AFTER `mb_tag`,
   ADD KEY `idx_mb_contact_id` (`mb_contact_id`);
+
+-- 2026-12-17 变更：会话表归属用户（管理员与游客内容相互独立）
+ALTER TABLE `mb_conversation`
+  ADD COLUMN `mb_user_id` INT UNSIGNED NOT NULL DEFAULT 1 COMMENT '所属用户ID' AFTER `mb_id`,
+  ADD KEY `idx_mb_user_id` (`mb_user_id`);
+UPDATE `mb_conversation` SET `mb_user_id` = 1;

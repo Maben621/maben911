@@ -8,8 +8,8 @@
 
 | 表名 | 说明 | 主要字段 |
 | --- | --- | --- |
-| mb_user | 用户表 | mb_id、mb_name、mb_phone、mb_password（sha256 加盐）、mb_avatar、mb_company、mb_signature |
-| mb_conversation | 会话表 | mb_id、mb_title、mb_type、mb_avatar、mb_last_msg、mb_last_time、mb_unread、mb_member_count、mb_tag |
+| mb_user | 用户表 | mb_id、mb_name、mb_phone、mb_password（sha256 加盐）、mb_avatar、mb_company、mb_signature、mb_role（admin 管理员 / guest 游客） |
+| mb_conversation | 会话表 | mb_id、mb_user_id（所属用户）、mb_title、mb_type、mb_avatar、mb_last_msg、mb_last_time、mb_unread、mb_member_count、mb_tag |
 | mb_message | 聊天消息表 | mb_id、mb_conv_id、mb_sender、mb_content、mb_msg_type、mb_time |
 | mb_contact | 联系人表 | mb_id、mb_name、mb_position、mb_dept、mb_phone、mb_status |
 | mb_app | 工作台应用表 | mb_id、mb_name、mb_desc、mb_icon、mb_color、mb_category、mb_sort |
@@ -207,4 +207,26 @@ INSERT INTO `mb_app` (`mb_name`, `mb_desc`, `mb_icon`, `mb_color`, `mb_category`
 ALTER TABLE `mb_conversation`
   ADD COLUMN `mb_contact_id` INT UNSIGNED NULL DEFAULT NULL COMMENT '关联联系人ID（单聊）' AFTER `mb_tag`,
   ADD KEY `idx_mb_contact_id` (`mb_contact_id`);
+```
+
+### 2026-12-17 用户表增加角色字段（管理员 / 游客）
+
+```sql
+-- 用户表增加角色字段：原有管理员账号 13800138000 保持为 admin，其余账号均为 guest 游客
+ALTER TABLE `mb_user`
+  ADD COLUMN `mb_role` VARCHAR(20) NOT NULL DEFAULT 'guest' COMMENT '角色：admin 管理员 / guest 游客' AFTER `mb_signature`;
+
+UPDATE `mb_user` SET `mb_role` = 'admin' WHERE `mb_phone` = '13800138000';
+UPDATE `mb_user` SET `mb_role` = 'guest' WHERE `mb_phone` <> '13800138000';
+```
+
+### 2026-12-17 会话表增加所属用户字段（账号内容隔离）
+
+```sql
+-- 会话表增加所属用户字段：原有 10 条会话全部归属管理员（mb_id=1），其他账号只看到自己的会话
+ALTER TABLE `mb_conversation`
+  ADD COLUMN `mb_user_id` INT UNSIGNED NOT NULL DEFAULT 1 COMMENT '所属用户ID' AFTER `mb_id`,
+  ADD KEY `idx_mb_user_id` (`mb_user_id`);
+
+UPDATE `mb_conversation` SET `mb_user_id` = 1;
 ```

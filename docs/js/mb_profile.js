@@ -9,6 +9,8 @@ function mb_render_profile(mb_user) {
   const mb_company_el = document.getElementById('mb_profile_company');
   const mb_signature_el = document.getElementById('mb_profile_signature');
   const mb_login_link = document.getElementById('mb_profile_login_link');
+  const mb_role_tag = document.getElementById('mb_profile_role_tag');
+  if (mb_role_tag) mb_role_tag.textContent = mb_user && mb_user.mb_role === 'admin' ? '管理员' : '游客';
   if (!mb_user) {
     mb_name_el.textContent = '未登录';
     mb_company_el.textContent = '登录后可同步通讯录与工作台';
@@ -39,7 +41,8 @@ async function mb_load_profile() {
     mb_save_login(mb_get_token(), {
       mb_name: mb_result.data.mb_name,
       mb_avatar: mb_result.data.mb_avatar,
-      mb_phone: mb_result.data.mb_phone
+      mb_phone: mb_result.data.mb_phone,
+      mb_role: mb_result.data.mb_role || 'guest'
     });
     mb_render_profile(mb_result.data);
     console.log('[mb_profile] 资料加载完成', mb_result.data);
@@ -80,7 +83,8 @@ async function mb_save_profile() {
   mb_save_login(mb_get_token(), {
     mb_name: mb_result.data.mb_name,
     mb_avatar: mb_result.data.mb_avatar,
-    mb_phone: mb_result.data.mb_phone
+    mb_phone: mb_result.data.mb_phone,
+    mb_role: mb_result.data.mb_role || 'guest'
   });
   mb_render_profile(mb_profile_user);
   document.getElementById('mb_edit_modal').classList.remove('mb_modal_mask_open');

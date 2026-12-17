@@ -2,11 +2,13 @@
 // 会话与消息模型
 const mb_pool = require('../config/mb_db');
 
-const mb_fields = 'mb_id, mb_title, mb_type, mb_avatar, mb_last_msg, mb_last_time, mb_unread, mb_member_count, mb_tag, mb_contact_id, mb_created_at';
+const mb_fields = 'mb_id, mb_user_id, mb_title, mb_type, mb_avatar, mb_last_msg, mb_last_time, mb_unread, mb_member_count, mb_tag, mb_contact_id, mb_created_at';
 
-function mb_build_where({ type, kw }) {
+function mb_build_where({ type, kw, user_id }) {
   const mb_where = [];
   const mb_params = [];
+  mb_where.push('mb_user_id = ?');
+  mb_params.push(user_id);
   if (type && type !== '全部') {
     mb_where.push('mb_type = ?');
     mb_params.push(type);
@@ -15,11 +17,11 @@ function mb_build_where({ type, kw }) {
     mb_where.push('(mb_title LIKE ? OR mb_last_msg LIKE ?)');
     mb_params.push(`%${kw}%`, `%${kw}%`);
   }
-  return { mb_where_sql: mb_where.length ? `WHERE ${mb_where.join(' AND ')}` : '', mb_params };
+  return { mb_where_sql: `WHERE ${mb_where.join(' AND ')}`, mb_params };
 }
 
-async function mb_find_conversation_page({ page = 1, size = 10, type = '', kw = '' }) {
-  const { mb_where_sql, mb_params } = mb_build_where({ type, kw });
+async function mb_find_conversation_page({ page = 1, size = 10, type = '', kw = '', user_id = 1 }) {
+  const { mb_where_sql, mb_params } = mb_build_where({ type, kw, user_id });
   const mb_offset = (Number(page) - 1) * Number(size);
   const [mb_count_rows] = await mb_pool.query(
     `SELECT COUNT(*) AS mb_total FROM mb_conversation ${mb_where_sql}`,
@@ -63,8 +65,9 @@ async function mb_create_message({ mb_conv_id, mb_sender, mb_content, mb_msg_typ
 
 async function mb_create_conversation(mb_data) {
   const [mb_result] = await mb_pool.query(
-    'INSERT INTO mb_conversation (mb_title, mb_type, mb_avatar, mb_last_msg, mb_last_time, mb_unread, mb_member_count, mb_tag, mb_contact_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    'INSERT INTO mb_conversation (mb_user_id, mb_title, mb_type, mb_avatar, mb_last_msg, mb_last_time, mb_unread, mb_member_count, mb_tag, mb_contact_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     [
+      Number(mb_data.mb_user_id) || 1,
       mb_data.mb_title, mb_data.mb_type || '单聊', mb_data.mb_avatar || 'blue',
       mb_data.mb_last_msg || '', mb_data.mb_last_time || new Date(),
       Number(mb_data.mb_unread) || 0, Number(mb_data.mb_member_count) || 2, mb_data.mb_tag || '',
@@ -93,12 +96,12 @@ async function mb_delete_conversation(mb_id) {
 }
 
 // 根据联系人自动创建同名单聊会话，供消息列表展示
-async function mb_create_contact_conversation(mb_contact) {
+async function mb_create_contact_conversation(mb_contact, mb_user_id = 1) {
   const mb_colors = ['blue', 'orange', 'green', 'purple', 'pink', 'cyan'];
   const mb_avatar = mb_colors[Number(mb_contact.mb_id) % mb_colors.length];
   const [mb_result] = await mb_pool.query(
-    'INSERT INTO mb_conversation (mb_title, mb_type, mb_avatar, mb_last_msg, mb_last_time, mb_unread, mb_member_count, mb_tag, mb_contact_id) VALUES (?, ?, ?, ?, NOW(), 0, 2, ?, ?)',
-    [mb_contact.mb_name, '单聊', mb_avatar, '', '', mb_contact.mb_id]
+    'INSERT INTO mb_conversation (mb_user_id, mb_title, mb_type, mb_avatar, mb_last_msg, mb_last_time, mb_unread, mb_member_count, mb_tag, mb_contact_id) VALUES (?, ?, ?, ?, ?, NOW(), 0, 2, ?, ?)',
+    [Number(mb_user_id) || 1, mb_contact.mb_name, '单聊', mb_avatar, '', '', mb_contact.mb_id]
   );
   return mb_find_conversation_by_id(mb_result.insertId);
 }

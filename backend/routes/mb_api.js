@@ -2,6 +2,8 @@
 // API 路由：所有接口统一 /api 前缀
 const express = require('express');
 const mb_auth = require('../middlewares/mb_auth');
+const mb_auth_optional = require('../middlewares/mb_auth_optional');
+const mb_admin_auth = require('../middlewares/mb_admin_auth');
 const mb_user_controller = require('../controllers/mb_user_controller');
 const mb_conversation_controller = require('../controllers/mb_conversation_controller');
 const mb_contact_controller = require('../controllers/mb_contact_controller');
@@ -17,9 +19,9 @@ mb_router.get('/health', (req, res) => {
 });
 
 // 前台：会话
-mb_router.get('/conversation/list', mb_conversation_controller.mb_list);
-mb_router.get('/conversation/detail', mb_conversation_controller.mb_detail);
-mb_router.get('/conversation/search', mb_conversation_controller.mb_search);
+mb_router.get('/conversation/list', mb_auth_optional, mb_conversation_controller.mb_list);
+mb_router.get('/conversation/detail', mb_auth_optional, mb_conversation_controller.mb_detail);
+mb_router.get('/conversation/search', mb_auth_optional, mb_conversation_controller.mb_search);
 mb_router.post('/conversation/message', mb_auth, mb_conversation_controller.mb_send_message);
 
 // 前台：联系人
@@ -39,28 +41,28 @@ mb_router.put('/user/profile', mb_auth, mb_user_controller.mb_update_profile);
 
 // AI 能力
 mb_router.post('/ai/chat', mb_ai_controller.mb_chat);
-mb_router.post('/ai/summary', mb_ai_controller.mb_summary);
+mb_router.post('/ai/summary', mb_auth_optional, mb_ai_controller.mb_summary);
 
 // 后台：会话管理
-mb_router.get('/admin/conversation', mb_auth, mb_admin_controller.mb_conversation_list);
-mb_router.post('/admin/conversation', mb_auth, mb_admin_controller.mb_conversation_create);
-mb_router.put('/admin/conversation/:id', mb_auth, mb_admin_controller.mb_conversation_update);
-mb_router.delete('/admin/conversation/:id', mb_auth, mb_admin_controller.mb_conversation_delete);
+mb_router.get('/admin/conversation', mb_admin_auth, mb_admin_controller.mb_conversation_list);
+mb_router.post('/admin/conversation', mb_admin_auth, mb_admin_controller.mb_conversation_create);
+mb_router.put('/admin/conversation/:id', mb_admin_auth, mb_admin_controller.mb_conversation_update);
+mb_router.delete('/admin/conversation/:id', mb_admin_auth, mb_admin_controller.mb_conversation_delete);
 
 // 后台：联系人管理
-mb_router.get('/admin/contact', mb_auth, mb_admin_controller.mb_contact_list);
-mb_router.post('/admin/contact', mb_auth, mb_admin_controller.mb_contact_create);
-mb_router.put('/admin/contact/:id', mb_auth, mb_admin_controller.mb_contact_update);
-mb_router.delete('/admin/contact/:id', mb_auth, mb_admin_controller.mb_contact_delete);
+mb_router.get('/admin/contact', mb_admin_auth, mb_admin_controller.mb_contact_list);
+mb_router.post('/admin/contact', mb_admin_auth, mb_admin_controller.mb_contact_create);
+mb_router.put('/admin/contact/:id', mb_admin_auth, mb_admin_controller.mb_contact_update);
+mb_router.delete('/admin/contact/:id', mb_admin_auth, mb_admin_controller.mb_contact_delete);
 
 // 后台：应用管理
-mb_router.get('/admin/app', mb_auth, mb_admin_controller.mb_app_list);
-mb_router.post('/admin/app', mb_auth, mb_admin_controller.mb_app_create);
-mb_router.put('/admin/app/:id', mb_auth, mb_admin_controller.mb_app_update);
-mb_router.delete('/admin/app/:id', mb_auth, mb_admin_controller.mb_app_delete);
+mb_router.get('/admin/app', mb_admin_auth, mb_admin_controller.mb_app_list);
+mb_router.post('/admin/app', mb_admin_auth, mb_admin_controller.mb_app_create);
+mb_router.put('/admin/app/:id', mb_admin_auth, mb_admin_controller.mb_app_update);
+mb_router.delete('/admin/app/:id', mb_admin_auth, mb_admin_controller.mb_app_delete);
 
 // 后台：仪表盘统计
-mb_router.get('/admin/stat/overview', mb_auth, mb_admin_controller.mb_stat_overview);
+mb_router.get('/admin/stat/overview', mb_admin_auth, mb_admin_controller.mb_stat_overview);
 
 module.exports = mb_router;
 

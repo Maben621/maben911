@@ -17,18 +17,28 @@ function mb_read_page(req) {
 async function mb_list(req, res) {
   const { mb_page, mb_size } = mb_read_page(req);
   const mb_type = String(req.query.type || '');
-  const mb_data = await mb_find_conversation_page({ page: mb_page, size: mb_size, type: mb_type });
+  if (!req.mb_user) {
+    mb_ok(res, { mb_page, mb_size, mb_total: 0, mb_list: [] });
+    return;
+  }
+  const mb_data = await mb_find_conversation_page({
+    page: mb_page, size: mb_size, type: mb_type, user_id: req.mb_user.mb_id
+  });
   mb_ok(res, { mb_page, mb_size, ...mb_data });
 }
 
 async function mb_detail(req, res) {
+  if (!req.mb_user) {
+    mb_fail(res, 401, '请先登录');
+    return;
+  }
   const mb_id = Number(req.query.id);
   if (!mb_id) {
     mb_fail(res, 400, '缺少会话 id');
     return;
   }
   const mb_conversation = await mb_find_conversation_by_id(mb_id);
-  if (!mb_conversation) {
+  if (!mb_conversation || Number(mb_conversation.mb_user_id) !== Number(req.mb_user.mb_id)) {
     mb_fail(res, 404, '会话不存在');
     return;
   }
@@ -43,7 +53,13 @@ async function mb_search(req, res) {
     return;
   }
   const { mb_page, mb_size } = mb_read_page(req);
-  const mb_data = await mb_find_conversation_page({ page: mb_page, size: mb_size, kw: mb_kw });
+  if (!req.mb_user) {
+    mb_ok(res, { mb_kw, mb_page, mb_size, mb_total: 0, mb_list: [] });
+    return;
+  }
+  const mb_data = await mb_find_conversation_page({
+    page: mb_page, size: mb_size, kw: mb_kw, user_id: req.mb_user.mb_id
+  });
   mb_ok(res, { mb_kw, mb_page, mb_size, ...mb_data });
 }
 
@@ -55,7 +71,7 @@ async function mb_send_message(req, res) {
     return;
   }
   const mb_conversation = await mb_find_conversation_by_id(mb_conv_id);
-  if (!mb_conversation) {
+  if (!mb_conversation || Number(mb_conversation.mb_user_id) !== Number(req.mb_user.mb_id)) {
     mb_fail(res, 404, '会话不存在');
     return;
   }

@@ -48,7 +48,8 @@ async function mb_conversation_list(req, res) {
   const mb_data = await mb_find_conversation_page({
     page: mb_page,
     size: mb_size,
-    kw: String(req.query.kw || '').trim()
+    kw: String(req.query.kw || '').trim(),
+    user_id: req.mb_user.mb_id
   });
   mb_ok(res, { mb_page, mb_size, ...mb_data });
 }
@@ -61,6 +62,7 @@ async function mb_conversation_create(req, res) {
   }
   const mb_row = await mb_create_conversation({
     ...req.body,
+    mb_user_id: req.mb_user.mb_id,
     mb_last_time: mb_format_date(req.body.mb_last_time) || mb_format_date(new Date())
   });
   mb_ok(res, mb_row, '新增成功');
@@ -69,7 +71,7 @@ async function mb_conversation_create(req, res) {
 async function mb_conversation_update(req, res) {
   const mb_id = Number(req.params.id);
   const mb_exist = await mb_find_conversation_by_id(mb_id);
-  if (!mb_exist) {
+  if (!mb_exist || Number(mb_exist.mb_user_id) !== Number(req.mb_user.mb_id)) {
     mb_fail(res, 404, '会话不存在');
     return;
   }
@@ -83,6 +85,11 @@ async function mb_conversation_update(req, res) {
 
 async function mb_conversation_delete(req, res) {
   const mb_id = Number(req.params.id);
+  const mb_exist = await mb_find_conversation_by_id(mb_id);
+  if (!mb_exist || Number(mb_exist.mb_user_id) !== Number(req.mb_user.mb_id)) {
+    mb_fail(res, 404, '会话不存在');
+    return;
+  }
   const mb_success = await mb_delete_conversation(mb_id);
   if (!mb_success) {
     mb_fail(res, 404, '会话不存在');
@@ -109,7 +116,7 @@ async function mb_contact_create(req, res) {
     return;
   }
   const mb_row = await mb_create_contact(req.body);
-  const mb_conv = await mb_create_contact_conversation(mb_row);
+  const mb_conv = await mb_create_contact_conversation(mb_row, req.mb_user.mb_id);
   mb_ok(res, { ...mb_row, mb_conv_id: mb_conv.mb_id }, '新增成功');
 }
 

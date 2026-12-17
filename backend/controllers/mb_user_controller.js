@@ -13,6 +13,7 @@ function mb_public_user(mb_user) {
     mb_avatar: mb_user.mb_avatar,
     mb_company: mb_user.mb_company,
     mb_signature: mb_user.mb_signature,
+    mb_role: mb_user.mb_role || 'guest',
     mb_created_at: mb_user.mb_created_at
   };
 }

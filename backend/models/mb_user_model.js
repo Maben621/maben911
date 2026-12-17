@@ -9,7 +9,7 @@ async function mb_find_user_by_phone(mb_phone) {
 
 async function mb_find_user_by_id(mb_id) {
   const [mb_rows] = await mb_pool.query(
-    'SELECT mb_id, mb_name, mb_phone, mb_avatar, mb_company, mb_signature, mb_created_at FROM mb_user WHERE mb_id = ? LIMIT 1',
+    'SELECT mb_id, mb_name, mb_phone, mb_avatar, mb_company, mb_signature, mb_role, mb_created_at FROM mb_user WHERE mb_id = ? LIMIT 1',
     [mb_id]
   );
   return mb_rows[0] || null;
@@ -17,8 +17,8 @@ async function mb_find_user_by_id(mb_id) {
 
 async function mb_create_user({ mb_name, mb_phone, mb_password, mb_avatar }) {
   const [mb_result] = await mb_pool.query(
-    'INSERT INTO mb_user (mb_name, mb_phone, mb_password, mb_avatar, mb_company, mb_signature) VALUES (?, ?, ?, ?, ?, ?)',
-    [mb_name, mb_phone, mb_password, mb_avatar || 'blue', '大连东软信息学院', '这个人很懒，什么都没留下']
+    'INSERT INTO mb_user (mb_name, mb_phone, mb_password, mb_avatar, mb_company, mb_signature, mb_role) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    [mb_name, mb_phone, mb_password, mb_avatar || 'blue', '大连东软信息学院', '这个人很懒，什么都没留下', 'guest']
   );
   return mb_find_user_by_id(mb_result.insertId);
 }

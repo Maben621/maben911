@@ -99,8 +99,12 @@ async function mb_summary(req, res) {
     mb_fail(res, 400, '缺少会话 id');
     return;
   }
+  if (!req.mb_user) {
+    mb_fail(res, 401, '请先登录');
+    return;
+  }
   const mb_conversation = await mb_find_conversation_by_id(mb_conv_id);
-  if (!mb_conversation) {
+  if (!mb_conversation || Number(mb_conversation.mb_user_id) !== Number(req.mb_user.mb_id)) {
     mb_fail(res, 404, '会话不存在');
     return;
   }
