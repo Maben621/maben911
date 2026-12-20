@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>信息收集表单 · 课堂实践</title>
+<style>
+  body { margin: 8px; font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; color: #000; background: #fff; }
+  h1 { font-size: 30px; margin: 6px 0 26px; }
+  h2 { font-size: 22px; margin: 0 0 22px; }
+  form p { margin: 0 0 18px; font-size: 16px; line-height: 30px; }
+  input[type="text"], input[type="password"], input[type="email"] { height: 24px; padding: 2px 4px; font-size: 14px; }
+  input[type="file"] { font-size: 14px; }
+  select { height: 24px; font-size: 14px; }
+  textarea { display: block; margin: 0 0 18px 70px; font-size: 14px; }
+  .mb_btns input { margin-right: 6px; font-size: 14px; padding: 2px 8px; cursor: pointer; }
+  a { color: #551a8b; }
+</style>
+</head>
+<body>
+<h1>信息收集表单</h1>
+<h2>个人基础表单</h2>
+
+<form action="#" method="post" enctype="multipart/form-data" onsubmit="return false;">
+  <p><label for="mb_username">用户名：</label><input type="text" id="mb_username" name="username" placeholder="请输入用户名"></p>
+
+  <p><label for="mb_password">密码：</label><input type="password" id="mb_password" name="password"></p>
+
+  <p><label for="mb_email">邮箱：</label><input type="email" id="mb_email" name="email"></p>
+
+  <p><label for="mb_file">请上传文件：</label><input type="file" id="mb_file" name="file"></p>
+
+  <p>性别：
+    <label><input type="radio" name="gender" value="女"> 女</label>
+    <label><input type="radio" name="gender" value="男"> 男</label>
+  </p>
+
+  <p>爱好：
+    <label><input type="checkbox" name="hobby" value="listening"> listening</label>
+    <label><input type="checkbox" name="hobby" value="playing"> playing</label>
+    <label><input type="checkbox" name="hobby" value="sleeping"> sleeping</label>
+  </p>
+
+  <textarea name="intro" rows="8" cols="30"></textarea>
+
+  <p>自我介绍：</p>
+
+  <p><label for="mb_hometown">籍贯：</label>
+    <select id="mb_hometown" name="hometown">
+      <option value="北京" selected>北京</option>
+      <option value="上海">上海</option>
+      <option value="天津">天津</option>
+      <option value="重庆">重庆</option>
+      <option value="河北">河北</option>
+      <option value="辽宁">辽宁</option>
+      <option value="吉林">吉林</option>
+      <option value="黑龙江">黑龙江</option>
+      <option value="江苏">江苏</option>
+      <option value="浙江">浙江</option>
+      <option value="广东">广东</option>
+      <option value="四川">四川</option>
+    </select>
+  </p>
+
+  <p class="mb_btns">
+    <input type="submit" value="提交">
+    <input type="reset" value="重置">
+    <input type="button" value="取消">
+  </p>
+</form>
+
+<p><a href="self-intro.html">← 返回自我介绍主页</a></p>
+</body>
+</html>
