@@ -5,54 +5,102 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>层叠与继承 + 盒模型 · 课堂实践</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; background: #fff; color: #1f2937; }
-  .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; background: #fff; border-bottom: 1px solid #e8ecf5; box-shadow: 0 2px 8px rgba(31,41,55,.05); position: sticky; top: 0; z-index: 10; }
-  .topbar .page-title { font-size: 17px; font-weight: bold; color: #1d5bbf; }
-  .topbar .back { text-decoration: none; color: #1d5bbf; font-size: 14px; padding: 6px 16px; border: 1px solid #dbe4ff; border-radius: 999px; transition: all .2s; }
-  .topbar .back:hover { background: #1d5bbf; color: #fff; }
-  main { max-width: 780px; margin: 0 auto; padding: 36px 24px 60px; }
-  .section { margin-bottom: 26px; }
-  .section h2 { font-size: 17px; color: #1d5bbf; margin-bottom: 12px; padding-left: 10px; border-left: 3px solid #1d5bbf; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: #ffff00; font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
 
-  /* 盒模型示意 */
-  .box-demo { padding: 30px; background: #f8fafc; border-radius: 12px; display: flex; justify-content: center; }
-  .margin-layer { background: #dbeafe; padding: 30px; border-radius: 8px; }
-  .border-layer { background: #bfdbfe; padding: 20px; border-radius: 6px; }
-  .padding-layer { background: #93c5fd; padding: 20px; border-radius: 4px; }
-  .content-layer { background: #fff; border: 1px dashed #1d4ed8; padding: 18px 28px; text-align: center; color: #1d4ed8; font-weight: bold; }
-  .label { font-size: 12px; text-align: center; margin-top: 4px; color: #64748b; }
-  .placeholder { background: #fffbea; border: 1.5px dashed #fde68a; border-radius: 12px; padding: 18px; text-align: center; color: #92400e; font-size: 13px; margin-top: 20px; }
+  /* 居中橙色容器 */
+  .page { width: 59%; min-width: 900px; margin: 38px auto 0; background: #ffa500; }
+
+  /* 红色标题栏 */
+  .page-title {
+    margin: 0;
+    padding: 20px 0;
+    background: #ff0000;
+    color: #000000;
+    font-size: 28px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  /* 橙色内容区 */
+  .content { padding: 19px 18px 18px; }
+  .content-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 30px; }
+
+  /* 粉色课程信息盒（盒模型演示） */
+  .course-box {
+    flex: none;
+    width: 246px;
+    height: 139px;
+    padding: 2px 6px;
+    background: #ffddd3;
+    color: #4e4948;
+    font-size: 17px;
+    line-height: 22px;
+    overflow: hidden;
+  }
+  .course-box p { margin: 0; }
+  .course-box .course-name { font-weight: bold; color: #2f2b2a; }
+
+  /* 内容图片 */
+  .content-img { display: block; width: 210px; height: auto; }
+
+  /* 盒模型链接与说明 */
+  .box-link {
+    display: inline-block;
+    margin-top: 9px;
+    color: #0000ee;
+    font-size: 18px;
+    font-weight: bold;
+    text-decoration: underline;
+  }
+  .box-desc { margin: 6px 0 0; color: #0000ee; font-size: 17px; line-height: 1.3; }
+
+  /* 红色选择器列表 */
+  .selector-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: #ff0000;
+  }
+  .selector-list li {
+    color: #0000ee;
+    font-size: 16px;
+    line-height: 20px;
+  }
 </style>
 </head>
 <body>
-<div class="topbar">
-  <span class="page-title">实践三 · 层叠与继承 + 盒模型</span>
-  <a href="index.html" class="back">← 返回首页</a>
-</div>
-<main>
-  <div class="section">
-    <h2>盒模型示意图</h2>
-    <div class="box-demo">
-      <div>
-        <div class="margin-layer">
-          <div class="border-layer">
-            <div class="padding-layer">
-              <div class="content-layer">内容 Content</div>
-            </div>
-          </div>
-        </div>
-        <div class="label">margin → border → padding → content</div>
+<div class="page">
+  <h1 class="page-title">层叠与继承+盒模型</h1>
+
+  <div class="content">
+    <div class="content-top">
+      <div class="course-box">
+        <p class="course-name">高级网页设计I 004</p>
+        <p>1-16周王垚 教学楼A7-101</p>
+        <p>选课人数: 47</p>
       </div>
+      <img class="content-img" src="images/box-model-content.png" alt="内容图片">
     </div>
+
+    <a class="box-link" href="https://developer.mozilla.org/zh-CN/docs/Learn/CSS/Building_blocks/The_box_model" target="_blank" rel="noopener">盒模型</a>
+    <p class="box-desc">盒模型: padding、border、margin、content-box</p>
   </div>
-  <div class="section">
-    <h2>层叠与继承</h2>
-    <p style="font-size:14px;line-height:2;color:#475569;background:#f8fafc;padding:16px;border-radius:10px;">
-      CSS 层叠（Cascade）决定当多个规则作用于同一元素时哪条生效；继承（Inheritance）让子元素自动获得父元素的某些属性（如 color、font-family）。此处待补充具体实践示例。
-    </p>
-  </div>
-  <div class="placeholder">📌 本页为框架占位，后续将补充层叠规则示例与通关练习答案。</div>
-</main>
+
+  <ul class="selector-list">
+    <li>plate</li>
+    <li>bento</li>
+    <li>#fancy</li>
+    <li>plate apple</li>
+    <li>#fancy pickle</li>
+    <li>apple.small</li>
+    <li>orange.small</li>
+    <li>bento orange.small</li>
+    <li>plate, bento</li>
+    <li>*</li>
+  </ul>
+</div>
 </body>
 </html>
