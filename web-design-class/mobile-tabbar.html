@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ece7dc">
+<title>移动端底部导航栏（字体图标版）</title>
+<!-- 本地化的 Font Awesome 字体图标（@font-face 字体字符渲染） -->
+<link rel="stylesheet" href="cdn/fontawesome/css/all.min.css">
+<style>
+  /* ===== 设计变量：米纸 · 黛青 ===== */
+  :root {
+    --page-bg: #ece7dc;      /* 页面底：浅米灰 */
+    --app-bg: #f6f2ea;       /* 手机内页：米纸 */
+    --card-bg: #fffdf9;      /* 卡片白 */
+    --ink: #1f2a37;          /* 墨色文字 */
+    --muted: #737f8b;        /* 辅助灰 */
+    --active: #2f5d66;       /* 选中态：黛青 */
+    --inactive: #8d99a3;     /* 未选中灰 */
+    --rule: #ddd6c8;         /* 分隔线 */
+    --badge: #c94f38;        /* 数字徽章红 */
+    --dot: #e2593f;          /* 小红点 */
+    --tabbar-h: 66px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--page-bg);
+    color: var(--ink);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 18px 0 34px;
+  }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--active); outline-offset: 3px; }
+
+  /* ===== 页面顶部：返回 + 系列标识 ===== */
+  .page-top {
+    width: 100%;
+    max-width: 390px;
+    margin: 0 auto 14px;
+    padding: 0 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .page-top a { color: var(--ink); text-decoration: none; }
+  .page-top a:hover { color: var(--active); }
+  .page-top .series { color: var(--muted); font-size: 12px; letter-spacing: .04em; }
+
+  /* ===== 手机样机 ===== */
+  .phone {
+    width: 100%;
+    max-width: 390px;
+    height: 760px;
+    max-height: calc(100vh - 130px);
+    margin: 0 auto;
+    background: var(--app-bg);
+    border-radius: 40px;
+    box-shadow:
+      0 2px 10px rgba(31, 42, 55, .06),
+      0 34px 70px -18px rgba(31, 42, 55, .28);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 状态栏 */
+  .statusbar {
+    flex-shrink: 0;
+    height: 36px;
+    padding: 4px 26px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .sb-icons { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+
+  /* APP 顶栏 */
+  .appbar { flex-shrink: 0; padding: 10px 22px 12px; }
+  .appbar h1 { font-size: 24px; font-weight: 800; letter-spacing: .02em; }
+  .appbar p { margin-top: 3px; font-size: 13px; color: var(--muted); }
+
+  /* 可滚动内容 */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 18px calc(var(--tabbar-h) + 24px);
+    scrollbar-width: none;
+  }
+  .content::-webkit-scrollbar { display: none; }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid #e8e1d3;
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 13px;
+  }
+  .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+  .card p { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--active);
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .tag.warm { background: var(--badge); }
+  .tag.dark { background: var(--ink); }
+
+  /* ===== 底部 Tab Bar：五项均分 · 毛玻璃 ===== */
+  .tabbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
+    background: rgba(255, 253, 249, .86);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border-top: 1px solid var(--rule);
+  }
+  .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    font-size: 11px;
+    letter-spacing: .02em;
+    color: var(--inactive);
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: color .2s ease;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab .ico { position: relative; display: inline-block; line-height: 1; }
+  .tab .ico i { display: block; font-size: 21px; transition: transform .2s ease; }
+  .tab.active { color: var(--active); font-weight: 700; }
+  .tab.active .ico i { transform: translateY(-2px) scale(1.1); }
+
+  /* 数字徽章：挂在图标右上角 */
+  .badge {
+    position: absolute;
+    top: -7px;
+    right: -14px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--badge);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 17px;
+    text-align: center;
+    box-shadow: 0 1px 2px rgba(201, 79, 56, .45);
+    animation: badgePop .3s ease;
+  }
+  @keyframes badgePop {
+    0% { transform: scale(.5); opacity: 0; }
+    60% { transform: scale(1.18); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* 红点：无数字的轻提醒 */
+  .dot {
+    position: absolute;
+    top: -3px;
+    right: -9px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dot);
+    box-shadow: 0 0 0 2px var(--card-bg);
+    animation: dotBlink 1.8s ease-in-out infinite;
+  }
+  @keyframes dotBlink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .55; transform: scale(.82); }
+  }
+
+  /* 手机下方说明 */
+  .notes {
+    width: 100%;
+    max-width: 390px;
+    margin: 16px auto 0;
+    padding: 0 8px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+  .notes b { color: var(--ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab, .tab .ico i { transition: none; }
+    .badge, .dot { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 顶部 -->
+  <div class="page-top">
+    <a href="index.html">← 返回课堂实践中心</a>
+    <span class="series">图标实践（四）· 移动端底部导航</span>
+  </div>
+
+  <!-- 手机样机 -->
+  <div class="phone">
+
+    <!-- 状态栏 -->
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sb-icons">
+        <i class="fa-solid fa-signal"></i>
+        <i class="fa-solid fa-wifi"></i>
+        <i class="fa-solid fa-battery-full"></i>
+      </span>
+    </div>
+
+    <!-- APP 顶栏 -->
+    <header class="appbar">
+      <h1 id="appTitle">首页</h1>
+      <p id="appSub">今天有 3 条新消息等你查看</p>
+    </header>
+
+    <!-- 内容区 -->
+    <main class="content" id="content"></main>
+
+    <!-- 底部导航栏：五项均分 -->
+    <nav class="tabbar" id="tabbar" aria-label="底部主导航">
+      <button class="tab active" type="button" data-tab="home">
+        <i class="fa-solid fa-house"></i>
+        <span>首页</span>
+      </button>
+      <button class="tab" type="button" data-tab="discover">
+        <i class="fa-solid fa-compass"></i>
+        <span>发现</span>
+      </button>
+      <button class="tab" type="button" data-tab="msg">
+        <span class="ico">
+          <i class="fa-solid fa-comment-dots"></i>
+          <span class="badge" id="msgBadge">3</span>
+        </span>
+        <span>消息</span>
+      </button>
+      <button class="tab" type="button" data-tab="fav">
+        <span class="ico">
+          <i class="fa-solid fa-star"></i>
+          <span class="dot" id="favDot"></span>
+        </span>
+        <span>收藏</span>
+      </button>
+      <button class="tab" type="button" data-tab="me">
+        <i class="fa-solid fa-user"></i>
+        <span>我的</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <p class="notes">
+    <b>字体图标：</b>图标由本地 Font Awesome 字体渲染，改 <code>color</code> 即改色，改 <code>font-size</code> 即改大小。<br>
+    <b>小提醒：</b>数字徽章挂在「消息」右上角，点它可自减；「收藏」带红点，点过后消除。
+  </p>
+
+  <script>
+    // 每个标签对应的页面数据
+    var PAGES = {
+      home: {
+        title: '首页',
+        sub: '今天有 3 条新消息等你查看',
+        cards: [
+          { tag: '推荐', cls: '', title: '米纸计划 · 本周精选', text: '以米纸与黛青为基调的移动端界面练习，所有图标均由字体文件渲染。' },
+          { tag: '更新', cls: 'warm', title: '3 条未读消息', text: '朋友的消息、系统通知和一条新评论，点击底部「消息」图标查看全部。' },
+          { tag: '提示', cls: 'dark', title: '试试底部导航栏', text: '「消息」右上角有数字徽章，「收藏」上有红点提醒，点按可切换选中态。' },
+          { title: '向下滑动', text: '内容区可以继续滚动，底部导航栏始终固定在屏幕下方，内容区已预留底部留白。' }
+        ]
+      },
+      discover: {
+        title: '发现',
+        sub: '按兴趣探索更多内容',
+        cards: [
+          { tag: '专题', cls: '', title: '字体图标的前世今生', text: '从 web font 到 iconfont：把图标做成字体，用类名代替图片，颜色字号随心调。' },
+          { tag: '合集', cls: 'dark', title: '十二个方块的选择器魔法', text: 'nth-child、hover 阴影、渐变背景……同一个方块可以拥有完全不同的悬停形态。' },
+          { title: '每日一图', text: '用 30 行 CSS 写出一张会呼吸的卡片。' }
+        ]
+      },
+      msg: {
+        title: '消息',
+        sub: '未读消息会在这里汇总',
+        cards: [
+          { tag: '未读', cls: 'warm', title: '同学 A：作业交了吗？', text: '刚刚 · 记得把底部导航栏练习提交到自己的 GitHub 仓库。' },
+          { tag: '系统', cls: '', title: '课程通知', text: '本周实践：用字体图标实现移动端底部标签栏，注意徽章与红点的定位。' },
+          { title: '群聊 · 网页2301', text: '老师：iconfont 和 Font Awesome 都是字体图标，原理都是 @font-face。' }
+        ]
+      },
+      fav: {
+        title: '收藏',
+        sub: '你标记过的内容都在这里',
+        cards: [
+          { tag: '已收藏', cls: '', title: 'CSS 选择器速查表', text: 'nth-child / nth-of-type / nth-last-child / first-letter / ::before ...' },
+          { tag: '已收藏', cls: '', title: 'Box Model 盒子模型', text: 'padding、border、margin、content-box，一张图看懂四种属性。' },
+          { title: '小提示', text: '点击「收藏」标签后右上角的红点已经完成使命，被消除了。' }
+        ]
+      },
+      me: {
+        title: '我的',
+        sub: '个人中心与设置',
+        cards: [
+          { tag: '同学', cls: '', title: '高级网页设计 · 2026 秋', text: '实践课：HTML + CSS + 原生 JavaScript，纯静态部署到 GitHub Pages。' },
+          { title: '我的练习', text: 'HTML 基础、自我介绍、信息表单、盒模型、图文列表、网格布局、SVG 图标、CSS 动画、图标库……' },
+          { title: '关于本页', text: '移动端底部导航栏 · 字体图标版 · 五个标签均分宽度，选中态黛青高亮。' }
+        ]
+      }
+    };
+
+    var contentEl = document.getElementById('content');
+    var titleEl = document.getElementById('appTitle');
+    var subEl = document.getElementById('appSub');
+    var tabs = document.querySelectorAll('#tabbar .tab');
+
+    function renderPage(key) {
+      var page = PAGES[key];
+      titleEl.textContent = page.title;
+      subEl.textContent = page.sub;
+      var html = '';
+      for (var i = 0; i < page.cards.length; i++) {
+        var c = page.cards[i];
+        html += '<div class="card">' +
+          (c.tag ? '<span class="tag ' + (c.cls || '') + '">' + c.tag + '</span>' : '') +
+          '<h3>' + c.title + '</h3><p>' + c.text + '</p></div>';
+      }
+      contentEl.innerHTML = html;
+      contentEl.scrollTop = 0;
+    }
+
+    function pickTab(tab) {
+      for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+      tab.classList.add('active');
+      renderPage(tab.getAttribute('data-tab'));
+
+      // 点开「消息」：数字徽章自减，重播弹出动画
+      var badge = tab.querySelector('.badge');
+      if (badge) {
+        var n = parseInt(badge.textContent, 10);
+        if (n > 1) {
+          badge.textContent = n - 1;
+          badge.style.animation = 'none';
+          badge.offsetHeight; // 触发重排以重播动画
+          badge.style.animation = '';
+        } else {
+          badge.remove();
+        }
+      }
+      // 点开「收藏」：红点消除
+      if (tab.getAttribute('data-tab') === 'fav') {
+        var dot = tab.querySelector('.dot');
+        if (dot) dot.remove();
+      }
+    }
+
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener('click', function () { pickTab(this); });
+    }
+
+    // 初始渲染首页
+    renderPage('home');
+  </script>
+</body>
+</html>
