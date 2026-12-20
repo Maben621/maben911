@@ -3,26 +3,213 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>自我介绍网页 · 课堂实践</title>
+<title>实践二 · 自我介绍网页</title>
 <style>
+  :root {
+    --primary: #1d5bbf;
+    --blue: #3b82f6;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #e5eaf3;
+    --soft: #f8fafc;
+  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; background: #fff; color: #1f2937; }
-  .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; background: #fff; border-bottom: 1px solid #e8ecf5; box-shadow: 0 2px 8px rgba(31,41,55,.05); position: sticky; top: 0; z-index: 10; }
-  .topbar .page-title { font-size: 17px; font-weight: bold; color: #1d5bbf; }
-  .topbar .back { text-decoration: none; color: #1d5bbf; font-size: 14px; padding: 6px 16px; border: 1px solid #dbe4ff; border-radius: 999px; transition: all .2s; }
-  .topbar .back:hover { background: #1d5bbf; color: #fff; }
-  main { max-width: 780px; margin: 0 auto; padding: 36px 24px 60px; }
-  .hero { background: linear-gradient(135deg, #0f2b5b, #1d5bbf); color: #fff; border-radius: 16px; padding: 32px; text-align: center; }
-  .hero h1 { font-size: 26px; margin-bottom: 6px; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: #f5f7fb;
+    color: var(--ink);
+    line-height: 1.8;
+  }
+  a { color: var(--primary); }
+
+  /* 顶栏 */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(31, 41, 55, .05);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar .page-title { font-size: 17px; font-weight: 700; color: var(--primary); }
+  .topbar .back {
+    text-decoration: none;
+    color: var(--primary);
+    font-size: 14px;
+    padding: 6px 16px;
+    border: 1px solid #dbe4ff;
+    border-radius: 999px;
+    transition: all .2s;
+  }
+  .topbar .back:hover { background: var(--primary); color: #fff; }
+
+  main { max-width: 860px; margin: 0 auto; padding: 28px 22px 60px; }
+
+  /* 首屏个人卡片 */
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    background: linear-gradient(135deg, #12335f, #1d5bbf);
+    color: #fff;
+    border-radius: 16px;
+    padding: 28px 32px;
+    box-shadow: 0 10px 28px rgba(29, 91, 191, .25);
+  }
+  .avatar {
+    flex: none;
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .18);
+    border: 2px solid rgba(255, 255, 255, .55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 800;
+  }
+  .hero h1 { font-size: 26px; letter-spacing: .02em; margin-bottom: 4px; }
   .hero p { color: #d9e3f5; font-size: 14px; }
-  .section { margin-top: 24px; padding: 22px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; }
-  .section h2 { font-size: 16px; color: #1d5bbf; margin-bottom: 10px; }
-  .section p, .section li { font-size: 14px; line-height: 2; color: #475569; }
-  .section ul { padding-left: 20px; }
-  .placeholder { background: #fffbea; border: 1.5px dashed #fde68a; border-radius: 12px; padding: 18px; margin-top: 20px; text-align: center; color: #92400e; font-size: 13px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
-  th, td { border: 1px solid #e2e8f0; padding: 8px 12px; text-align: left; }
-  th { background: #eff6ff; color: #1d5bbf; }
+  .hero .chips { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero .chips span {
+    font-size: 12px;
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .16);
+  }
+
+  /* 章节卡片 */
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-top: 18px;
+    box-shadow: 0 2px 10px rgba(31, 41, 55, .03);
+  }
+  .card > h2 {
+    font-size: 18px;
+    color: var(--primary);
+    padding-left: 12px;
+    border-left: 4px solid var(--primary);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .card > h2 small { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .note { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+
+  .demo {
+    background: var(--soft);
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+  .tag {
+    display: inline-block;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 11px;
+    color: #64748b;
+    background: #eef2f7;
+    border-radius: 4px;
+    padding: 0 6px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .h-row { display: flex; align-items: baseline; gap: 10px; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }
+  .h-row:last-child { border-bottom: 0; }
+  .line { font-size: 14.5px; margin: 4px 0; }
+  u { text-decoration-color: var(--blue); text-underline-offset: 3px; }
+  s { color: #94a3b8; }
+  em { color: #2563eb; }
+  strong { color: #12335f; }
+  hr { border: 0; border-top: 1px dashed #cbd5e1; margin: 12px 0; }
+  code {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13px;
+    background: #eef2ff;
+    color: #1d4ed8;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  /* 图片 + 链接 */
+  .media-row { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; align-items: center; }
+  .link-list { list-style: none; font-size: 14.5px; }
+  .link-list li { padding: 6px 0; }
+  .btn-link {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff !important;
+    text-decoration: none;
+    font-size: 13px;
+    padding: 4px 14px;
+    border-radius: 999px;
+  }
+  .btn-link:hover { background: #16469a; }
+  figure { margin: 0; text-align: center; }
+  figure img {
+    width: 100%;
+    max-width: 380px;
+    border-radius: 10px;
+    display: block;
+    margin: 0 auto 8px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, .12);
+  }
+  figcaption { font-size: 13px; color: var(--muted); }
+
+  /* 列表区 */
+  .list-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .list-grid .list-box {
+    background: var(--soft);
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .list-box h3 { font-size: 14.5px; color: var(--primary); margin-bottom: 6px; }
+  .list-box ul, .list-box ol { padding-left: 22px; font-size: 14.5px; }
+  .list-box ul li, .list-box ol li { padding: 2px 0; }
+  .list-box ol.alpha { list-style-type: upper-alpha; }
+
+  /* 表格 */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  caption { caption-side: top; text-align: left; font-size: 13px; color: var(--muted); padding-bottom: 8px; }
+  th, td { border: 1px solid #dbe3ef; padding: 9px 12px; text-align: left; }
+  thead th { background: #eef4ff; color: var(--primary); }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+
+  /* 其他信息 + 表单入口 */
+  .other { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; font-size: 14px; }
+  .other div { background: var(--soft); border: 1px dashed #cbd5e1; border-radius: 8px; padding: 9px 14px; }
+  .other b { color: var(--primary); }
+  .form-entry {
+    margin-top: 14px;
+    text-align: center;
+    background: linear-gradient(135deg, #eef4ff, #f7f9fd);
+    border: 1px solid #dbe4ff;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .form-entry a {
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--primary);
+  }
+  .form-entry a:hover { color: #16469a; text-decoration: underline; }
+
+  .footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 26px; }
+
+  @media (max-width: 640px) {
+    .hero { flex-direction: column; text-align: center; padding: 24px 18px; }
+    .hero .chips { justify-content: center; }
+    .media-row, .list-grid { grid-template-columns: 1fr; }
+    .card { padding: 18px; }
+  }
 </style>
 </head>
 <body>
@@ -30,38 +217,139 @@
   <span class="page-title">实践二 · 自我介绍网页</span>
   <a href="index.html" class="back">← 返回首页</a>
 </div>
+
 <main>
-  <div class="hero">
-    <h1>你好，我是马奔</h1>
-    <p>《高级网页设计》课堂实践学生</p>
-  </div>
-  <div class="section">
-    <h2>关于我</h2>
-    <p>我是马奔，目前正在学习高级网页设计。我喜欢探索 HTML、CSS 和 JavaScript，并通过课堂实践提升网页制作能力。</p>
-  </div>
-  <div class="section">
-    <h2>兴趣爱好</h2>
-    <ul>
-      <li>网页设计</li>
-      <li>计算机技术</li>
-      <li>音乐与影视</li>
-      <li>探索新知识</li>
-    </ul>
-  </div>
-  <div class="section">
-    <h2>学习目标</h2>
-    <table>
-      <tr><th>学习内容</th><th>掌握目标</th></tr>
-      <tr><td>HTML</td><td>构建网页结构</td></tr>
-      <tr><td>CSS</td><td>美化网页页面</td></tr>
-      <tr><td>JavaScript</td><td>实现网页交互</td></tr>
-    </table>
-  </div>
-  <div class="section">
-    <h2>个人格言</h2>
-    <p>认真学习，积极实践。<br>让每一次代码编写，都成为一次新的成长。</p>
-  </div>
-  <div class="placeholder">📌 本页为自我介绍框架，可继续完善个人照片、作品展示等内容。</div>
+  <!-- 首屏 -->
+  <header class="hero">
+    <div class="avatar">马</div>
+    <div>
+      <h1>马奔 · 个人自我介绍</h1>
+      <p>计算机专业学生 · 《高级网页设计》课堂实践</p>
+      <div class="chips">
+        <span>HTML</span>
+        <span>CSS</span>
+        <span>JavaScript</span>
+        <span>热爱前端</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. 关于我：h1~h6 -->
+  <section class="card">
+    <h2>1. 关于我 <small>标题标签 h1 ~ h6</small></h2>
+    <p class="note">HTML 一共提供六级标题标签，从 <code>h1</code> 到 <code>h6</code> 字号依次减小、重要性依次降低，下面把六级标题全部展示一遍：</p>
+    <div class="demo">
+      <div class="h-row"><h1 style="font-size:28px;">个人简介</h1><span class="tag">h1</span></div>
+      <div class="h-row"><h2 style="font-size:24px;">自我介绍</h2><span class="tag">h2</span></div>
+      <div class="h-row"><h3 style="font-size:20px;">课表展示</h3><span class="tag">h3</span></div>
+      <div class="h-row"><h4 style="font-size:17px;">兴趣爱好</h4><span class="tag">h4</span></div>
+      <div class="h-row"><h5 style="font-size:15px;">个人信息</h5><span class="tag">h5</span></div>
+      <div class="h-row"><h6 style="font-size:13px;color:#64748b;">欢迎来到我的网页</h6><span class="tag">h6</span></div>
+    </div>
+  </section>
+
+  <!-- 2. 自我介绍：段落与文本格式化 -->
+  <section class="card">
+    <h2>2. 自我介绍 <small>p / em / strong / u / s / br / hr</small></h2>
+    <div class="demo">
+      <p class="line">大家好！我是一名计算机专业的学生，<em>性格开朗</em>，喜欢学习新技术，我对<strong>前端开发</strong>特别感兴趣。</p>
+      <p class="line">我平时喜欢<u>写代码</u>、听音乐，也喜欢运动。<br>我的学号：<s>2023001</s> 2024002（划掉的是写错的旧学号）</p>
+      <hr>
+      <p class="line">上面这一条虚线是 <code>&lt;hr&gt;</code> 水平分隔线，用来把不同内容分开。</p>
+    </div>
+  </section>
+
+  <!-- 3. 超链接和图片 -->
+  <section class="card">
+    <h2>3. 超链接和图片 <small>a / img / figure / figcaption</small></h2>
+    <div class="media-row">
+      <div class="demo">
+        <ul class="link-list">
+          <li><strong>超链接 <code>a</code>：</strong></li>
+          <li><a href="https://developer.mozilla.org/zh-CN/docs/Web/HTML" target="_blank" rel="noopener">MDN · HTML 学习文档（新窗口打开）</a></li>
+          <li><a class="btn-link" href="https://www.baidu.com" target="_blank" rel="noopener">百度一下</a></li>
+          <li style="color:#64748b;font-size:13px;">核心属性：<code>href</code> 地址、<code>target="_blank"</code> 新窗口打开。</li>
+        </ul>
+      </div>
+      <div class="demo">
+        <figure>
+          <img src="swiper-imgs/fuxing_1.jpg" alt="复兴号动车组">
+          <figcaption>图片用 <code>img</code> 引入：<code>src</code> 地址 + <code>alt</code> 替代文字</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 我的兴趣爱好 -->
+  <section class="card">
+    <h2>4. 我的兴趣爱好 <small>无序列表 ul / 有序列表 ol</small></h2>
+    <div class="list-grid">
+      <div class="list-box">
+        <h3>我喜欢做的事情（ul 无序列表）</h3>
+        <ul>
+          <li>写代码、做网页</li>
+          <li>听音乐</li>
+          <li>跑步与羽毛球</li>
+          <li>看科技纪录片</li>
+        </ul>
+      </div>
+      <div class="list-box">
+        <h3>我喜欢的课程（ol 有序列表）</h3>
+        <ol type="A" class="alpha">
+          <li>高级网页设计</li>
+          <li>数据库原理</li>
+          <li>计算机网络</li>
+          <li>高等数学</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 个人信息表 -->
+  <section class="card">
+    <h2>5. 个人信息表 <small>table / caption / thead / tbody / th / td</small></h2>
+    <div class="demo">
+      <table>
+        <caption>我的基本信息</caption>
+        <thead>
+          <tr>
+            <th>姓名</th>
+            <th>年龄</th>
+            <th>性别</th>
+            <th>专业</th>
+            <th>城市</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>马奔</td>
+            <td>20</td>
+            <td>男</td>
+            <td>计算机科学与技术</td>
+            <td>大连</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. 其他信息 -->
+  <section class="card">
+    <h2>6. 其他信息 <small>div / 语义化标签 nav</small></h2>
+    <div class="other">
+      <div><b>星座：</b>双鱼座</div>
+      <div><b>座右铭：</b>认真写代码，踏实做网页</div>
+      <div><b>联系方式：</b>example@example.com（示例）</div>
+      <div><b>状态：</b>正在学习 HTML / CSS / JS</div>
+    </div>
+
+    <!-- 语义化标签 nav：跳转到表单子页面 -->
+    <nav class="form-entry">
+      <a href="info-form.html">👉 点击跳转到【信息填写表单页面】</a>
+    </nav>
+  </section>
+
+  <p class="footer">实践二 · 自我介绍网页 · 《高级网页设计》课堂实践</p>
 </main>
 </body>
 </html>
