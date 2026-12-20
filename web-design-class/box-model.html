@@ -26,25 +26,9 @@
 
   /* 橙色内容区 */
   .content { padding: 19px 18px 18px; }
-  .content-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 30px; }
 
-  /* 粉色课程信息盒（盒模型演示） */
-  .course-box {
-    flex: none;
-    width: 246px;
-    height: 139px;
-    padding: 2px 6px;
-    background: #ffddd3;
-    color: #4e4948;
-    font-size: 17px;
-    line-height: 22px;
-    overflow: hidden;
-  }
-  .course-box p { margin: 0; }
-  .course-box .course-name { font-weight: bold; color: #2f2b2a; }
-
-  /* 内容图片 */
-  .content-img { display: block; width: 210px; height: auto; }
+  /* 内容图片（替换原来的高级网页设计课程信息图） */
+  .content-img { display: block; width: 246px; height: 139px; object-fit: cover; }
 
   /* 盒模型链接与说明 */
   .box-link {
@@ -76,14 +60,7 @@
   <h1 class="page-title">层叠与继承+盒模型</h1>
 
   <div class="content">
-    <div class="content-top">
-      <div class="course-box">
-        <p class="course-name">高级网页设计I 004</p>
-        <p>1-16周王垚 教学楼A7-101</p>
-        <p>选课人数: 47</p>
-      </div>
-      <img class="content-img" src="images/box-model-content.png" alt="内容图片">
-    </div>
+    <img class="content-img" src="images/box-model-content.png" alt="内容图片">
 
     <a class="box-link" href="https://developer.mozilla.org/zh-CN/docs/Learn/CSS/Building_blocks/The_box_model" target="_blank" rel="noopener">盒模型</a>
     <p class="box-desc">盒模型: padding、border、margin、content-box</p>
