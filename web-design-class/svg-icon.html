@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>字体图标 vs SVG 图标 · 活字与图纸的千年对话</title>
+<style>
+  :root {
+    --bg: #f6f1e7;
+    --card: #fffdf9;
+    --ink: #23262e;
+    --muted: #6c7480;
+    --red: #b23c2a;
+    --blue: #24557e;
+    --beige: #efe8da;
+    --line: #e6dccb;
+    --dark: #1f2430;
+    --green: #1e7e34;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    line-height: 1.8;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 24px 70px; }
+
+  /* 返回按钮 */
+  .back-pill {
+    display: inline-block;
+    padding: 7px 18px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 13px;
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgba(35, 38, 46, .05);
+    transition: all .2s;
+  }
+  .back-pill:hover { border-color: var(--red); color: var(--red); }
+
+  /* 首屏 */
+  .hero { display: grid; grid-template-columns: 1.45fr 1fr; gap: 48px; align-items: center; margin: 34px 0 50px; }
+  .hero-title {
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    font-size: 52px;
+    line-height: 1.28;
+    font-weight: 900;
+    letter-spacing: 1px;
+  }
+  .hero-title .line { display: block; }
+  .vs-badge {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 6px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--dark);
+    color: #fff;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  .hero-title .red { color: var(--red); font-style: normal; }
+  .hero-title .fade { color: #a6aeb8; }
+  .hero-desc { margin-top: 22px; color: #3c4350; font-size: 15.5px; max-width: 560px; }
+  .hero-desc strong { color: var(--red); }
+  .hero-meta { margin-top: 14px; color: var(--muted); font-size: 13px; letter-spacing: 1px; }
+
+  .hero-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--card);
+    box-shadow: 0 8px 22px rgba(35, 38, 46, .06);
+  }
+  .hc-col { padding: 16px 12px 20px; text-align: center; }
+  .hc-col.font { background: var(--beige); }
+  .hc-head { font-size: 12px; color: var(--muted); letter-spacing: 1px; margin-bottom: 20px; }
+  .hc-icon { height: 64px; display: flex; align-items: center; justify-content: center; }
+  .hc-icon svg { display: block; }
+  .hc-name { margin-top: 14px; font-size: 13px; font-weight: 700; }
+  .hc-sub { font-size: 12px; color: var(--muted); }
+
+  /* 章节通用 */
+  .sec { margin-bottom: 52px; }
+  .kicker { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+  .kicker .ico { width: 26px; height: 26px; border-radius: 50%; background: var(--dark); color: #fff; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .sub { margin: 8px 0 20px; color: var(--muted); font-size: 13.5px; }
+
+  /* 课前卡片 */
+  .pre-card {
+    margin-top: 18px;
+    background: var(--card);
+    border: 1px solid #ecd9cf;
+    border-radius: 16px;
+    padding: 26px 30px;
+    box-shadow: 0 8px 20px rgba(35, 38, 46, .05);
+    position: relative;
+  }
+  .pre-card p { font-size: 14px; color: #3c4350; margin-bottom: 12px; }
+  .pre-card .red { color: var(--red); }
+  .pre-card .blue { color: var(--blue); }
+  .pre-card blockquote {
+    margin-top: 16px;
+    padding: 10px 16px;
+    background: #f8ecdf;
+    border-left: 3px solid var(--red);
+    border-radius: 6px;
+    color: #7a4b3a;
+    font-size: 13px;
+  }
+
+  /* 核心区别 */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .cmp-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 6px 16px rgba(35, 38, 46, .04); }
+  .cmp-head { padding: 12px 18px; font-size: 15px; font-weight: 700; color: #fff; }
+  .cmp-head.dark { background: var(--dark); }
+  .cmp-head.blue { background: var(--blue); }
+  .cmp-list { list-style: none; padding: 8px 18px 14px; }
+  .cmp-list li { font-size: 13.5px; color: #3c4350; padding: 8px 0; border-bottom: 1px dashed #ece4d5; }
+  .cmp-list li:last-child { border-bottom: none; }
+  .cmp-list b { color: var(--ink); }
+  .cmp-list code { background: #f1ebde; border-radius: 5px; padding: 1px 6px; font-family: Consolas, Monaco, monospace; font-size: 12.5px; color: var(--blue); }
+  .no { color: #c0392b; font-weight: 700; }
+  .yes { color: var(--green); font-weight: 700; }
+
+  /* 对照图库 */
+  .gallery-row {
+    display: grid;
+    grid-template-columns: 1fr 48px 1fr;
+    align-items: stretch;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--card);
+    margin-bottom: 14px;
+  }
+  .g-font { background: var(--beige); padding: 18px 10px 14px; text-align: center; }
+  .g-vs { background: var(--dark); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .g-svg { background: #fbf8f1; padding: 18px 10px 14px; text-align: center; }
+  .g-icon { height: 52px; display: flex; align-items: center; justify-content: center; }
+  .g-name { margin-top: 8px; font-size: 13px; font-weight: 700; }
+  .g-sub { font-size: 12px; color: var(--muted); }
+
+  /* 动手玩 · 双调节台 */
+  .lab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .lab-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 6px 16px rgba(35, 38, 46, .04); }
+  .lab-head { padding: 11px 18px; font-size: 15px; font-weight: 700; color: #fff; }
+  .lab-head.dark { background: var(--dark); }
+  .lab-head.blue { background: var(--blue); }
+  .lab-body { padding: 16px 18px 18px; }
+  .preview { height: 96px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; overflow: hidden; }
+  .preview.beige { background: var(--beige); }
+  .preview.light { background: #fbf8f1; border: 1px solid #efe8da; }
+  #fm-star { display: inline-block; color: #23262e; font-size: 40px; line-height: 1; }
+  .ctrl { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; color: #3c4350; }
+  .ctrl label { width: 92px; flex: none; color: #3c4350; }
+  .ctrl input[type="range"] { flex: 1; accent-color: var(--red); }
+  .lab-card.svg-side .ctrl input[type="range"] { accent-color: var(--blue); }
+  .ctrl span { width: 70px; text-align: right; font-family: Consolas, Monaco, monospace; font-size: 12.5px; color: var(--muted); flex: none; }
+  .ctrl input[type="color"] { width: 44px; height: 26px; border: 1px solid var(--line); border-radius: 4px; background: #fff; padding: 1px; cursor: pointer; }
+  .codebar { border-radius: 8px; padding: 10px 14px; font-family: Consolas, Monaco, monospace; font-size: 12.5px; margin-top: 14px; }
+  .codebar.dark { background: var(--dark); color: #e8b45a; }
+  .codebar.dark em { color: #ffe2a8; font-style: normal; }
+  .codebar.blue { background: var(--blue); color: #dbe9f6; }
+  .codebar.blue em { color: #ffffff; font-style: normal; font-weight: 700; }
+
+  /* 决策表 */
+  .table-wrap { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--card); box-shadow: 0 6px 16px rgba(35, 38, 46, .04); }
+  table.decide { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.decide thead th { background: var(--dark); color: #fff; text-align: left; padding: 13px 18px; font-size: 14px; }
+  table.decide thead th:first-child { width: 20%; background: var(--beige); color: var(--ink); }
+  table.decide td { padding: 13px 18px; border-top: 1px solid #efe8da; color: #3c4350; vertical-align: top; }
+  table.decide td:first-child { font-weight: 700; color: var(--ink); background: #fbf8f1; }
+  .badge { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 4px; margin-right: 5px; font-weight: 700; }
+  .badge.green { background: #e6f4ea; color: var(--green); }
+  .badge.gray { background: #eef0f3; color: #5b6470; }
+  .badge.red { background: #fdecea; color: #c0392b; }
+
+  .footer { text-align: center; color: #9aa3ad; font-size: 12.5px; margin-top: 46px; letter-spacing: 1px; }
+
+  @media (max-width: 860px) {
+    .hero, .compare-grid, .lab-grid { grid-template-columns: 1fr; }
+    .hero-title { font-size: 36px; }
+    .gallery-row { grid-template-columns: 1fr 40px 1fr; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back-pill" href="index.html">← 返回课堂实践中心</a>
+
+  <!-- 首屏 -->
+  <header class="hero">
+    <div class="hero-left">
+      <h1 class="hero-title">
+        <span class="line">字体图标 <span class="vs-badge">VS</span> SVG 图标</span>
+        <span class="line"><em class="red">活字与图纸</em><span class="fade">的千年对话</span></span>
+      </h1>
+      <p class="hero-desc">一边是宋代毕昇发明的<strong>活字印刷术</strong>，一边是古代工匠绘制建筑图样的《营造法式》。千年之后，它们在浏览器里变成了两种图标技术：一个像字模一样排版，一个像矢量图一样制图。</p>
+      <p class="hero-meta">约 35 分钟 · 并排演示 · 双调节台 · 决策表</p>
+    </div>
+    <aside class="hero-card">
+      <div class="hc-col font">
+        <div class="hc-head">活字 · FK</div>
+        <div class="hc-icon">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="#23262e"><path d="M12 2.5 21 10v11a1 1 0 0 1-1 1h-5.2v-6.5H9.2V22H4a1 1 0 0 1-1-1V10z"/></svg>
+        </div>
+        <div class="hc-name">字符 F015</div>
+        <div class="hc-sub">造字机</div>
+      </div>
+      <div class="hc-col svg">
+        <div class="hc-head">图纸 · Lucide</div>
+        <div class="hc-icon">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#24557e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+        </div>
+        <div class="hc-name">矢量路径</div>
+        <div class="hc-sub">图纸</div>
+      </div>
+    </aside>
+  </header>
+
+  <!-- 课前 -->
+  <section class="sec">
+    <div class="kicker"><span class="ico">↳</span> 课前 · 从毕昇到浏览器</div>
+    <div class="pre-card">
+      <p>1040 年前后，北宋<strong class="red">毕昇发明了泥活字印字术</strong>——把每个字单独铸成可重复使用的字模，排版时按需组合。这就是今天<strong class="red">字体图标</strong>的祖先：每个图标是字库中的一个字符，按需组合排版。</p>
+      <p>而宋代另一本《营造法式》中，工匠们用墨线画出精确的建筑图样，标注尺寸、比例、材质 —— 这就是今天 <strong class="blue">SVG 图标</strong>的先祖：用矢量路径、坐标、描边画出一根线。</p>
+      <blockquote>“科技从来不是凭空产生的，今天我们写的每一行 CSS，背后都站着千年前的中国人。”</blockquote>
+    </div>
+  </section>
+
+  <!-- 核心区别 -->
+  <section class="sec">
+    <div class="kicker"><span class="ico">◉</span> 核心区别 · 一张表看清</div>
+    <p class="sub">左边活字风（字体图标），右边图纸风（SVG 图标），并排看差异。</p>
+    <div class="compare-grid">
+      <div class="cmp-card">
+        <div class="cmp-head dark">▣ 字体图标 · 活字风</div>
+        <ul class="cmp-list">
+          <li><b>本质：</b>图标 = 字符，铸在字体文件里</li>
+          <li><b>加载：</b>浏览器加载 woff2 字库，按需下载</li>
+          <li><b>用法：</b><code>&lt;i class="fa-solid fa-house"&gt;</code></li>
+          <li><b>染色：</b>继承 <code>color</code>，一处改全局</li>
+          <li><b>放大：</b>改 <code>font-size</code>，矢量字库不虚</li>
+          <li><b>调细节：</b><span class="no">✕</span> 做不到 —— 只能整体染色</li>
+          <li><b>举例：</b>Font Awesome、iconfont 阿里矢量</li>
+        </ul>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-head blue">✎ SVG 图标 · 图纸风</div>
+        <ul class="cmp-list">
+          <li><b>本质：</b>图标 = 矢量路径（path/circle/line）</li>
+          <li><b>加载：</b>占位标签经 JS 替换成内联 <code>&lt;svg&gt;</code></li>
+          <li><b>用法：</b><code>&lt;i data-lucide="home"&gt;</code> → <code>lucide.createIcons()</code></li>
+          <li><b>染色：</b><code>stroke</code> 描边色 / <code>fill</code> 填充色，可单独调</li>
+          <li><b>放大：</b>改 width/height，矢量永远清晰</li>
+          <li><b>调细节：</b><span class="yes">✓</span> 强项 stroke-width、stroke-dasharray 描边线</li>
+          <li><b>举例：</b>Lucide、Tabler Icons、自绘 SVG</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 对照图库 -->
+  <section class="sec">
+    <div class="kicker"><span class="ico">◉</span> 对照图库 · 同一图标，两种灵魂</div>
+    <p class="sub">每个图标左边是字体图标版本（活字），右边是 SVG 版本（图纸）。它们描述的是同一个东西，但实现方式完全不同。</p>
+
+    <div class="gallery-row">
+      <div class="g-font">
+        <div class="g-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="#23262e"><path d="M12 2.5 21 10v11a1 1 0 0 1-1 1h-5.2v-6.5H9.2V22H4a1 1 0 0 1-1-1V10z"/></svg></div>
+        <div class="g-name">fa-house</div>
+        <div class="g-sub">U+F015</div>
+      </div>
+      <div class="g-vs">VS</div>
+      <div class="g-svg">
+        <div class="g-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#24557e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></div>
+        <div class="g-name">home</div>
+        <div class="g-sub">viewBox 24×24</div>
+      </div>
+    </div>
+
+    <div class="gallery-row">
+      <div class="g-font">
+        <div class="g-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="#23262e"><path d="M12 21s-7.5-4.6-9.6-8.7C.7 8.9 2.6 4.5 6.6 4.5c2 0 3.5 1 5.4 3.2 1.9-2.2 3.4-3.2 5.4-3.2 4 0 5.9 4.4 4.2 7.8C19.5 16.4 12 21 12 21z"/></svg></div>
+        <div class="g-name">fa-heart</div>
+        <div class="g-sub">U+F004</div>
+      </div>
+      <div class="g-vs">VS</div>
+      <div class="g-svg">
+        <div class="g-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#24557e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div>
+        <div class="g-name">heart</div>
+        <div class="g-sub">viewBox 24×24</div>
+      </div>
+    </div>
+
+    <div class="gallery-row">
+      <div class="g-font">
+        <div class="g-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="#23262e"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <div class="g-name">fa-star</div>
+        <div class="g-sub">U+F005</div>
+      </div>
+      <div class="g-vs">VS</div>
+      <div class="g-svg">
+        <div class="g-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#24557e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <div class="g-name">star</div>
+        <div class="g-sub">viewBox 24×24</div>
+      </div>
+    </div>
+
+    <div class="gallery-row">
+      <div class="g-font">
+        <div class="g-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="#23262e"><path d="M4 3h16l-1.5 16L12 21.5 5.5 19z"/><text x="12" y="16.5" text-anchor="middle" font-size="9" font-weight="800" fill="#efe8da" font-family="Arial, sans-serif">5</text></svg></div>
+        <div class="g-name">fa-html5</div>
+        <div class="g-sub">品牌字库</div>
+      </div>
+      <div class="g-vs">VS</div>
+      <div class="g-svg">
+        <div class="g-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#24557e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+        <div class="g-name">code</div>
+        <div class="g-sub">viewBox 24×24</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 动手玩 -->
+  <section class="sec">
+    <div class="kicker"><span class="ico">◉</span> 动手玩 · 双调节台对比</div>
+    <p class="sub">左边改字体图标的 color + font-size；右边改 SVG 的 size + stroke-width + color —— 看谁能调得更细。</p>
+    <div class="lab-grid">
+      <div class="lab-card">
+        <div class="lab-head dark">活字调节台</div>
+        <div class="lab-body">
+          <div class="preview beige"><span id="fm-star">★</span></div>
+          <div class="ctrl">
+            <label for="fm-size">font-size</label>
+            <input id="fm-size" type="range" min="12" max="96" value="40">
+            <span id="fm-size-out">40px</span>
+          </div>
+          <div class="ctrl">
+            <label for="fm-color">color</label>
+            <input id="fm-color" type="color" value="#23262e">
+            <span id="fm-color-out">#23262e</span>
+          </div>
+          <div class="codebar dark" id="fm-code">font-size: <em>40px</em>; color: <em>#23262e</em>;</div>
+        </div>
+      </div>
+      <div class="lab-card svg-side">
+        <div class="lab-head blue">图纸调节台</div>
+        <div class="lab-body">
+          <div class="preview light">
+            <svg id="sv-star" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#24557e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+          </div>
+          <div class="ctrl">
+            <label for="sv-size">width/height</label>
+            <input id="sv-size" type="range" min="12" max="96" value="40">
+            <span id="sv-size-out">40px</span>
+          </div>
+          <div class="ctrl">
+            <label for="sv-sw">stroke-width</label>
+            <input id="sv-sw" type="range" min="0.5" max="6" step="0.5" value="2">
+            <span id="sv-sw-out">2</span>
+          </div>
+          <div class="ctrl">
+            <label for="sv-color">color</label>
+            <input id="sv-color" type="color" value="#24557e">
+            <span id="sv-color-out">#24557e</span>
+          </div>
+          <div class="codebar blue" id="sv-code">width: <em>40px</em>; height: <em>40px</em>; stroke-width: <em>2</em>; color: <em>#24557e</em>;</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 决策表 -->
+  <section class="sec">
+    <div class="kicker"><span class="ico">◉</span> 决策表 · 到底选哪个？</div>
+    <p class="sub">不是非此即彼 —— 好的页面常常两者混用，关键是知道什么时候更适合。</p>
+    <div class="table-wrap">
+      <table class="decide">
+        <thead>
+          <tr>
+            <th>场景</th>
+            <th>字体图标（活字）</th>
+            <th>SVG 图标（图纸）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>通用 UI 图标</td>
+            <td><span class="badge green">✅ 首选</span>写 class 就出来，省心</td>
+            <td><span class="badge gray">也可</span>但多一步脚本替换</td>
+          </tr>
+          <tr>
+            <td>需要调描边粗细</td>
+            <td><span class="no">✕</span> 做不到，font-size 不改变线宽</td>
+            <td><span class="badge green">✅ 强项</span>stroke-width 随意调</td>
+          </tr>
+          <tr>
+            <td>需要多色 / 渐变色</td>
+            <td><span class="no">✕</span> 整体染色，没法一笔多色</td>
+            <td><span class="badge green">✅ 强项</span>每个 path 可单独着色</td>
+          </tr>
+          <tr>
+            <td>品牌 logo / 复杂图形</td>
+            <td><span class="no">✕</span> Font Awesome 只有 800 个通用图标</td>
+            <td><span class="badge green">✅ 必选</span>自绘 SVG 什么都能画</td>
+          </tr>
+          <tr>
+            <td>离线 / 内网环境</td>
+            <td><span class="badge red">断行</span>本地化 FA 字体文件</td>
+            <td><span class="badge red">断行</span>内联 SVG 不依赖外部</td>
+          </tr>
+          <tr>
+            <td>加载性能</td>
+            <td><span class="badge gray">优</span>字库浏览器缓存复用</td>
+            <td>内联 SVG 增大 HTML，外部 svg 文件走 HTTP</td>
+          </tr>
+          <tr>
+            <td>动效 / 路径动画</td>
+            <td>有限——只能整体 transform</td>
+            <td><span class="badge green">✅ 强项</span>stroke-dasharray 一笔画动画</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="footer">高级网页设计 · 课堂实践 · 字体图标 vs SVG 图标</p>
+</main>
+
+<script>
+(function () {
+  // 活字调节台：font-size / color 控制字符 ★
+  var fmSize = document.getElementById('fm-size');
+  var fmColor = document.getElementById('fm-color');
+  var fmStar = document.getElementById('fm-star');
+  var fmSizeOut = document.getElementById('fm-size-out');
+  var fmColorOut = document.getElementById('fm-color-out');
+  var fmCode = document.getElementById('fm-code');
+
+  function syncFont() {
+    var size = fmSize.value;
+    var color = fmColor.value;
+    fmStar.style.fontSize = size + 'px';
+    fmStar.style.color = color;
+    fmSizeOut.textContent = size + 'px';
+    fmColorOut.textContent = color;
+    fmCode.innerHTML = 'font-size: <em>' + size + 'px</em>; color: <em>' + color + '</em>;';
+  }
+  fmSize.addEventListener('input', syncFont);
+  fmColor.addEventListener('input', syncFont);
+
+  // 图纸调节台：width/height / stroke-width / color 控制 SVG 描边星形
+  var svSize = document.getElementById('sv-size');
+  var svSw = document.getElementById('sv-sw');
+  var svColor = document.getElementById('sv-color');
+  var svStar = document.getElementById('sv-star');
+  var svSizeOut = document.getElementById('sv-size-out');
+  var svSwOut = document.getElementById('sv-sw-out');
+  var svColorOut = document.getElementById('sv-color-out');
+  var svCode = document.getElementById('sv-code');
+
+  function syncSvg() {
+    var size = svSize.value;
+    var sw = svSw.value;
+    var color = svColor.value;
+    svStar.setAttribute('width', size);
+    svStar.setAttribute('height', size);
+    svStar.setAttribute('stroke-width', sw);
+    svStar.setAttribute('stroke', color);
+    svSizeOut.textContent = size + 'px';
+    svSwOut.textContent = sw;
+    svColorOut.textContent = color;
+    svCode.innerHTML = 'width: <em>' + size + 'px</em>; height: <em>' + size + 'px</em>; stroke-width: <em>' + sw + '</em>; color: <em>' + color + '</em>;';
+  }
+  svSize.addEventListener('input', syncSvg);
+  svSw.addEventListener('input', syncSvg);
+  svColor.addEventListener('input', syncSvg);
+
+  syncFont();
+  syncSvg();
+})();
+</script>
+</body>
+</html>
