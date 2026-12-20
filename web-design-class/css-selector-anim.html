@@ -3,501 +3,124 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CSS 选择器动画 · 翻数字牌</title>
+<title>CSS选择器+animation</title>
 <style>
-  :root {
-    --bg: #0c1424;
-    --panel: #131f36;
-    --panel2: #0f1a2e;
-    --line: #22334f;
-    --cyan: #38bdf8;
-    --gold: #fbbf24;
-    --green: #34d399;
-    --text: #e6eefc;
-    --muted: #8ea4c4;
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: radial-gradient(circle at 50% -10%, #172a4a 0%, var(--bg) 55%);
-    color: var(--text);
-    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
-    min-height: 100vh;
-    padding: 26px 16px 40px;
-  }
-  .wrap { max-width: 920px; margin: 0 auto; }
-
-  /* 标题区 */
-  .head { text-align: center; margin-bottom: 18px; }
-  .head h1 { font-size: 26px; letter-spacing: 1px; }
-  .head h1 span { color: var(--cyan); }
-  .head .sub { margin-top: 8px; color: var(--muted); font-size: 13.5px; }
-  .head .sub b { color: var(--gold); }
-  .pills { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-  .pill {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 6px 16px;
-    font-size: 12.5px;
-    color: var(--muted);
-  }
-  .pill b { color: var(--text); }
-  .pill.cyan b { color: var(--cyan); }
-  .pill.gold b { color: var(--gold); }
-
-  /* 控制条 */
-  .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 16px 0 6px; }
-  .btn {
-    border: 1px solid var(--line);
-    background: var(--panel);
-    color: var(--text);
-    border-radius: 8px;
-    padding: 8px 18px;
-    font-size: 13px;
-    font-family: inherit;
-    cursor: pointer;
-    transition: all .15s;
-  }
-  .btn:hover { border-color: var(--cyan); color: #fff; }
-  .btn.active { background: linear-gradient(90deg, #0ea5e9, #2563eb); border-color: transparent; color: #fff; font-weight: 700; }
-  .btn.restart { border-color: #3a5378; }
-
-  /* 计分板（双人模式） */
-  .scoreboard { display: none; justify-content: center; gap: 14px; margin: 12px 0 0; }
-  .scoreboard.show { display: flex; }
-  .player {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 8px 18px;
-    font-size: 13px;
-    min-width: 128px;
-    text-align: center;
-    transition: all .2s;
-  }
-  .player b { font-size: 18px; margin-left: 8px; color: var(--gold); }
-  .player.current { border-color: var(--cyan); box-shadow: 0 0 12px rgba(56, 189, 248, .45); }
-  .player.current::after { content: " · 轮到TA"; font-size: 11px; color: var(--cyan); }
-
-  /* 棋盘 */
-  .board {
+  .parent {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
-    margin-top: 18px;
+    gap: 10px;
+    max-width: 760px;
+    margin: 0 auto;
   }
-  .board.locked { pointer-events: none; }
-
-  .card { perspective: 800px; height: 128px; cursor: pointer; }
-  .card .flip {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-    width: 0;
-    height: 0;
+  h2 {
+    text-align: center;
+    margin: 10px;
+    grid-column: span 4;
   }
-  .card-inner {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-    transition: transform .5s cubic-bezier(.2, .7, .2, 1);
+  .box {
+    width: 160px;
+    height: 160px;
+    background: #2563eb;
+    color: white;
+    font-size: 60px;
+    text-align: center;
+    line-height: 160px;
+    transition: all .8s;
+    /* 动画 forwards 是动画结束时的状态，保持在最后一帧 */
+    animation: boxIn 1s ease forwards;
   }
-  /* 纯 CSS 选择器驱动翻牌：:checked + 兄弟选择器 */
-  .card .flip:checked + .card-inner { transform: rotateY(180deg); }
-
-  .face {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    user-select: none;
+  /* class 为 box 的元素，并且它是父元素的第二个孩子 */
+  .box:nth-child(2) {
+    background: #dc2626;
+    font-size: 120px;
   }
-  .front {
-    background: linear-gradient(145deg, #1b3a66, #12294a);
-    border: 1px solid #2b5285;
-    color: #6fb3e8;
-    font-size: 34px;
-    font-weight: 700;
-    transition: border-color .15s, box-shadow .15s;
+  /* 鼠标悬停在第 3 个元素上时，添加圆角效果 */
+  .box:nth-child(3):hover {
+    border-radius: 50%;
   }
-  .card:not(.matched):hover .front { border-color: var(--cyan); box-shadow: 0 0 14px rgba(56, 189, 248, .35); }
-  .back {
+  /* 鼠标悬停在第 4 个元素上时，添加阴影效果 */
+  .box:nth-child(4):hover {
+    box-shadow: 10px 10px 10px #ef4444;
+  }
+  /* nth-of-type(4) 是 class 为 box 的第 4 个元素 */
+  .box:nth-of-type(4):hover {
+    text-shadow: 10px 10px 10px #facc15;
+  }
+  .box:nth-of-type(5):hover {
+    background: linear-gradient(to right, #ef4444, #22c55e, #f59e0b);
+  }
+  .box:nth-of-type(6):hover {
+    background: radial-gradient(circle, #ef4444, #22c55e, #f59e0b);
+  }
+  .box:nth-of-type(7):hover {
+    /* 旋转 180 度 */
     transform: rotateY(180deg);
-    background: linear-gradient(145deg, #e8f1ff, #c9dcf7);
-    color: #12294a;
-    font-size: 52px;
-    font-weight: 800;
-    border: 1px solid #9bb8de;
+  }
+  .box:nth-of-type(8):hover {
+    /* 平移 50px */
+    transform: translate(50px, 50px);
+  }
+  .box:nth-of-type(9):hover {
+    /* 倾斜 45 度 */
+    transform: skew(45deg, 45deg);
+  }
+  .box:nth-last-child(3):hover {
+    /* 缩放 0.5 倍 */
+    transform: scale(0.5);
+  }
+  .box:nth-last-child(2):hover {
+    /* 旋转 45 度，缩放 0.5 倍 */
+    transform: rotate(45deg) scale(0.5);
+  }
+  .box:last-child:hover::before {
+    content: "#";
+    color: #f97316;
+  }
+  .box:nth-child(even)::first-letter {
+    color: #a855f7;
   }
 
-  /* 配对成功的“金字招牌”效果 */
-  .card.matched .card-inner { pointer-events: none; }
-  .card.matched .back {
-    background: linear-gradient(145deg, #ffe58f, #f6c744);
-    border-color: #ffd24a;
-    color: #5a3c00;
-    box-shadow: 0 0 24px rgba(251, 191, 36, .8), inset 0 0 12px rgba(255, 255, 255, .55);
-    text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
+  @keyframes boxIn {
+    from {
+      transform: translateY(100px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
   }
-
-  .status { text-align: center; min-height: 24px; margin-top: 16px; font-size: 14px; color: var(--green); }
-  .status.err { color: #fca5a5; }
-  .status.gold { color: var(--gold); }
-
-  /* 分级任务卡 */
-  .tasks-title { text-align: center; font-size: 18px; margin: 34px 0 4px; }
-  .tasks-title span { color: var(--gold); }
-  .tasks-sub { text-align: center; color: var(--muted); font-size: 12.5px; margin-bottom: 16px; }
-  .task {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 14px 18px;
-    margin-bottom: 12px;
-  }
-  .task h3 { font-size: 14.5px; margin-bottom: 6px; }
-  .task h3 .star { color: var(--gold); margin-right: 4px; }
-  .task p { font-size: 12.5px; color: #c3d4ec; line-height: 1.8; }
-  .accept {
-    margin-top: 8px;
-    background: rgba(52, 211, 153, .08);
-    border-left: 3px solid var(--green);
-    border-radius: 6px;
-    padding: 7px 12px;
-    font-size: 12px;
-    color: #bfeedd;
-  }
-  .foot { text-align: center; color: #5f7a9e; font-size: 12px; margin-top: 22px; }
-
-  @media (max-width: 640px) {
-    .board { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .card { height: 108px; }
-    .back { font-size: 42px; }
-  }
+  .box:nth-child(2) { animation-delay: 0.1s; }
+  .box:nth-child(3) { animation-delay: 0.2s; }
+  .box:nth-child(4) { animation-delay: 0.3s; }
+  .box:nth-child(5) { animation-delay: 0.4s; }
+  .box:nth-child(6) { animation-delay: 0.5s; }
+  .box:nth-child(7) { animation-delay: 0.6s; }
+  .box:nth-child(8) { animation-delay: 0.7s; }
+  .box:nth-child(9) { animation-delay: 0.8s; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="head">
-    <h1>翻数字牌 · <span>CSS 选择器动画</span></h1>
-    <div class="sub">已翻 <b id="steps">0</b> 步 · 倒计时 <b id="timer">60</b> 秒 · 已配对 <b id="pairs">0</b>/6</div>
-    <div class="pills">
-      <span class="pill cyan">🃏 12 张数字牌 · 6 对</span>
-      <span class="pill gold">✨ :checked + rotateY 翻牌</span>
-      <span class="pill">🎵 Web Audio 音效</span>
-    </div>
+  <div class="parent">
+    <h2>CSS3选择器</h2>
+    <!-- div.box*12{$} 回车 -->
+    <div class="box">1</div>
+    <div class="box">2</div>
+    <div class="box">3</div>
+    <div class="box">4</div>
+    <div class="box">5</div>
+    <div class="box">6</div>
+    <div class="box">7</div>
+    <div class="box">8</div>
+    <div class="box">9</div>
+    <div class="box">10</div>
+    <div class="box">11</div>
+    <div class="box">12</div>
   </div>
-
-  <div class="controls">
-    <button class="btn active" id="mode-1p" type="button">单人挑战</button>
-    <button class="btn" id="mode-2p" type="button">双人对战</button>
-    <button class="btn restart" id="restart" type="button">↺ 重新开始</button>
-  </div>
-
-  <div class="scoreboard" id="scoreboard">
-    <div class="player current" id="player0">玩家 1 <b id="score0">0</b></div>
-    <div class="player" id="player1">玩家 2 <b id="score1">0</b></div>
-  </div>
-
-  <div class="board" id="board"></div>
-
-  <div class="status" id="status">点击任意一张牌开始挑战，60 秒内配完全部 6 对数字！</div>
-
-  <!-- 分级任务卡（本页实现情况） -->
-  <h2 class="tasks-title">📘 分级任务卡 · <span>翻数字牌版</span></h2>
-  <div class="tasks-sub">在课堂基础版上扩展 · A 级人人过关 · B 级组内互助 · C 级挑战冲刺</div>
-
-  <div class="task">
-    <h3><span class="star">★</span>A1 · 数字牌换装（只改数据）</h3>
-    <p>把游戏里的卡牌换成 6 对数字牌（1~6 各两张，共 12 张），打乱顺序发牌。只改数据，其他代码一行都不用动！</p>
-    <div class="accept">✅ 验收：12 张牌全部可配对通关 · 数字牌面清晰可辨</div>
-  </div>
-  <div class="task">
-    <h3><span class="star">★★</span>A2 · 配对“金榜题名”特效（纯 CSS）</h3>
-    <p>配对成功后，两张卡片从蓝光变成“金字招牌”效果——金色底、金色光晕，并一直保持；未配对的牌不受影响。</p>
-    <div class="accept">✅ 验收：配对成功瞬间变金色并保持 · 未配对的牌不受影响</div>
-  </div>
-  <div class="task">
-    <h3><span class="star">★★</span>B1 · 计步器（变量 + textContent）</h3>
-    <p>在副标题显示“已翻 N 步”：每翻开第二张牌时数字 +1，实时更新。</p>
-    <div class="accept">✅ 验收：每点第二张牌时数字 +1 · 翻第一张不计数 · 重新开始后归零</div>
-  </div>
-  <div class="task">
-    <h3><span class="star">★★</span>B2 · 60 秒限时挑战（定时器 + 状态锁定）</h3>
-    <p>副标题加倒计时显示；60 秒内没配完全部 6 对 → 锁定棋盘并提示失败；点“重新开始”刷新再来。</p>
-    <div class="accept">✅ 验收：倒计时每秒 -1 · 归零后棋盘点不动且有失败提示 · 通关后倒计时停止</div>
-  </div>
-  <div class="task">
-    <h3><span class="star">★★★</span>C1 · 全程音效（Web Audio API）</h3>
-    <p>不用任何音频文件，用代码“画”出声音：翻牌“嗒”、配对“叮咚”双音、胜利三连音。</p>
-    <div class="accept">✅ 验收：三种场景音色可区分 · 首次点击后能出声（浏览器要求先有用户交互）</div>
-  </div>
-  <div class="task">
-    <h3><span class="star">★★★</span>C2 · 双人对战（状态机进阶）</h3>
-    <p>两人轮流翻牌：配对成功 +1 分且继续行动；配对失败换对方。全部配完后比较得分，宣布获胜方。</p>
-    <div class="accept">✅ 验收：计分板实时更新、显示当前轮到谁、连对可连续得分、结束正确判定胜/平局</div>
-  </div>
-
-  <div class="foot">CSS 选择器动画 · 翻数字牌 · :checked 选择器驱动 3D 翻牌动画</div>
-</div>
-
-<script>
-(function () {
-  var PAIRS = [1, 2, 3, 4, 5, 6];   // 6 对数字牌
-  var TOTAL_TIME = 60;
-
-  var board = document.getElementById('board');
-  var elSteps = document.getElementById('steps');
-  var elTimer = document.getElementById('timer');
-  var elPairs = document.getElementById('pairs');
-  var elStatus = document.getElementById('status');
-  var elScoreboard = document.getElementById('scoreboard');
-  var elScore0 = document.getElementById('score0');
-  var elScore1 = document.getElementById('score1');
-  var elPlayer0 = document.getElementById('player0');
-  var elPlayer1 = document.getElementById('player1');
-  var btn1p = document.getElementById('mode-1p');
-  var btn2p = document.getElementById('mode-2p');
-
-  var mode = '1p';        // '1p' 单人挑战 / '2p' 双人对战
-  var first = null;       // 本轮第一张翻开的牌
-  var lock = false;       // 动画播放期间锁定点击
-  var matched = 0;        // 已配对对数
-  var steps = 0;          // 步数：每翻第二张牌 +1
-  var remain = TOTAL_TIME; // 剩余秒数
-  var timerId = null;
-  var timerStarted = false;
-  var gameOver = false;
-  var turn = 0;           // 双人模式：0 = 玩家1，1 = 玩家2
-  var scores = [0, 0];
-
-  // ===== Web Audio 音效（C1） =====
-  var audioCtx = null;
-  function ensureAudio() {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!audioCtx) audioCtx = new AC();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-  }
-  function tone(freq, delay, dur, type, vol) {
-    if (!audioCtx) return;
-    var t0 = audioCtx.currentTime + delay;
-    var osc = audioCtx.createOscillator();
-    var g = audioCtx.createGain();
-    osc.type = type || 'sine';
-    osc.frequency.setValueAtTime(freq, t0);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(g);
-    g.connect(audioCtx.destination);
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.05);
-  }
-  function playFlip() { tone(540, 0, 0.06, 'square', 0.04); }                          // 翻牌“嗒”
-  function playMatch() {                                                              // 配对“叮咚”双音
-    tone(880, 0, 0.14, 'sine', 0.1);
-    tone(1318.5, 0.13, 0.24, 'sine', 0.1);
-  }
-  function playWin() {                                                                // 胜利三连音
-    tone(659.25, 0, 0.16, 'triangle', 0.11);
-    tone(783.99, 0.16, 0.16, 'triangle', 0.11);
-    tone(1046.5, 0.32, 0.34, 'triangle', 0.12);
-  }
-  function playLose() {
-    tone(233, 0, 0.22, 'sawtooth', 0.05);
-    tone(174, 0.22, 0.34, 'sawtooth', 0.05);
-  }
-
-  // ===== 洗牌 & 渲染 =====
-  function shuffle(arr) {
-    for (var i = arr.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
-    }
-    return arr;
-  }
-
-  function renderBoard() {
-    var deck = shuffle(PAIRS.concat(PAIRS));
-    var html = '';
-    for (var i = 0; i < deck.length; i++) {
-      html +=
-        '<div class="card" data-v="' + deck[i] + '">' +
-          '<input class="flip" type="checkbox" id="cb-' + i + '">' +
-          '<label class="card-inner" for="cb-' + i + '">' +
-            '<span class="face front">?</span>' +
-            '<span class="face back">' + deck[i] + '</span>' +
-          '</label>' +
-        '</div>';
-    }
-    board.innerHTML = html;
-  }
-
-  // ===== HUD =====
-  function updateHud() {
-    elSteps.textContent = steps;
-    elTimer.textContent = remain;
-    elPairs.textContent = matched;
-    elScore0.textContent = scores[0];
-    elScore1.textContent = scores[1];
-    elPlayer0.classList.toggle('current', mode === '2p' && turn === 0);
-    elPlayer1.classList.toggle('current', mode === '2p' && turn === 1);
-  }
-  function setStatus(text, cls) {
-    elStatus.textContent = text;
-    elStatus.className = 'status' + (cls ? ' ' + cls : '');
-  }
-
-  // ===== 定时器（B2） =====
-  function startTimer() {
-    if (timerStarted) return;
-    timerStarted = true;
-    timerId = setInterval(function () {
-      remain--;
-      updateHud();
-      if (remain <= 0) timeUp();
-    }, 1000);
-  }
-  function stopTimer() {
-    if (timerId) { clearInterval(timerId); timerId = null; }
-  }
-  function timeUp() {
-    gameOver = true;
-    stopTimer();
-    board.classList.add('locked');
-    playLose();
-    setStatus('⏰ 时间到，挑战失败！点「重新开始」再来一次。', 'err');
-  }
-
-  // ===== 翻牌逻辑 =====
-  board.addEventListener('change', function (e) {
-    var cb = e.target;
-    if (!cb.classList || !cb.classList.contains('flip')) return;
-    if (!cb.checked) {
-      // 第一张牌被再次点击翻回去时，清空本轮记录
-      if (first && first.cb === cb) first = null;
-      return;
-    }
-
-    // 游戏结束或动画锁定期：撤销本次勾选
-    if (gameOver || lock) { cb.checked = false; return; }
-
-    ensureAudio();
-    startTimer();
-
-    var card = cb.parentElement;
-    var value = parseInt(card.getAttribute('data-v'), 10);
-
-    // 第一张牌：不计步
-    if (!first) {
-      first = { card: card, cb: cb, value: value };
-      playFlip();
-      setStatus('再翻一张，看看能不能配对……');
-      return;
-    }
-
-    // 第二张牌：步数 +1
-    steps++;
-    playFlip();
-    updateHud();
-
-    var second = { card: card, cb: cb, value: value };
-
-    if (second.value === first.value) {
-      // 配对成功
-      lock = true;
-      setStatus('✨ 配对成功！' + second.value + ' 号两张成一对。', 'gold');
-      setTimeout(function () {
-        second.card.classList.add('matched');
-        first.card.classList.add('matched');
-        matched++;
-        if (mode === '2p') scores[turn]++;
-        playMatch();
-        updateHud();
-        first = null;
-        lock = false;
-        if (matched === PAIRS.length) {
-          win();
-        } else {
-          setStatus('继续翻牌，还剩 ' + (PAIRS.length - matched) + ' 对！');
-        }
-      }, 280);
-    } else {
-      // 配对失败：翻回去（双人模式换人）
-      lock = true;
-      setStatus('❌ 不是一对，再想想它们在哪里……', 'err');
-      setTimeout(function () {
-        first.cb.checked = false;
-        second.cb.checked = false;
-        if (mode === '2p') turn = 1 - turn;
-        first = null;
-        lock = false;
-        updateHud();
-        if (!gameOver) setStatus(mode === '2p' ? ('轮到 玩家 ' + (turn + 1) + ' 翻牌') : '继续翻牌吧！');
-      }, 900);
-    }
-  });
-
-  // ===== 通关判定 =====
-  function win() {
-    gameOver = true;
-    stopTimer();
-    board.classList.add('locked');
-    playWin();
-    var used = TOTAL_TIME - remain;
-    if (mode === '2p') {
-      if (scores[0] > scores[1]) setStatus('🏆 全部配对完成！玩家 1 获胜（' + scores[0] + ' : ' + scores[1] + '）', 'gold');
-      else if (scores[1] > scores[0]) setStatus('🏆 全部配对完成！玩家 2 获胜（' + scores[1] + ' : ' + scores[0] + '）', 'gold');
-      else setStatus('🤝 全部配对完成！双方战成平局（' + scores[0] + ' : ' + scores[1] + '）', 'gold');
-    } else {
-      setStatus('🎉 全部配对成功！用时 ' + used + ' 秒 · 共 ' + steps + ' 步', 'gold');
-    }
-  }
-
-  // ===== 重新开始 =====
-  function restart() {
-    stopTimer();
-    first = null;
-    lock = false;
-    matched = 0;
-    steps = 0;
-    remain = TOTAL_TIME;
-    timerStarted = false;
-    gameOver = false;
-    turn = 0;
-    scores = [0, 0];
-    board.classList.remove('locked');
-    renderBoard();
-    updateHud();
-    elScoreboard.classList.toggle('show', mode === '2p');
-    setStatus(mode === '2p'
-      ? '双人对战开始：玩家 1 先翻牌，配对成功继续行动，失败则换人！'
-      : '点击任意一张牌开始挑战，60 秒内配完全部 6 对数字！');
-  }
-
-  // ===== 模式切换 =====
-  function setMode(m) {
-    mode = m;
-    btn1p.classList.toggle('active', m === '1p');
-    btn2p.classList.toggle('active', m === '2p');
-    restart();
-  }
-  btn1p.addEventListener('click', function () { setMode('1p'); });
-  btn2p.addEventListener('click', function () { setMode('2p'); });
-  document.getElementById('restart').addEventListener('click', restart);
-
-  // 初始化
-  restart();
-})();
-</script>
 </body>
 </html>
