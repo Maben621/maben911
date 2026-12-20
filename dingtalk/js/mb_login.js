@@ -59,7 +59,11 @@ async function mb_submit_login() {
   console.log('[mb_login] 登录成功', mb_result.data.mb_user);
   mb_toast('登录成功');
   setTimeout(() => {
-    window.location.href = mb_redirect_target();
+    let mb_target = mb_redirect_target();
+    if (mb_target.indexOf('admin.html') === 0 && mb_result.data.mb_user.mb_role !== 'admin') {
+      mb_target = 'index.html';
+    }
+    window.location.href = mb_target;
   }, 500);
 }
 

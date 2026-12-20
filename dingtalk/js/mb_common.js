@@ -78,6 +78,12 @@ function mb_clear_login() {
   localStorage.removeItem(mb_storage_user);
 }
 
+// 判断当前登录账号是否为管理员（游客账号返回 false）
+function mb_is_admin() {
+  const mb_user = mb_get_user();
+  return !!(mb_user && mb_user.mb_role === 'admin');
+}
+
 function mb_require_login(mb_redirect) {
   if (mb_get_token()) return true;
   const mb_to = mb_redirect || window.location.pathname.split('/').pop() || 'index.html';
@@ -216,6 +222,15 @@ function mb_sync_header_user() {
     mb_avatar_el.className = `mb_avatar mb_avatar_${mb_valid_color(mb_user.mb_avatar)} mb_header_avatar`;
   }
 }
+
+// 非管理员隐藏页面上的后台管理入口
+document.addEventListener('DOMContentLoaded', () => {
+  if (!mb_is_admin()) {
+    document.querySelectorAll('.mb_admin_entry').forEach((mb_el) => {
+      mb_el.style.display = 'none';
+    });
+  }
+});
 
 // 登录页 / 注册页的 canvas 背景动画
 function mb_start_canvas(mb_canvas_el) {

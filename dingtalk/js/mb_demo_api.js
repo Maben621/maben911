@@ -2,8 +2,8 @@
 // GitHub Pages 静态演示适配层：拦截 /api 请求，用浏览器内置数据模拟后端（增删改查保存在 localStorage）
 
 (function () {
-  const mb_storage_key = 'mb_dingtalk_demo_db_v1';
-  const mb_reset_version = 1;
+  const mb_storage_key = 'mb_dingtalk_demo_db_v3';
+  const mb_reset_version = 3;
   const mb_avatar_colors = ['blue', 'orange', 'green', 'purple', 'pink', 'cyan'];
 
   function mb_clone(mb_value) {
@@ -12,11 +12,15 @@
 
   function mb_seed_db() {
     const mb_seed = mb_clone(window.MB_DEMO_DATA || {});
-    const mb_users = (mb_seed.mb_users || []).map((mb_item) => ({ ...mb_item, mb_password: '123456' }));
+    const mb_users = (mb_seed.mb_users || []).map((mb_item) => ({
+      ...mb_item,
+      mb_password: '123456',
+      mb_role: mb_item.mb_phone === '13800138000' || Number(mb_item.mb_id) === 1 ? 'admin' : 'guest'
+    }));
     return {
       mb_reset_version,
       mb_users,
-      mb_conversations: mb_seed.mb_conversations || [],
+      mb_conversations: (mb_seed.mb_conversations || []).map((mb_item) => ({ ...mb_item, mb_user_id: 1 })),
       mb_messages: mb_seed.mb_messages || [],
       mb_contacts: mb_seed.mb_contacts || [],
       mb_apps: mb_seed.mb_apps || []
@@ -65,6 +69,7 @@
       mb_avatar: mb_user.mb_avatar,
       mb_company: mb_user.mb_company,
       mb_signature: mb_user.mb_signature,
+      mb_role: mb_user.mb_role || 'guest',
       mb_created_at: mb_user.mb_created_at
     };
   }
@@ -109,10 +114,11 @@
   }
 
   // ==================== 前台接口 ====================
-  function mb_list_conversations(mb_query) {
+  function mb_list_conversations(mb_query, mb_user_id) {
     const { mb_page, mb_size } = mb_read_page(mb_query, 10);
+    if (!mb_user_id) return mb_ok({ mb_page, mb_size, mb_total: 0, mb_list: [] });
     const mb_type = String(mb_query.get('type') || '');
-    let mb_rows = [...mb_db.mb_conversations];
+    let mb_rows = mb_db.mb_conversations.filter((mb_item) => Number(mb_item.mb_user_id) === Number(mb_user_id));
     if (mb_type && mb_type !== '全部') {
       mb_rows = mb_rows.filter((mb_item) => mb_item.mb_type === mb_type);
     }
@@ -120,13 +126,15 @@
     return mb_ok(mb_paginate(mb_rows, mb_page, mb_size));
   }
 
-  function mb_search_conversations(mb_query) {
+  function mb_search_conversations(mb_query, mb_user_id) {
     const mb_kw = String(mb_query.get('kw') || '').trim();
     if (!mb_kw) return mb_fail(400, '请输入搜索关键词');
     const { mb_page, mb_size } = mb_read_page(mb_query, 10);
+    if (!mb_user_id) return mb_ok({ mb_kw, mb_page, mb_size, mb_total: 0, mb_list: [] });
     const mb_lower = mb_kw.toLowerCase();
     let mb_rows = mb_db.mb_conversations.filter((mb_item) =>
-      mb_include(mb_item.mb_title, mb_lower) || mb_include(mb_item.mb_last_msg, mb_lower));
+      Number(mb_item.mb_user_id) === Number(mb_user_id) &&
+      (mb_include(mb_item.mb_title, mb_lower) || mb_include(mb_item.mb_last_msg, mb_lower)));
     mb_rows.sort((mb_a, mb_b) => mb_moment(mb_b.mb_last_time) - mb_moment(mb_a.mb_last_time));
     const mb_data = mb_paginate(mb_rows, mb_page, mb_size);
     return mb_ok({ mb_kw, ...mb_data });
@@ -199,6 +207,7 @@
       mb_avatar: mb_avatar_colors[Math.floor(Math.random() * mb_avatar_colors.length)],
       mb_company: '',
       mb_signature: '',
+      mb_role: 'guest',
       mb_created_at: new Date().toISOString()
     };
     mb_db.mb_users.push(mb_user);
@@ -243,10 +252,12 @@
       '当前为本地演示模式（静态演示页未接入大模型）。你可以尝试询问：如何发起审批、如何创建待办、考勤打卡规则、视频会议预约、云盘文件共享。';
   }
 
-  function mb_ai_summary(mb_body) {
+  function mb_ai_summary(mb_body, mb_user_id) {
+    if (!mb_user_id) return mb_fail(401, '请先登录', 401);
     const mb_conv_id = Number(mb_body.mb_conv_id);
     if (!mb_conv_id) return mb_fail(400, '缺少会话 id');
-    const mb_conversation = mb_db.mb_conversations.find((mb_item) => Number(mb_item.mb_id) === mb_conv_id);
+    const mb_conversation = mb_db.mb_conversations.find((mb_item) =>
+      Number(mb_item.mb_id) === mb_conv_id && Number(mb_item.mb_user_id) === Number(mb_user_id));
     if (!mb_conversation) return mb_fail(404, '会话不存在');
     const mb_messages = mb_db.mb_messages
       .filter((mb_item) => Number(mb_item.mb_conv_id) === mb_conv_id)
@@ -271,9 +282,10 @@
     return mb_rows.filter((mb_item) => mb_keys.some((mb_key) => mb_include(mb_item[mb_key], mb_lower)));
   }
 
-  function mb_create_contact_conversation(mb_contact) {
+  function mb_create_contact_conversation(mb_contact, mb_user_id) {
     const mb_conv = {
       mb_id: mb_next_id(mb_db.mb_conversations),
+      mb_user_id: Number(mb_user_id) || 1,
       mb_title: mb_contact.mb_name,
       mb_type: '单聊',
       mb_avatar: mb_avatar_colors[Number(mb_contact.mb_id) % mb_avatar_colors.length],
@@ -340,6 +352,7 @@
 
   function mb_admin_route(mb_method, mb_path, mb_query, mb_body, mb_user) {
     if (!mb_user) return mb_fail(401, '未登录或登录已过期', 401);
+    if (mb_user.mb_role !== 'admin') return mb_fail(403, '无管理员权限，游客账号不能访问后台', 403);
 
     // 仪表盘统计
     if (mb_path === '/api/admin/stat/overview' && mb_method === 'GET') {
@@ -350,7 +363,8 @@
     if (mb_path === '/api/admin/conversation') {
       if (mb_method === 'GET') {
         const { mb_page, mb_size } = mb_read_page(mb_query, 8);
-        let mb_rows = mb_admin_rows_by_key([...mb_db.mb_conversations], ['mb_title', 'mb_last_msg'], String(mb_query.get('kw') || '').trim());
+        const mb_owned = mb_db.mb_conversations.filter((mb_item) => Number(mb_item.mb_user_id) === Number(mb_user.mb_id));
+        let mb_rows = mb_admin_rows_by_key([...mb_owned], ['mb_title', 'mb_last_msg'], String(mb_query.get('kw') || '').trim());
         mb_rows.sort((mb_a, mb_b) => mb_moment(mb_b.mb_last_time) - mb_moment(mb_a.mb_last_time));
         return mb_ok(mb_paginate(mb_rows, mb_page, mb_size));
       }
@@ -359,6 +373,7 @@
         if (!mb_title) return mb_fail(400, '会话名称不能为空');
         const mb_row = {
           mb_id: mb_next_id(mb_db.mb_conversations),
+          mb_user_id: mb_user.mb_id,
           mb_title,
           mb_type: mb_body.mb_type || '单聊',
           mb_avatar: mb_body.mb_avatar || 'blue',
@@ -379,7 +394,8 @@
     const mb_conv_match = /^\/api\/admin\/conversation\/(\d+)$/.exec(mb_path);
     if (mb_conv_match) {
       const mb_id = Number(mb_conv_match[1]);
-      const mb_exist = mb_db.mb_conversations.find((mb_item) => Number(mb_item.mb_id) === mb_id);
+      const mb_exist = mb_db.mb_conversations.find((mb_item) =>
+        Number(mb_item.mb_id) === mb_id && Number(mb_item.mb_user_id) === Number(mb_user.mb_id));
       if (!mb_exist) return mb_fail(404, '会话不存在');
       if (mb_method === 'PUT') {
         mb_exist.mb_title = String(mb_body.mb_title || mb_exist.mb_title).trim();
@@ -424,7 +440,7 @@
           mb_created_at: new Date().toISOString()
         };
         mb_db.mb_contacts.push(mb_row);
-        const mb_conv = mb_create_contact_conversation(mb_row);
+        const mb_conv = mb_create_contact_conversation(mb_row, mb_user.mb_id);
         mb_save_db();
         return mb_ok({ ...mb_row, mb_conv_id: mb_conv.mb_id }, '新增成功');
       }
@@ -523,13 +539,22 @@
         return mb_ok({ mb_service: 'mb-dingtalk-demo', mb_time: new Date().toISOString() });
       }
 
-      // 前台：会话
-      if (mb_path === '/api/conversation/list' && mb_method === 'GET') return mb_list_conversations(mb_query);
-      if (mb_path === '/api/conversation/search' && mb_method === 'GET') return mb_search_conversations(mb_query);
+      // 前台：会话（按当前登录账号隔离）
+      if (mb_path === '/api/conversation/list' && mb_method === 'GET') {
+        const mb_user = mb_auth_user(mb_headers);
+        return mb_list_conversations(mb_query, mb_user ? mb_user.mb_id : null);
+      }
+      if (mb_path === '/api/conversation/search' && mb_method === 'GET') {
+        const mb_user = mb_auth_user(mb_headers);
+        return mb_search_conversations(mb_query, mb_user ? mb_user.mb_id : null);
+      }
       if (mb_path === '/api/conversation/detail' && mb_method === 'GET') {
+        const mb_user = mb_auth_user(mb_headers);
+        if (!mb_user) return mb_fail(401, '请先登录', 401);
         const mb_id = Number(mb_query.get('id'));
         if (!mb_id) return mb_fail(400, '缺少会话 id');
-        const mb_conversation = mb_db.mb_conversations.find((mb_item) => Number(mb_item.mb_id) === mb_id);
+        const mb_conversation = mb_db.mb_conversations.find((mb_item) =>
+          Number(mb_item.mb_id) === mb_id && Number(mb_item.mb_user_id) === Number(mb_user.mb_id));
         if (!mb_conversation) return mb_fail(404, '会话不存在');
         const mb_messages = mb_db.mb_messages
           .filter((mb_item) => Number(mb_item.mb_conv_id) === mb_id)
@@ -542,7 +567,8 @@
         const mb_conv_id = Number(mb_body.mb_conv_id);
         const mb_content = String(mb_body.mb_content || '').trim();
         if (!mb_conv_id || !mb_content) return mb_fail(400, '会话 id 与消息内容不能为空');
-        const mb_conversation = mb_db.mb_conversations.find((mb_item) => Number(mb_item.mb_id) === mb_conv_id);
+        const mb_conversation = mb_db.mb_conversations.find((mb_item) =>
+          Number(mb_item.mb_id) === mb_conv_id && Number(mb_item.mb_user_id) === Number(mb_user.mb_id));
         if (!mb_conversation) return mb_fail(404, '会话不存在');
         const mb_message = {
           mb_id: mb_next_id(mb_db.mb_messages),
@@ -600,7 +626,10 @@
         if (!mb_content) return mb_fail(400, '消息内容不能为空');
         return mb_ok({ mb_reply: mb_local_reply(mb_content), mb_source: 'local' });
       }
-      if (mb_path === '/api/ai/summary' && mb_method === 'POST') return mb_ai_summary(mb_body);
+      if (mb_path === '/api/ai/summary' && mb_method === 'POST') {
+        const mb_user = mb_auth_user(mb_headers);
+        return mb_ai_summary(mb_body, mb_user ? mb_user.mb_id : null);
+      }
 
       // 后台
       if (mb_path.startsWith('/api/admin/')) {

@@ -3,6 +3,8 @@
 
 if (!mb_get_token()) {
   window.location.replace(`login.html?redirect=${encodeURIComponent('admin.html')}`);
+} else if (!mb_is_admin()) {
+  window.location.replace('index.html');
 }
 
 const mb_admin_config = {
