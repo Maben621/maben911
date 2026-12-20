@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新闻 Tab 卡 · 新闻中心</title>
+<style>
+  :root {
+    --red: #e60012;        /* 主色：新闻红 */
+    --orange: #ff8500;
+    --ink: #222222;
+    --muted: #8a8f99;
+    --line: #ececec;
+    --page-bg: #f2f3f5;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--page-bg);
+    color: var(--ink);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    line-height: 1.65;
+    padding: 18px 16px 40px;
+  }
+  a { color: inherit; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+  /* 顶部：返回 + 系列标识 */
+  .page-top {
+    max-width: 880px;
+    margin: 0 auto 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .page-top a { color: var(--ink); text-decoration: none; }
+  .page-top a:hover { color: var(--red); }
+  .page-top .series { color: var(--muted); font-size: 12px; }
+
+  /* ===== 新闻卡片 ===== */
+  .news-card {
+    max-width: 880px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid #e9eaec;
+    border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .06);
+    overflow: hidden;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 26px 14px;
+  }
+  .card-head h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: .02em;
+  }
+  .card-head h1::before {
+    content: "";
+    width: 6px;
+    height: 22px;
+    border-radius: 2px;
+    background: var(--red);
+  }
+  .card-head h1 em {
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .16em;
+    margin-left: 2px;
+  }
+  .card-head .date { color: var(--muted); font-size: 13px; }
+
+  /* ===== 选项卡栏 ===== */
+  .tabbar {
+    display: flex;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .tab {
+    flex: 1;
+    position: relative;
+    border: 0;
+    background: none;
+    padding: 13px 0 12px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: #555b66;
+    cursor: pointer;
+    transition: color .2s ease;
+  }
+  .tab:hover { color: var(--red); }
+  /* 当前选中选项卡：红字 + 底部指示条 */
+  .tab.is-active { color: var(--red); }
+  .tab.is-active::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -1px;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--red);
+  }
+
+  /* ===== 内容面板 ===== */
+  .panel { display: none; padding: 6px 26px 18px; }
+  .panel.is-active { display: block; animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } }
+
+  .news-list { list-style: none; }
+  .news-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px dashed #f0f1f3;
+  }
+  .news-list li:last-child { border-bottom: 0; }
+  .news-list .idx {
+    flex: 0 0 24px;
+    text-align: center;
+    color: #b6bac2;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 14px;
+  }
+  .news-list .title {
+    flex: 1;
+    min-width: 0;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color .15s ease;
+  }
+  .news-list .title:hover { color: var(--red); }
+  .news-list .meta {
+    flex: none;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  /* 最热新闻：序号做成排行徽章 */
+  .panel[data-panel="hot"] .news-list .idx {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    background: #f1f2f4;
+    color: #9096a0;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .panel[data-panel="hot"] .news-list li:nth-child(1) .idx { background: var(--red); color: #fff; }
+  .panel[data-panel="hot"] .news-list li:nth-child(2) .idx { background: var(--orange); color: #fff; }
+  .panel[data-panel="hot"] .news-list li:nth-child(3) .idx { background: #ffb400; color: #fff; }
+
+  /* 卡片底栏 */
+  .card-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 26px;
+    background: #fafafa;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .card-foot code {
+    font-family: Consolas, Monaco, monospace;
+    color: var(--red);
+    background: #fdecee;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  @media (max-width: 640px) {
+    .card-head { padding: 16px 16px 12px; }
+    .card-head h1 { font-size: 19px; }
+    .card-head .date { display: none; }
+    .tabbar { padding: 0 6px; }
+    .tab { font-size: 14px; }
+    .panel { padding: 4px 16px 14px; }
+    .news-list .meta { display: none; }
+    .card-foot { padding: 10px 16px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 顶部 -->
+  <div class="page-top">
+    <a href="index.html">← 返回课堂实践中心</a>
+    <span class="series">课堂测试 · 新闻 Tab 卡（外部 JS · 可复用）</span>
+  </div>
+
+  <!-- ===== 新闻 Tab 卡（data-tabs 容器由 js/news-tabs.js 自动初始化） ===== -->
+  <section class="news-card" data-tabs>
+
+    <header class="card-head">
+      <h1>新闻中心<em>NEWS</em></h1>
+      <span class="date">2026-12-20 星期六</span>
+    </header>
+
+    <!-- 选项卡：国内新闻为默认选中 -->
+    <div class="tabbar" role="tablist" aria-label="新闻分类">
+      <button class="tab is-active" type="button" role="tab" data-tab="domestic" aria-selected="true">国内新闻</button>
+      <button class="tab" type="button" role="tab" data-tab="provincial" aria-selected="false">省内新闻</button>
+      <button class="tab" type="button" role="tab" data-tab="international" aria-selected="false">国际新闻</button>
+      <button class="tab" type="button" role="tab" data-tab="hot" aria-selected="false">最热新闻</button>
+    </div>
+
+    <!-- 面板一：国内新闻（默认显示） -->
+    <div class="panel is-active" role="tabpanel" data-panel="domestic">
+      <ul class="news-list">
+        <li><span class="idx">1</span><a class="title" href="javascript:void(0)">全国铁路今日起实行新列车运行图 增开旅客列车百余列</a><span class="meta">人民网 · 09:32</span></li>
+        <li><span class="idx">2</span><a class="title" href="javascript:void(0)">多部门联合部署秋冬季安全生产检查 重点排查燃气与消防隐患</a><span class="meta">新华网 · 09:05</span></li>
+        <li><span class="idx">3</span><a class="title" href="javascript:void(0)">新版家用电器安全使用年限系列标准发布 引导及时更换老旧家电</a><span class="meta">央视网 · 08:47</span></li>
+        <li><span class="idx">4</span><a class="title" href="javascript:void(0)">高校毕业生就业服务攻坚行动启动 累计提供岗位超百万个</a><span class="meta">中国青年报 · 08:21</span></li>
+        <li><span class="idx">5</span><a class="title" href="javascript:void(0)">全国多地迎来明显降温天气 气象部门提醒做好防寒保暖</a><span class="meta">中国天气网 · 07:58</span></li>
+        <li><span class="idx">6</span><a class="title" href="javascript:void(0)">城市更新试点经验交流会召开 老旧小区改造按下“加速键”</a><span class="meta">光明日报 · 07:40</span></li>
+        <li><span class="idx">7</span><a class="title" href="javascript:void(0)">医保药品目录调整结果公布 新增一批慢性病常用药</a><span class="meta">经济日报 · 07:12</span></li>
+        <li><span class="idx">8</span><a class="title" href="javascript:void(0)">数字乡村建设现场推进会举行 农村电商覆盖面持续扩大</a><span class="meta">农民日报 · 06:55</span></li>
+        <li><span class="idx">9</span><a class="title" href="javascript:void(0)">全国科普日活动启幕 千余场特色活动面向公众免费开放</a><span class="meta">科技日报 · 06:30</span></li>
+        <li><span class="idx">10</span><a class="title" href="javascript:void(0)">快递业务旺季来临 主要快递企业增配人手保障配送时效</a><span class="meta">中国交通报 · 06:08</span></li>
+      </ul>
+    </div>
+
+    <!-- 面板二：省内新闻 -->
+    <div class="panel" role="tabpanel" data-panel="provincial">
+      <ul class="news-list">
+        <li><span class="idx">1</span><a class="title" href="javascript:void(0)">我省出台十二条措施 支持中小企业加快数字化转型</a><span class="meta">省报 · 10:15</span></li>
+        <li><span class="idx">2</span><a class="title" href="javascript:void(0)">省重点交通项目全线贯通 两地车程缩短至一个半小时</a><span class="meta">省台 · 09:48</span></li>
+        <li><span class="idx">3</span><a class="title" href="javascript:void(0)">省级非遗工坊名单公示 三十个特色项目入选</a><span class="meta">文旅厅 · 09:20</span></li>
+        <li><span class="idx">4</span><a class="title" href="javascript:void(0)">全省秋季农业生产现场会召开 高标准农田建设稳步推进</a><span class="meta">省报 · 08:56</span></li>
+        <li><span class="idx">5</span><a class="title" href="javascript:void(0)">省图书馆新馆正式对外开放 首日接待读者超万人次</a><span class="meta">省台 · 08:30</span></li>
+        <li><span class="idx">6</span><a class="title" href="javascript:void(0)">我省启动“护苗”专项行动 净化校园周边文化环境</a><span class="meta">教育厅 · 08:02</span></li>
+        <li><span class="idx">7</span><a class="title" href="javascript:void(0)">省级政务服务大厅推出“午间不间断服务” 方便上班族办事</a><span class="meta">政务网 · 07:44</span></li>
+        <li><span class="idx">8</span><a class="title" href="javascript:void(0)">全省文旅消费季启动 百余项惠民活动陆续上线</a><span class="meta">文旅厅 · 07:21</span></li>
+        <li><span class="idx">9</span><a class="title" href="javascript:void(0)">我省新增一批省级绿色工厂 制造业绿色转型提速</a><span class="meta">省报 · 06:52</span></li>
+        <li><span class="idx">10</span><a class="title" href="javascript:void(0)">省气象台发布大风蓝色预警 沿海地区注意防范</a><span class="meta">省气象台 · 06:20</span></li>
+      </ul>
+    </div>
+
+    <!-- 面板三：国际新闻 -->
+    <div class="panel" role="tabpanel" data-panel="international">
+      <ul class="news-list">
+        <li><span class="idx">1</span><a class="title" href="javascript:void(0)">多国央行宣布维持利率不变 全球市场保持观望</a><span class="meta">新华社 · 10:02</span></li>
+        <li><span class="idx">2</span><a class="title" href="javascript:void(0)">国际能源署发布月度报告 预计今冬原油需求温和增长</a><span class="meta">新华网 · 09:35</span></li>
+        <li><span class="idx">3</span><a class="title" href="javascript:void(0)">世界气象组织：今年或成为有记录以来最暖年份之一</a><span class="meta">中新网 · 09:10</span></li>
+        <li><span class="idx">4</span><a class="title" href="javascript:void(0)">国际奥委会公布下届奥运会新增项目初步方案</a><span class="meta">央视网 · 08:40</span></li>
+        <li><span class="idx">5</span><a class="title" href="javascript:void(0)">联合国粮农组织：全球粮食价格指数环比小幅回落</a><span class="meta">新华社 · 08:16</span></li>
+        <li><span class="idx">6</span><a class="title" href="javascript:void(0)">多国科学家联合发布深海生物多样性调查报告</a><span class="meta">科技日报 · 07:50</span></li>
+        <li><span class="idx">7</span><a class="title" href="javascript:void(0)">欧洲多国铁路部门推出跨境通票 便利区域出行</a><span class="meta">中新网 · 07:25</span></li>
+        <li><span class="idx">8</span><a class="title" href="javascript:void(0)">国际航协预计明年全球航空客运量继续回升</a><span class="meta">中国民航报 · 07:02</span></li>
+        <li><span class="idx">9</span><a class="title" href="javascript:void(0)">世界遗产大会闭幕 新增二十余处世界遗产地</a><span class="meta">人民网 · 06:44</span></li>
+        <li><span class="idx">10</span><a class="title" href="javascript:void(0)">国际计算机大会开幕 多项人工智能基础研究成果发布</a><span class="meta">科技日报 · 06:18</span></li>
+      </ul>
+    </div>
+
+    <!-- 面板四：最热新闻（带排行徽章） -->
+    <div class="panel" role="tabpanel" data-panel="hot">
+      <ul class="news-list">
+        <li><span class="idx">1</span><a class="title" href="javascript:void(0)">国产大飞机开启新航线 商业运营稳步推进</a><span class="meta">人民网 · 10:20</span></li>
+        <li><span class="idx">2</span><a class="title" href="javascript:void(0)">复兴号家族再添新成员 最高运营时速 350 公里</a><span class="meta">新华网 · 10:05</span></li>
+        <li><span class="idx">3</span><a class="title" href="javascript:void(0)">天宫空间站迎来新一批科学实验载荷</a><span class="meta">央视网 · 09:58</span></li>
+        <li><span class="idx">4</span><a class="title" href="javascript:void(0)">“奋斗者”号完成新一轮深海科考任务</a><span class="meta">科技日报 · 09:40</span></li>
+        <li><span class="idx">5</span><a class="title" href="javascript:void(0)">中国天眼发现一批新的脉冲星</a><span class="meta">中新网 · 09:22</span></li>
+        <li><span class="idx">6</span><a class="title" href="javascript:void(0)">首艘国产大型邮轮开启新航季</a><span class="meta">人民网 · 09:06</span></li>
+        <li><span class="idx">7</span><a class="title" href="javascript:void(0)">全国秋粮收获过八成 丰收基础持续巩固</a><span class="meta">农民日报 · 08:48</span></li>
+        <li><span class="idx">8</span><a class="title" href="javascript:void(0)">新能源汽车下乡活动走进百余县城</a><span class="meta">经济日报 · 08:30</span></li>
+        <li><span class="idx">9</span><a class="title" href="javascript:void(0)">博物馆热持续升温 多家场馆延长开放时间</a><span class="meta">光明日报 · 08:12</span></li>
+        <li><span class="idx">10</span><a class="title" href="javascript:void(0)">全民健身赛事遍地开花 城市马拉松报名火热</a><span class="meta">中国体育报 · 07:55</span></li>
+      </ul>
+    </div>
+
+    <footer class="card-foot">
+      <span>选项卡脚本：<code>js/news-tabs.js</code>（外部引用，可复用到任意 <code>[data-tabs]</code> 容器）</span>
+      <span>点击选项卡切换新闻分类</span>
+    </footer>
+
+  </section>
+
+  <!-- 外部引用的可复用选项卡脚本 -->
+  <script src="js/news-tabs.js"></script>
+</body>
+</html>
