@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图标库 · Font Awesome 图标一览</title>
+<!-- 本地化的 Font Awesome 6.7.2 字体图标样式（字体文件位于 cdn/fontawesome/webfonts/） -->
+<link rel="stylesheet" href="cdn/fontawesome/css/all.min.css">
+<style>
+  :root {
+    --paper: #f6f2ea;      /* 米纸底色 */
+    --panel: #fffdf9;      /* 卡片白 */
+    --ink: #1f2a37;        /* 墨色文字 */
+    --muted: #737f8b;      /* 辅助灰 */
+    --accent: #2f5d62;     /* 黛青：主强调色 */
+    --accent-soft: #e3edec;/* 黛青浅染 */
+    --rule: #ddd6c8;       /* 米色分隔线 */
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    line-height: 1.75;
+  }
+  .sheet { max-width: 1060px; margin: 0 auto; padding: 30px 28px 48px; }
+
+  /* 衬线标题 */
+  h1, h2 { font-family: Georgia, "Times New Roman", "STSong", "SimSun", serif; font-weight: 700; line-height: 1.3; }
+  a { color: inherit; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* ===== 顶部：返回链接与系列名 ===== */
+  .masthead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.86rem;
+  }
+  .home-link { color: var(--ink); text-decoration: none; }
+  .home-link:hover { color: var(--accent); }
+  .series { color: var(--muted); }
+
+  /* ===== 首屏 ===== */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 48px;
+    align-items: center;
+    padding: 52px 0 58px;
+  }
+  .hero h1 { font-size: clamp(1.9rem, 4vw, 2.9rem); letter-spacing: 0.02em; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .lede { margin-top: 16px; color: #44515e; font-size: 0.98rem; max-width: 34em; }
+  .meta { margin-top: 26px; border-top: 1px solid var(--ink); font-size: 0.88rem; }
+  .meta > div {
+    display: flex;
+    gap: 24px;
+    padding: 8px 2px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .meta dt { flex: 0 0 5.5em; color: var(--muted); }
+  .meta dd { color: var(--ink); }
+
+  /* 右侧标本台 */
+  .stage {
+    position: relative;
+    height: 300px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--panel);
+    overflow: hidden;
+    animation: rise 700ms ease-out both;
+  }
+  .stage::before, .stage::after {
+    content: "";
+    position: absolute;
+    border-top: 1px dashed var(--rule);
+    left: 0;
+    right: 0;
+  }
+  .stage::before { top: 22%; }
+  .stage::after { top: 78%; }
+  .stage-tag {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .stage-glyph {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 170px;
+    line-height: 1;
+    color: var(--accent);
+    animation: seal 900ms ease-out 250ms both;
+  }
+  .stage-caption {
+    position: absolute;
+    right: 14px;
+    bottom: 10px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ===== 分节 ===== */
+  .section { border-top: 1px solid var(--ink); padding: 24px 0 40px; }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  .section-num {
+    font-family: Georgia, serif;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.14em;
+  }
+  .section-title { font-size: 1.35rem; }
+  .section-sub {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+  .section-note { margin-left: auto; color: var(--muted); font-size: 0.85rem; }
+
+  /* 图标表：细线围合的标本盘 */
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
+    border-top: 1px solid var(--rule);
+    border-left: 1px solid var(--rule);
+    background: var(--panel);
+  }
+  .cell {
+    padding: 20px 6px 13px;
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    text-align: center;
+    transition: background 0.18s ease;
+  }
+  .cell i {
+    display: block;
+    font-size: 26px;
+    color: var(--ink);
+    transition: color 0.18s ease;
+  }
+  .cell:hover { background: var(--accent-soft); }
+  .cell:hover i { color: var(--accent); }
+  .cell span {
+    display: block;
+    margin-top: 9px;
+    color: var(--muted);
+    font-family: Consolas, Monaco, monospace;
+    font-size: 11px;
+    word-break: break-all;
+  }
+
+  /* ===== 尺寸阶梯 ===== */
+  .ladder {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 34px;
+    padding: 8px 2px 4px;
+  }
+  .step { text-align: center; }
+  .step i { display: block; color: var(--ink); margin-bottom: 12px; }
+  .s1 i { font-size: 14px; }
+  .s2 i { font-size: 18px; }
+  .s3 i { font-size: 24px; }
+  .s4 i { font-size: 32px; }
+  .s5 i { font-size: 44px; }
+  .s6 i { font-size: 60px; }
+  .step span {
+    color: var(--muted);
+    font-family: Consolas, Monaco, monospace;
+    font-size: 11px;
+  }
+
+  /* ===== 演示面板 ===== */
+  .demo-panel {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 22px 26px;
+    margin-bottom: 16px;
+  }
+  .demo-label {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .demo-items { display: flex; align-items: flex-end; gap: 34px; flex-wrap: wrap; }
+  .demo-items i { color: var(--ink); }
+  .demo-items .accent { color: var(--accent); }
+  .demo-cap {
+    display: block;
+    margin-top: 8px;
+    text-align: center;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ===== 用法速查 ===== */
+  .code-card {
+    background: #1f2a37;
+    color: #d7e3e0;
+    border-radius: 8px;
+    padding: 18px 22px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12.5px;
+    line-height: 2;
+    overflow-x: auto;
+  }
+  .code-card .tag { color: #7fb7b6; }
+  .code-card .attr { color: #e0b877; }
+  .code-card .str { color: #b5d99c; }
+  .code-card .cm { color: #7d8b98; }
+  .tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 16px; }
+  .tip { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; font-size: 13px; color: #44515e; }
+  .tip b { display: block; color: var(--ink); margin-bottom: 4px; }
+  .tip code { font-family: Consolas, Monaco, monospace; font-size: 12px; color: var(--accent); background: var(--accent-soft); padding: 1px 5px; border-radius: 3px; }
+
+  .footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 18px;
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .footer a { color: var(--ink); text-decoration: none; }
+  .footer a:hover { color: var(--accent); }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes seal { from { opacity: 0; transform: translate(-50%, -50%) scale(0.92); } }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; gap: 30px; padding: 36px 0 44px; }
+    .stage { height: 240px; }
+    .stage-glyph { font-size: 130px; }
+    .section-note { margin-left: 0; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stage, .stage-glyph { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <!-- 顶部 -->
+  <header class="masthead">
+    <a class="home-link" href="index.html">← 返回课堂实践中心</a>
+    <span class="series">高级网页设计 · 图标库（Font Awesome 6.7.2）</span>
+  </header>
+
+  <!-- 首屏 -->
+  <section class="hero">
+    <div class="hero-text">
+      <h1>把图标当作<em>字体</em>来用</h1>
+      <p class="lede">Font Awesome 把几千个常用图标装进了一套字体文件：页面只需引入一份 <code>all.min.css</code>，再用一个 <code>&lt;i&gt;</code> 标签写上类名，图标就会像文字一样被渲染出来。颜色跟着 <code>color</code> 走，大小跟着 <code>font-size</code> 走，完全不需要脚本。</p>
+      <dl class="meta">
+        <div><dt>图标库</dt><dd>Font Awesome 6.7.2 Free（实心 / 常规 / 品牌）</dd></div>
+        <div><dt>实现方式</dt><dd>@font-face 字体 + CSS 伪元素，纯样式渲染</dd></div>
+        <div><dt>本地资源</dt><dd>all.min.css 一份 + woff2 / ttf 字体共六枚，离线可用</dd></div>
+      </dl>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <span class="stage-tag">SPECIMEN · 标本 01</span>
+      <i class="fa-solid fa-compass stage-glyph"></i>
+      <span class="stage-caption">fa-solid · fa-compass</span>
+    </div>
+  </section>
+
+  <!-- 01 Solid -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <h2 class="section-title">Solid 实心</h2>
+      <span class="section-sub">fa-solid · 900 weight</span>
+      <span class="section-note">笔画最饱满，常用于按钮、导航等强调位置。</span>
+    </div>
+    <div class="icon-grid">
+      <div class="cell"><i class="fa-solid fa-house"></i><span>fa-house</span></div>
+      <div class="cell"><i class="fa-solid fa-user"></i><span>fa-user</span></div>
+      <div class="cell"><i class="fa-solid fa-heart"></i><span>fa-heart</span></div>
+      <div class="cell"><i class="fa-solid fa-star"></i><span>fa-star</span></div>
+      <div class="cell"><i class="fa-solid fa-bell"></i><span>fa-bell</span></div>
+      <div class="cell"><i class="fa-solid fa-gear"></i><span>fa-gear</span></div>
+      <div class="cell"><i class="fa-solid fa-camera"></i><span>fa-camera</span></div>
+      <div class="cell"><i class="fa-solid fa-envelope"></i><span>fa-envelope</span></div>
+      <div class="cell"><i class="fa-solid fa-phone"></i><span>fa-phone</span></div>
+      <div class="cell"><i class="fa-solid fa-cloud"></i><span>fa-cloud</span></div>
+      <div class="cell"><i class="fa-solid fa-download"></i><span>fa-download</span></div>
+      <div class="cell"><i class="fa-solid fa-upload"></i><span>fa-upload</span></div>
+      <div class="cell"><i class="fa-solid fa-music"></i><span>fa-music</span></div>
+      <div class="cell"><i class="fa-solid fa-location-dot"></i><span>fa-location-dot</span></div>
+      <div class="cell"><i class="fa-solid fa-magnifying-glass"></i><span>fa-magnifying-glass</span></div>
+      <div class="cell"><i class="fa-solid fa-cart-shopping"></i><span>fa-cart-shopping</span></div>
+      <div class="cell"><i class="fa-solid fa-lock"></i><span>fa-lock</span></div>
+      <div class="cell"><i class="fa-solid fa-key"></i><span>fa-key</span></div>
+      <div class="cell"><i class="fa-solid fa-pen"></i><span>fa-pen</span></div>
+      <div class="cell"><i class="fa-solid fa-trash-can"></i><span>fa-trash-can</span></div>
+      <div class="cell"><i class="fa-solid fa-folder"></i><span>fa-folder</span></div>
+      <div class="cell"><i class="fa-solid fa-file"></i><span>fa-file</span></div>
+      <div class="cell"><i class="fa-solid fa-wifi"></i><span>fa-wifi</span></div>
+      <div class="cell"><i class="fa-solid fa-bolt"></i><span>fa-bolt</span></div>
+    </div>
+  </section>
+
+  <!-- 02 Regular -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Regular 常规</h2>
+      <span class="section-sub">fa-regular · 400 weight</span>
+      <span class="section-note">线框版图标，适合列表、表单等密集排布的场景。</span>
+    </div>
+    <div class="icon-grid">
+      <div class="cell"><i class="fa-regular fa-heart"></i><span>fa-heart</span></div>
+      <div class="cell"><i class="fa-regular fa-star"></i><span>fa-star</span></div>
+      <div class="cell"><i class="fa-regular fa-bell"></i><span>fa-bell</span></div>
+      <div class="cell"><i class="fa-regular fa-clock"></i><span>fa-clock</span></div>
+      <div class="cell"><i class="fa-regular fa-calendar-days"></i><span>fa-calendar-days</span></div>
+      <div class="cell"><i class="fa-regular fa-image"></i><span>fa-image</span></div>
+      <div class="cell"><i class="fa-regular fa-comment"></i><span>fa-comment</span></div>
+      <div class="cell"><i class="fa-regular fa-bookmark"></i><span>fa-bookmark</span></div>
+      <div class="cell"><i class="fa-regular fa-flag"></i><span>fa-flag</span></div>
+      <div class="cell"><i class="fa-regular fa-user"></i><span>fa-user</span></div>
+      <div class="cell"><i class="fa-regular fa-circle-check"></i><span>fa-circle-check</span></div>
+      <div class="cell"><i class="fa-regular fa-paper-plane"></i><span>fa-paper-plane</span></div>
+    </div>
+  </section>
+
+  <!-- 03 Brands -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <h2 class="section-title">Brands 品牌</h2>
+      <span class="section-sub">fa-brands · 400 weight</span>
+      <span class="section-note">各类品牌商标图形单独收录在 brands 字体中。</span>
+    </div>
+    <div class="icon-grid">
+      <div class="cell"><i class="fa-brands fa-github"></i><span>fa-github</span></div>
+      <div class="cell"><i class="fa-brands fa-weixin"></i><span>fa-weixin</span></div>
+      <div class="cell"><i class="fa-brands fa-qq"></i><span>fa-qq</span></div>
+      <div class="cell"><i class="fa-brands fa-weibo"></i><span>fa-weibo</span></div>
+      <div class="cell"><i class="fa-brands fa-html5"></i><span>fa-html5</span></div>
+      <div class="cell"><i class="fa-brands fa-css3-alt"></i><span>fa-css3-alt</span></div>
+      <div class="cell"><i class="fa-brands fa-js"></i><span>fa-js</span></div>
+      <div class="cell"><i class="fa-brands fa-vuejs"></i><span>fa-vuejs</span></div>
+      <div class="cell"><i class="fa-brands fa-react"></i><span>fa-react</span></div>
+      <div class="cell"><i class="fa-brands fa-python"></i><span>fa-python</span></div>
+      <div class="cell"><i class="fa-brands fa-node-js"></i><span>fa-node-js</span></div>
+      <div class="cell"><i class="fa-brands fa-git-alt"></i><span>fa-git-alt</span></div>
+      <div class="cell"><i class="fa-brands fa-docker"></i><span>fa-docker</span></div>
+      <div class="cell"><i class="fa-brands fa-chrome"></i><span>fa-chrome</span></div>
+      <div class="cell"><i class="fa-brands fa-edge"></i><span>fa-edge</span></div>
+      <div class="cell"><i class="fa-brands fa-android"></i><span>fa-android</span></div>
+    </div>
+  </section>
+
+  <!-- 04 尺寸与动画 -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <h2 class="section-title">尺寸与动画</h2>
+      <span class="section-sub">size utilities · animation</span>
+      <span class="section-note">图标跟着文字字号缩放，还能直接套用内置动画类。</span>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-label">SIZE — 尺寸阶梯</div>
+      <div class="ladder">
+        <div class="step s1"><i class="fa-solid fa-star"></i><span>14px</span></div>
+        <div class="step s2"><i class="fa-solid fa-star"></i><span>18px</span></div>
+        <div class="step s3"><i class="fa-solid fa-star"></i><span>24px</span></div>
+        <div class="step s4"><i class="fa-solid fa-star"></i><span>32px</span></div>
+        <div class="step s5"><i class="fa-solid fa-star"></i><span>44px</span></div>
+        <div class="step s6"><i class="fa-solid fa-star"></i><span>60px</span></div>
+      </div>
+    </div>
+
+    <div class="demo-panel">
+      <div class="demo-label">ANIMATION — 内置动画类</div>
+      <div class="demo-items">
+        <div><i class="fa-solid fa-spinner fa-2x fa-spin"></i><span class="demo-cap">fa-spin</span></div>
+        <div><i class="fa-solid fa-gear fa-2x fa-spin-pulse"></i><span class="demo-cap">fa-spin-pulse</span></div>
+        <div><i class="fa-solid fa-heart fa-2x fa-beat accent"></i><span class="demo-cap">fa-beat</span></div>
+        <div><i class="fa-solid fa-basketball fa-2x fa-bounce"></i><span class="demo-cap">fa-bounce</span></div>
+        <div><i class="fa-solid fa-bell fa-2x fa-shake"></i><span class="demo-cap">fa-shake</span></div>
+        <div><i class="fa-solid fa-cube fa-2x fa-flip"></i><span class="demo-cap">fa-flip</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 用法速查 -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-num">05</span>
+      <h2 class="section-title">用法速查</h2>
+      <span class="section-sub">how to use</span>
+      <span class="section-note">引入样式 → 写标签 → 用 CSS 控制颜色与大小。</span>
+    </div>
+    <div class="code-card">
+      <div><span class="cm">&lt;!-- 1. 引入本地图标库样式 --&gt;</span></div>
+      <div><span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="str">"stylesheet"</span> <span class="attr">href</span>=<span class="str">"cdn/fontawesome/css/all.min.css"</span><span class="tag">&gt;</span></div>
+      <div><span class="cm">&lt;!-- 2. 写一个 i 标签，加上图标类名 --&gt;</span></div>
+      <div><span class="tag">&lt;i</span> <span class="attr">class</span>=<span class="str">"fa-solid fa-house"</span><span class="tag">&gt;&lt;/i&gt;</span></div>
+      <div><span class="cm">/* 3. 图标就是文字：用 color 改颜色，用 font-size 改大小 */</span></div>
+      <div><span class="tag">.my-icon</span> { <span class="attr">color</span>: #2f5d62; <span class="attr">font-size</span>: 28px; }</div>
+    </div>
+    <div class="tips">
+      <div class="tip"><b>改颜色</b>直接写 <code>color: #2f5d62;</code>，图标会继承文字颜色。</div>
+      <div class="tip"><b>改大小</b>用 <code>font-size</code> 或内置的 <code>fa-lg / fa-2x … fa-5x</code>。</div>
+      <div class="tip"><b>做动画</b>追加 <code>fa-spin</code>、<code>fa-beat</code>、<code>fa-bounce</code> 等类即可。</div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <a href="index.html">← 返回课堂实践中心</a>
+    <span>图标库 · Font Awesome 6.7.2 · 本地离线资源</span>
+  </footer>
+</div>
+</body>
+</html>
