@@ -1,45 +1,469 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" id="top">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HTML 基础 · 课堂实践</title>
+<title>实践一 · HTML 基础</title>
 <style>
+  :root {
+    --primary: #1d5bbf;
+    --blue: #3b82f6;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #e5eaf3;
+    --soft: #f8fafc;
+  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; background: #fff; color: #1f2937; }
-  .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; background: #fff; border-bottom: 1px solid #e8ecf5; box-shadow: 0 2px 8px rgba(31,41,55,.05); position: sticky; top: 0; z-index: 10; }
-  .topbar .page-title { font-size: 17px; font-weight: bold; color: #1d5bbf; }
-  .topbar .back { text-decoration: none; color: #1d5bbf; font-size: 14px; padding: 6px 16px; border: 1px solid #dbe4ff; border-radius: 999px; transition: all .2s; }
-  .topbar .back:hover { background: #1d5bbf; color: #fff; }
-  main { max-width: 780px; margin: 0 auto; padding: 36px 24px 60px; }
-  .placeholder { background: #f9fafb; border: 1.5px dashed #cbd5e1; border-radius: 14px; padding: 32px; text-align: center; color: #6b7280; }
-  .placeholder h2 { color: #94a3b8; font-size: 18px; margin-bottom: 10px; }
-  .placeholder p { font-size: 14px; line-height: 1.9; }
-  .demo { margin-top: 24px; padding: 20px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; }
-  .demo h3 { font-size: 15px; color: #1d5bbf; margin-bottom: 10px; }
-  .demo ul { padding-left: 20px; font-size: 14px; line-height: 2; color: #475569; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: #f5f7fb;
+    color: var(--ink);
+    line-height: 1.8;
+  }
+  a { color: var(--primary); }
+
+  /* 顶栏 */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(31, 41, 55, .05);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar .page-title { font-size: 17px; font-weight: 700; color: var(--primary); }
+  .topbar .back {
+    text-decoration: none;
+    color: var(--primary);
+    font-size: 14px;
+    padding: 6px 16px;
+    border: 1px solid #dbe4ff;
+    border-radius: 999px;
+    transition: all .2s;
+  }
+  .topbar .back:hover { background: var(--primary); color: #fff; }
+
+  /* 版心 */
+  main { max-width: 880px; margin: 0 auto; padding: 30px 22px 60px; }
+  .intro {
+    background: linear-gradient(135deg, #eef4ff, #f7f9fd);
+    border: 1px solid #dbe4ff;
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+  }
+  .intro h1 { font-size: 24px; color: var(--primary); margin-bottom: 6px; }
+  .intro p { font-size: 14px; color: #475569; }
+
+  /* 章节卡片 */
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(31, 41, 55, .03);
+  }
+  .card > h2 {
+    font-size: 18px;
+    color: var(--primary);
+    padding-left: 12px;
+    border-left: 4px solid var(--primary);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .card > h2 small { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .note { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+
+  /* 演示盒子 */
+  .demo {
+    background: var(--soft);
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+  .tag {
+    display: inline-block;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 11px;
+    color: #64748b;
+    background: #eef2f7;
+    border-radius: 4px;
+    padding: 0 6px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .h-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }
+  .h-row:last-child { border-bottom: 0; }
+  .line { margin: 6px 0; font-size: 14.5px; }
+  code {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13px;
+    background: #eef2ff;
+    color: #1d4ed8;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin-top: 10px;
+  }
+  blockquote {
+    border-left: 4px solid var(--blue);
+    background: #eff6ff;
+    padding: 8px 16px;
+    border-radius: 0 8px 8px 0;
+    color: #334155;
+    font-size: 14px;
+    margin: 10px 0;
+  }
+  mark { background: #fef08a; padding: 0 3px; border-radius: 2px; }
+  del { color: #94a3b8; }
+  ins { text-decoration: none; background: #dcfce7; padding: 0 3px; border-radius: 2px; }
+
+  /* 列表 */
+  .demo ul, .demo ol { padding-left: 22px; font-size: 14.5px; }
+  .demo ul li, .demo ol li { padding: 2px 0; }
+  .demo dl { font-size: 14.5px; }
+  .demo dl dt { font-weight: 700; color: var(--primary); margin-top: 6px; }
+  .demo dl dd { color: var(--muted); padding-left: 18px; }
+
+  /* 链接 */
+  .links { list-style: none; font-size: 14.5px; }
+  .links li { padding: 6px 0; border-bottom: 1px dashed #e2e8f0; }
+  .links li:last-child { border-bottom: 0; }
+  .links a { text-decoration: none; border-bottom: 1px solid transparent; }
+  .links a:hover { border-color: var(--primary); }
+  .btn-link {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff !important;
+    text-decoration: none;
+    font-size: 13px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    margin-left: 8px;
+  }
+  .btn-link:hover { background: #16469a; }
+
+  /* 图片 */
+  figure { margin: 0; text-align: center; }
+  figure img {
+    max-width: 100%;
+    width: 420px;
+    border-radius: 10px;
+    display: block;
+    margin: 0 auto 8px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, .12);
+  }
+  figcaption { font-size: 13px; color: var(--muted); }
+
+  /* 表格 */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 4px; }
+  caption { caption-side: top; text-align: left; font-size: 13px; color: var(--muted); padding-bottom: 8px; }
+  th, td { border: 1px solid #dbe3ef; padding: 9px 12px; text-align: left; }
+  thead th { background: #eef4ff; color: var(--primary); }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tfoot td { background: #f1f5f9; color: var(--muted); font-size: 13px; }
+
+  /* 表单 */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; font-size: 14px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-weight: 700; color: #334155; font-size: 13.5px; }
+  .field input[type="text"],
+  .field input[type="email"],
+  .field input[type="password"],
+  .field input[type="date"],
+  .field select,
+  .field textarea {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 8px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .15);
+  }
+  .field textarea { resize: vertical; min-height: 76px; }
+  .field .inline { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 4px; font-size: 14px; }
+  .field .inline label { font-weight: 400; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+  .form-actions { grid-column: 1 / -1; display: flex; gap: 10px; padding-top: 4px; }
+  .btn {
+    font-family: inherit;
+    font-size: 14px;
+    border: 0;
+    border-radius: 8px;
+    padding: 9px 26px;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.primary:hover { background: #16469a; }
+  .btn.ghost { background: #eef2f7; color: #475569; }
+  .btn.ghost:hover { background: #e2e8f0; }
+
+  /* 语义化标签 */
+  .sem { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .sem div {
+    background: var(--soft);
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .sem code { display: block; margin-bottom: 2px; width: fit-content; }
+
+  .footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 26px; }
+
+  @media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .card { padding: 18px; }
+    .intro { padding: 18px; }
+  }
 </style>
 </head>
-<body>
+<body id="top">
 <div class="topbar">
   <span class="page-title">实践一 · HTML 基础</span>
   <a href="index.html" class="back">← 返回首页</a>
 </div>
+
 <main>
-  <div class="placeholder">
-    <h2>📝 本页为 HTML 基础实践内容，待补充</h2>
-    <p>此处将展示 HTML 基础标签的使用示例：<br>标题 h1-h6、段落 p、列表 ul/ol、链接 a、图片 img 等。</p>
+  <div class="intro">
+    <h1>HTML 基础标签实践</h1>
+    <p>HTML（超文本标记语言）用一个个「标签」描述网页的结构与内容。下面依次演示最常用的基础标签：标题、段落与文本格式化、列表、超链接、图片、表格、表单与语义化标签，每个演示都标注了对应的标签名。</p>
   </div>
-  <div class="demo">
-    <h3>占位示例 · 基础标签效果预览</h3>
-    <h1 style="font-size:22px;margin:8px 0;">这是一级标题</h1>
-    <p style="font-size:14px;line-height:1.9;">这是一个段落，用于展示段落文本的排版效果。HTML 基础实践将在此处逐步完善。</p>
-    <ul>
-      <li>列表项一</li>
-      <li>列表项二</li>
-      <li>列表项三</li>
+
+  <!-- 1. 标题 -->
+  <section class="card">
+    <h2>一、标题标签 <small>h1 ~ h6</small></h2>
+    <p class="note">标题从 <code>h1</code>（最大、最重要）到 <code>h6</code>（最小）共六级，浏览器默认加粗并自带上下间距。一个页面通常只用一个 <code>h1</code>。</p>
+    <div class="demo">
+      <div class="h-row"><h1 style="font-size:30px;">一级标题 · 页面主标题</h1><span class="tag">h1</span></div>
+      <div class="h-row"><h2 style="font-size:25px;">二级标题 · 章节标题</h2><span class="tag">h2</span></div>
+      <div class="h-row"><h3 style="font-size:21px;">三级标题 · 小节标题</h3><span class="tag">h3</span></div>
+      <div class="h-row"><h4 style="font-size:18px;">四级标题</h4><span class="tag">h4</span></div>
+      <div class="h-row"><h5 style="font-size:15px;">五级标题</h5><span class="tag">h5</span></div>
+      <div class="h-row"><h6 style="font-size:13px;color:#64748b;">六级标题</h6><span class="tag">h6</span></div>
+    </div>
+    <pre>&lt;h1&gt;一级标题&lt;/h1&gt;
+&lt;h2&gt;二级标题&lt;/h2&gt;
+&lt;p&gt;段落用 p 标签包裹。&lt;/p&gt;</pre>
+  </section>
+
+  <!-- 2. 段落与文本格式化 -->
+  <section class="card">
+    <h2>二、段落与文本格式化 <small>p / strong / em / mark / del / ins / sub / sup</small></h2>
+    <div class="demo">
+      <p class="line">这是一个普通段落 <code>p</code>，段落之间会自动留出间距。HTML 源码中连续的多个空格和换行会被浏览器合并为一个空格。</p>
+      <p class="line"><strong>strong 加粗</strong> · <em>em 斜体强调</em> · <mark>mark 高亮标记</mark> · <del>del 删除线</del> · <ins>ins 插入内容</ins></p>
+      <p class="line">化学式：H<sub>2</sub>O（下标 sub） · 数学式：x<sup>2</sup> + y<sup>2</sup> = r<sup>2</sup>（上标 sup）</p>
+      <blockquote>blockquote 用于引用段落：不积跬步，无以至千里；不积小流，无以成江海。</blockquote>
+      <p class="line">常用字符实体：&lt; 写成 <code>&amp;lt;</code>，&gt; 写成 <code>&amp;gt;</code>，&amp; 写成 <code>&amp;amp;</code>，版权符号 <code>&amp;copy;</code> → &copy;，乘号 <code>&amp;times;</code> → &times;</p>
+    </div>
+  </section>
+
+  <!-- 3. 列表 -->
+  <section class="card">
+    <h2>三、列表标签 <small>ul / ol / dl</small></h2>
+    <p class="note">无序列表 <code>ul</code> 用圆点，有序列表 <code>ol</code> 自动编号，自定义列表 <code>dl</code> 用于「术语 + 解释」。</p>
+    <div class="demo" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;">
+      <div>
+        <p class="line"><strong>无序列表 ul</strong><span class="tag">ul &gt; li</span></p>
+        <ul>
+          <li>HTML —— 网页的骨架</li>
+          <li>CSS —— 网页的样式</li>
+          <li>JavaScript —— 网页的交互</li>
+        </ul>
+      </div>
+      <div>
+        <p class="line"><strong>有序列表 ol</strong><span class="tag">ol &gt; li</span></p>
+        <ol>
+          <li>新建 HTML 文件</li>
+          <li>编写标签结构</li>
+          <li>在浏览器中打开预览</li>
+        </ol>
+      </div>
+      <div>
+        <p class="line"><strong>自定义列表 dl</strong><span class="tag">dl &gt; dt + dd</span></p>
+        <dl>
+          <dt>HTML</dt>
+          <dd>负责页面的结构与内容</dd>
+          <dt>CSS</dt>
+          <dd>负责页面的外观样式</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 超链接 -->
+  <section class="card">
+    <h2>四、超链接 <small>a</small></h2>
+    <p class="note">核心属性 <code>href</code> 指定跳转地址；<code>target="_blank"</code> 在新标签页打开；<code>rel="noopener"</code> 配合使用更安全。</p>
+    <ul class="links">
+      <li>外部链接：<a href="https://developer.mozilla.org/zh-CN/docs/Web/HTML" target="_blank" rel="noopener">MDN · HTML 文档（新窗口打开）</a><span class="tag">target="_blank"</span></li>
+      <li>页内锚点：<a href="#form-demo">跳到下方「表单」示例</a> · <a href="#top">回到顶部</a><span class="tag">href="#id"</span></li>
+      <li>邮件链接：<a href="mailto:example@example.com">example@example.com</a> · 电话链接：<a href="tel:13800138000">138 0013 8000</a><span class="tag">mailto: / tel:</span></li>
+      <li>链接也可以做成按钮样式：<a class="btn-link" href="index.html">返回实践中心</a></li>
     </ul>
-  </div>
+  </section>
+
+  <!-- 5. 图片 -->
+  <section class="card">
+    <h2>五、图片 <small>img / figure / figcaption</small></h2>
+    <p class="note"><code>src</code> 是图片地址（相对路径 / 绝对路径均可），<code>alt</code> 是图片加载失败时的替代文字，也供读屏软件朗读，<code>title</code> 是鼠标悬停提示。</p>
+    <div class="demo">
+      <figure>
+        <img src="swiper-imgs/c919_1.jpg" alt="国产大飞机 C919" title="国产大飞机 C919">
+        <figcaption>图：C919 大飞机 —— 使用 img 引入，外层用 figure + figcaption 配图注</figcaption>
+      </figure>
+    </div>
+    <pre>&lt;figure&gt;
+  &lt;img src="swiper-imgs/c919_1.jpg" alt="国产大飞机 C919" title="国产大飞机 C919"&gt;
+  &lt;figcaption&gt;图：C919 大飞机&lt;/figcaption&gt;
+&lt;/figure&gt;</pre>
+  </section>
+
+  <!-- 6. 表格 -->
+  <section class="card">
+    <h2>六、表格 <small>table / thead / tbody / tr / th / td</small></h2>
+    <p class="note"><code>table</code> 里用行 <code>tr</code> 组织，表头单元格用 <code>th</code>，数据单元格用 <code>td</code>；<code>colspan</code> / <code>rowspan</code> 可以合并单元格。</p>
+    <div class="demo">
+      <table>
+        <caption>三大前端技术对比</caption>
+        <thead>
+          <tr>
+            <th>技术</th>
+            <th>作用</th>
+            <th>是否编程语言</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>HTML</td>
+            <td>描述网页的结构与内容</td>
+            <td>否（标记语言）</td>
+          </tr>
+          <tr>
+            <td>CSS</td>
+            <td>控制网页的布局与外观</td>
+            <td>否（样式表语言）</td>
+          </tr>
+          <tr>
+            <td>JavaScript</td>
+            <td>实现网页的交互与逻辑</td>
+            <td>是（脚本语言）</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3">三者各司其职：结构（HTML）+ 表现（CSS）+ 行为（JavaScript）。</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- 7. 表单 -->
+  <section class="card" id="form-demo">
+    <h2>七、表单 <small>form / input / select / textarea / label / button</small></h2>
+    <p class="note">表单用于收集用户输入。常见控件：单行文本框 <code>text</code>、邮箱 <code>email</code>、密码 <code>password</code>、日期 <code>date</code>、单选 <code>radio</code>、多选 <code>checkbox</code>、下拉框 <code>select</code>、多行文本 <code>textarea</code>；<code>label</code> 的 <code>for</code> 与控件 <code>id</code> 一致时点击文字也能聚焦，<code>name</code> 用于分组与提交。</p>
+    <form class="demo" onsubmit="return false;">
+      <div class="form-grid">
+        <div class="field">
+          <label for="f-name">姓名</label>
+          <input type="text" id="f-name" name="name" placeholder="请输入姓名">
+        </div>
+        <div class="field">
+          <label for="f-email">邮箱</label>
+          <input type="email" id="f-email" name="email" placeholder="name@example.com">
+        </div>
+        <div class="field">
+          <label for="f-pwd">密码</label>
+          <input type="password" id="f-pwd" name="password" placeholder="请输入密码">
+        </div>
+        <div class="field">
+          <label for="f-date">生日</label>
+          <input type="date" id="f-date" name="birthday">
+        </div>
+        <div class="field full">
+          <label>性别</label>
+          <div class="inline">
+            <label><input type="radio" name="gender" value="male" checked> 男</label>
+            <label><input type="radio" name="gender" value="female"> 女</label>
+          </div>
+        </div>
+        <div class="field full">
+          <label>兴趣爱好</label>
+          <div class="inline">
+            <label><input type="checkbox" name="hobby" value="html" checked> HTML</label>
+            <label><input type="checkbox" name="hobby" value="css"> CSS</label>
+            <label><input type="checkbox" name="hobby" value="js"> JavaScript</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-city">所在城市</label>
+          <select id="f-city" name="city">
+            <option value="">请选择</option>
+            <option value="bj">北京</option>
+            <option value="sh">上海</option>
+            <option value="gz">广州</option>
+            <option value="sz">深圳</option>
+            <option value="other">其他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-color">喜欢的颜色</label>
+          <input type="color" id="f-color" name="color" value="#1d5bbf" style="height:38px;border:1px solid #cbd5e1;border-radius:8px;padding:2px;background:#fff;">
+        </div>
+        <div class="field full">
+          <label for="f-intro">自我介绍</label>
+          <textarea id="f-intro" name="intro" placeholder="写一段简短的自我介绍吧……"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn primary">提交</button>
+          <button type="reset" class="btn ghost">重置</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- 8. 语义化标签 -->
+  <section class="card">
+    <h2>八、语义化结构标签 <small>header / nav / main / article / section / aside / footer</small></h2>
+    <p class="note">用语义化标签代替一堆无意义的 <code>div</code>，让页面结构更清晰，也有利于搜索引擎和读屏软件理解内容。</p>
+    <div class="sem">
+      <div><code>&lt;header&gt;</code>页头：标题、logo 等</div>
+      <div><code>&lt;nav&gt;</code>导航：导航链接区域</div>
+      <div><code>&lt;main&gt;</code>主体：页面唯一主要内容</div>
+      <div><code>&lt;article&gt;</code>独立文章：可单独分发的内容</div>
+      <div><code>&lt;section&gt;</code>区块：按主题划分的章节</div>
+      <div><code>&lt;aside&gt;</code>侧边栏：与主内容相关的补充</div>
+      <div><code>&lt;footer&gt;</code>页脚：版权、备案等信息</div>
+      <div><code>&lt;figure&gt;</code>配图：图片 + 图注</div>
+    </div>
+  </section>
+
+  <p class="footer">实践一 · HTML 基础 · 《高级网页设计》课堂实践</p>
 </main>
 </body>
 </html>
