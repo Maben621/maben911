@@ -19,19 +19,18 @@
   .card-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
   .card { background: #fff; border: 1px solid #e8ecf5; border-radius: 12px; overflow: hidden; transition: transform .2s, box-shadow .2s; }
   .card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(15,43,91,.12); }
-  .card .pic { height: 130px; background: linear-gradient(135deg, #dbeafe, #93c5fd); display: flex; align-items: center; justify-content: center; color: #1d4ed8; font-size: 13px; }
+  .card .pic { display: block; width: 100%; height: 140px; object-fit: cover; background: #dbeafe; }
   .card .txt { padding: 14px; }
   .card .txt h3 { font-size: 15px; color: #0f2b5b; margin-bottom: 5px; }
   .card .txt p { font-size: 12.5px; color: #6b7280; line-height: 1.7; }
 
   /* 图上叠加文字 */
   .overlay-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
-  .overlay-card { position: relative; border-radius: 12px; overflow: hidden; height: 150px; }
-  .overlay-card .bg { width: 100%; height: 100%; background: linear-gradient(135deg, #0f2b5b, #1d5bbf); }
+  .overlay-card { position: relative; border-radius: 12px; overflow: hidden; height: 150px; background: #0f2b5b; }
+  .overlay-card .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   .overlay-card .cover { position: absolute; inset: 0; background: linear-gradient(transparent, rgba(5,15,35,.8)); display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; color: #fff; }
   .overlay-card .cover h3 { font-size: 15px; }
   .overlay-card .cover p { font-size: 12px; color: #dbeafe; margin-top: 3px; }
-  .placeholder { background: #fffbea; border: 1.5px dashed #fde68a; border-radius: 12px; padding: 16px; text-align: center; color: #92400e; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -43,20 +42,55 @@
   <div class="section">
     <h2>布局一：上图下文</h2>
     <div class="card-list">
-      <div class="card"><div class="pic">[ 图片占位 ]</div><div class="txt"><h3>示例标题一</h3><p>这里是上图下文卡片的描述文字占位，后续替换为真实内容。</p></div></div>
-      <div class="card"><div class="pic">[ 图片占位 ]</div><div class="txt"><h3>示例标题二</h3><p>这里是上图下文卡片的描述文字占位，后续替换为真实内容。</p></div></div>
-      <div class="card"><div class="pic">[ 图片占位 ]</div><div class="txt"><h3>示例标题三</h3><p>这里是上图下文卡片的描述文字占位，后续替换为真实内容。</p></div></div>
+      <div class="card">
+        <img class="pic" src="swiper-imgs/c919_1.jpg" alt="C919 大飞机">
+        <div class="txt">
+          <h3>C919 大飞机</h3>
+          <p>2023 年商业首航 · 国产干线客机翱翔蓝天</p>
+        </div>
+      </div>
+      <div class="card">
+        <img class="pic" src="swiper-imgs/fuxing_1.jpg" alt="复兴号动车组">
+        <div class="txt">
+          <h3>复兴号动车组</h3>
+          <p>350 km/h · 世界商业运营最高时速</p>
+        </div>
+      </div>
+      <div class="card">
+        <img class="pic" src="swiper-imgs/tiangong_1.jpg" alt="天宫空间站">
+        <div class="txt">
+          <h3>天宫空间站</h3>
+          <p>2022 年全面建成 · 中国人的太空家园</p>
+        </div>
+      </div>
     </div>
   </div>
   <div class="section">
     <h2>布局二：图上叠加文字</h2>
     <div class="overlay-list">
-      <div class="overlay-card"><div class="bg"></div><div class="cover"><h3>图上标题一</h3><p>文字叠加在图片上的效果</p></div></div>
-      <div class="overlay-card"><div class="bg"></div><div class="cover"><h3>图上标题二</h3><p>渐变遮罩保证可读性</p></div></div>
-      <div class="overlay-card"><div class="bg"></div><div class="cover"><h3>图上标题三</h3><p>常用于 Banner 与封面</p></div></div>
+      <div class="overlay-card">
+        <img class="bg" src="swiper-imgs/fendouzhe_1.jpg" alt="奋斗者号">
+        <div class="cover">
+          <h3>奋斗者号</h3>
+          <p>10909 米 · 触碰地球第四极马里亚纳海沟</p>
+        </div>
+      </div>
+      <div class="overlay-card">
+        <img class="bg" src="swiper-imgs/fast_1.jpg" alt="中国天眼 FAST">
+        <div class="cover">
+          <h3>中国天眼 FAST</h3>
+          <p>500 米口径 · 世界最大单口径射电望远镜</p>
+        </div>
+      </div>
+      <div class="overlay-card">
+        <img class="bg" src="swiper-imgs/modu_1.jpg" alt="爱达·魔都号">
+        <div class="cover">
+          <h3>爱达·魔都号</h3>
+          <p>2024 年 1 月首航 · 首艘国产大型邮轮</p>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="placeholder">📌 本页为框架占位，图片色块后续替换为真实图片与文案。</div>
 </main>
 </body>
 </html>
