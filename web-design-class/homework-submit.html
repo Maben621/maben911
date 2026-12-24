@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>当堂作业提交 · 课堂实践</title>
+<style>
+  :root {
+    --ink: #1b2b45;
+    --ink-soft: #5b6472;
+    --line: #e6e1d8;
+    --paper: #f6f4ef;
+    --card: #fffefb;
+    --blue: #1d3f6e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.75;
+  }
+
+  /* 顶部条 */
+  .site-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 34px;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; letter-spacing: .04em; }
+  .brand i {
+    width: 22px; height: 22px; border-radius: 6px;
+    background: linear-gradient(135deg, #1b2b45, #3b5b8c);
+    display: inline-block;
+  }
+  .head-right { display: flex; align-items: center; gap: 18px; }
+  .module {
+    font-size: 11px;
+    letter-spacing: .16em;
+    color: #8d8577;
+    font-family: Consolas, Monaco, monospace;
+  }
+  .back {
+    font-size: 13px;
+    color: var(--blue);
+    text-decoration: none;
+    border: 1px solid #d9d3c7;
+    border-radius: 999px;
+    padding: 4px 14px;
+    transition: all .2s;
+    background: #fff;
+  }
+  .back:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  main { max-width: 980px; margin: 0 auto; padding: 34px 28px 70px; }
+
+  h1.title {
+    font-family: "Songti SC", "SimSun", Georgia, serif;
+    font-size: 46px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .lead {
+    max-width: 640px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    line-height: 1.9;
+  }
+  .rule {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 26px 0 24px;
+  }
+
+  /* 两栏 */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 24px 26px;
+    box-shadow: 0 2px 8px rgba(27, 43, 69, .04);
+  }
+  .card > h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--line);
+    margin-bottom: 14px;
+  }
+  .card > h2 span { font-size: 12px; font-weight: 400; color: #9a9284; margin-left: 6px; }
+
+  /* 表单 */
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #3a4453;
+    margin-bottom: 7px;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #ddd7cb;
+    border-radius: 7px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field textarea { resize: vertical; min-height: 110px; line-height: 1.7; }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: #6f8bb5;
+    box-shadow: 0 0 0 3px rgba(29, 63, 110, .1);
+  }
+  .field input::placeholder,
+  .field textarea::placeholder { color: #ada699; }
+
+  .submit {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    background: #16233f;
+    border: 0;
+    border-radius: 999px;
+    padding: 11px 30px;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+  }
+  .submit:hover { background: #24406b; }
+  .submit:active { transform: translateY(1px); }
+  .hint {
+    min-height: 20px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: #a2413a;
+  }
+  .hint.ok { color: #2f6f45; }
+
+  /* 记录列表 */
+  .records { list-style: none; }
+  .records .empty {
+    color: #ada699;
+    font-size: 13.5px;
+    padding: 6px 0;
+  }
+  .records li.rec {
+    border: 1px solid #ece7dd;
+    border-bottom: 1px dashed var(--line);
+    border-radius: 0;
+    padding: 12px 0 14px;
+  }
+  .records li.rec:first-child { padding-top: 2px; }
+  .rec-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .rec-lesson { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .rec-time { font-size: 11.5px; color: #a49c8d; font-family: Consolas, Monaco, monospace; }
+  .rec-meta { font-size: 12.5px; color: var(--ink-soft); }
+  .rec-desc { font-size: 13px; color: #4a5462; margin: 4px 0; white-space: pre-wrap; word-break: break-word; }
+  .rec-link {
+    display: inline-block;
+    font-size: 12.5px;
+    color: var(--blue);
+    text-decoration: none;
+    word-break: break-all;
+    border-bottom: 1px solid #c9d5e6;
+  }
+  .rec-link:hover { color: #0f2643; }
+  .rec-del {
+    float: right;
+    font-family: inherit;
+    font-size: 11.5px;
+    color: #a2413a;
+    background: #fbf2f1;
+    border: 1px solid #eed7d4;
+    border-radius: 999px;
+    padding: 1px 10px;
+    cursor: pointer;
+  }
+  .rec-del:hover { background: #a2413a; color: #fff; }
+
+  footer.page-foot {
+    text-align: center;
+    font-size: 12px;
+    color: #a49c8d;
+    margin-top: 34px;
+  }
+
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+    h1.title { font-size: 32px; }
+    .site-head { padding: 12px 18px; }
+    main { padding: 24px 18px 50px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="brand"><i></i>课堂档案</div>
+  <div class="head-right">
+    <span class="module">模块 04 / HOMEWORK</span>
+    <a class="back" href="../index.html">← 返回实践中心</a>
+  </div>
+</header>
+
+<main>
+  <h1 class="title">当堂作业提交</h1>
+  <p class="lead">提交本次课的练习作业：学号、课次、作业说明与页面链接。提交后用 localStorage 保存，刷新页面仍可查看。</p>
+  <hr class="rule">
+
+  <div class="layout">
+    <!-- 左：提交表单 -->
+    <section class="card">
+      <form id="hwForm" novalidate>
+        <div class="field">
+          <label for="sid">学号</label>
+          <input type="text" id="sid" name="sid" maxlength="20" placeholder="例如 24001010911" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="lesson">课次</label>
+          <select id="lesson" name="lesson">
+            <option value="第 01 次课 · HTML 基础">第 01 次课 · HTML 基础</option>
+            <option value="第 02 次课 · 自我介绍网页">第 02 次课 · 自我介绍网页</option>
+            <option value="第 03 次课 · 信息填写表单">第 03 次课 · 信息填写表单</option>
+            <option value="第 04 次课 · 层叠与继承 + 盒模型">第 04 次课 · 层叠与继承 + 盒模型</option>
+            <option value="第 05 次课 · 图文列表">第 05 次课 · 图文列表</option>
+            <option value="第 06 次课 · 网格布局">第 06 次课 · 网格布局</option>
+            <option value="第 07 次课 · SVG 图标">第 07 次课 · SVG 图标</option>
+            <option value="第 08 次课 · CSS 选择器动画">第 08 次课 · CSS 选择器动画</option>
+            <option value="第 09 次课 · 图标库">第 09 次课 · 图标库</option>
+            <option value="第 10 次课 · 移动端底部导航">第 10 次课 · 移动端底部导航</option>
+            <option value="第 11 次课 · 新闻 Tab 选项卡">第 11 次课 · 新闻 Tab 选项卡</option>
+            <option value="第 12 次课 · 当堂作业提交">第 12 次课 · 当堂作业提交</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="desc">作业说明</label>
+          <textarea id="desc" name="desc" placeholder="简述本次作业完成的内容"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="link">作业链接</label>
+          <input type="text" id="link" name="link" placeholder="例如 https://example.com/page.html" autocomplete="off">
+        </div>
+
+        <button type="submit" class="submit">提交作业</button>
+        <p class="hint" id="hint"></p>
+      </form>
+    </section>
+
+    <!-- 右：提交记录 -->
+    <section class="card">
+      <h2>提交记录 <span id="recCount">共 0 条</span></h2>
+      <ul class="records" id="records">
+        <li class="empty">暂无提交记录</li>
+      </ul>
+    </section>
+  </div>
+
+  <footer class="page-foot">课堂档案 · 模块 04 / 当堂作业提交 · 《高级网页设计》课堂实践</footer>
+</main>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'mb_homework_records_v1';
+  var form = document.getElementById('hwForm');
+  var sidInput = document.getElementById('sid');
+  var lessonSelect = document.getElementById('lesson');
+  var descInput = document.getElementById('desc');
+  var linkInput = document.getElementById('link');
+  var hint = document.getElementById('hint');
+  var list = document.getElementById('records');
+  var countEl = document.getElementById('recCount');
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function save(records) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    } catch (e) {}
+  }
+
+  function pad(n) {
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  function formatTime(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function render() {
+    var records = load();
+    list.innerHTML = '';
+    countEl.textContent = '共 ' + records.length + ' 条';
+
+    if (!records.length) {
+      var li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = '暂无提交记录';
+      list.appendChild(li);
+      return;
+    }
+
+    records.forEach(function (rec) {
+      var li = document.createElement('li');
+      li.className = 'rec';
+
+      var top = document.createElement('div');
+      top.className = 'rec-top';
+
+      var lesson = document.createElement('span');
+      lesson.className = 'rec-lesson';
+      lesson.textContent = rec.lesson;
+
+      var time = document.createElement('span');
+      time.className = 'rec-time';
+      time.textContent = formatTime(rec.time);
+
+      top.appendChild(lesson);
+      top.appendChild(time);
+
+      var meta = document.createElement('div');
+      meta.className = 'rec-meta';
+      meta.textContent = '学号：' + rec.sid;
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'rec-del';
+      del.textContent = '删除';
+      del.addEventListener('click', function () {
+        remove(rec.id);
+      });
+
+      li.appendChild(del);
+      li.appendChild(top);
+      li.appendChild(meta);
+
+      if (rec.desc) {
+        var desc = document.createElement('p');
+        desc.className = 'rec-desc';
+        desc.textContent = rec.desc;
+        li.appendChild(desc);
+      }
+
+      if (rec.link) {
+        var a = document.createElement('a');
+        a.className = 'rec-link';
+        a.href = /^https?:\/\//i.test(rec.link) ? rec.link : 'https://' + rec.link;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = rec.link;
+        li.appendChild(a);
+      }
+
+      list.appendChild(li);
+    });
+  }
+
+  function remove(id) {
+    var records = load().filter(function (r) { return r.id !== id; });
+    save(records);
+    render();
+    setHint('已删除一条提交记录', true);
+  }
+
+  function setHint(msg, ok) {
+    hint.textContent = msg || '';
+    hint.className = 'hint' + (ok ? ' ok' : '');
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var sid = sidInput.value.trim();
+    var lesson = lessonSelect.value;
+    var desc = descInput.value.trim();
+    var link = linkInput.value.trim();
+
+    if (!sid) {
+      setHint('请先填写学号');
+      sidInput.focus();
+      return;
+    }
+    if (!desc && !link) {
+      setHint('作业说明和作业链接至少填写一项');
+      descInput.focus();
+      return;
+    }
+
+    var records = load();
+    records.unshift({
+      id: 'hw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+      sid: sid,
+      lesson: lesson,
+      desc: desc,
+      link: link,
+      time: Date.now()
+    });
+    save(records);
+    render();
+
+    form.reset();
+    setHint('提交成功，已保存到本地（刷新后仍可查看）', true);
+    sidInput.focus();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
