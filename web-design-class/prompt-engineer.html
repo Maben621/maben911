@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实践 · 提示词工程师</title>
+<style>
+  :root {
+    --primary: #1d5bbf;
+    --blue: #3b82f6;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #e5eaf3;
+    --soft: #f8fafc;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: #f5f7fb;
+    color: var(--ink);
+    line-height: 1.8;
+  }
+  a { color: var(--primary); }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(31, 41, 55, .05);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar .page-title { font-size: 17px; font-weight: 700; color: var(--primary); }
+  .topbar .back {
+    text-decoration: none;
+    color: var(--primary);
+    font-size: 14px;
+    padding: 6px 16px;
+    border: 1px solid #dbe4ff;
+    border-radius: 999px;
+    transition: all .2s;
+  }
+  .topbar .back:hover { background: var(--primary); color: #fff; }
+
+  main { max-width: 880px; margin: 0 auto; padding: 30px 22px 60px; }
+
+  .intro {
+    background: linear-gradient(135deg, #eef4ff, #f7f9fd);
+    border: 1px solid #dbe4ff;
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+  }
+  .intro h1 { font-size: 24px; color: var(--primary); margin-bottom: 6px; }
+  .intro p { font-size: 14px; color: #475569; }
+  .intro p b { color: var(--primary); }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(31, 41, 55, .03);
+  }
+  .card > h2 {
+    font-size: 18px;
+    color: var(--primary);
+    padding-left: 12px;
+    border-left: 4px solid var(--primary);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .card > h2 small { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .note { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .note b { color: var(--primary); }
+  code {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12.5px;
+    background: #eef2ff;
+    color: #1d4ed8;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  /* 需求清单 */
+  .req {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .req div {
+    font-size: 13.5px;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .req div span {
+    display: inline-block;
+    width: 20px; height: 20px;
+    line-height: 20px;
+    text-align: center;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    margin-right: 8px;
+  }
+
+  /* 提示词对照 */
+  .prompt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .prompt {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #dbe4ff;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .prompt .p-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #f4f8ff;
+    border-bottom: 1px solid #dbe4ff;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .prompt .p-head em {
+    font-style: normal;
+    font-weight: 400;
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid #dbe4ff;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .prompt pre {
+    flex: 1;
+    margin: 0;
+    padding: 14px 16px;
+    background: #0f1b33;
+    color: #dbe6f8;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12.5px;
+    line-height: 1.95;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .prompt .p-foot {
+    padding: 9px 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+    background: #fbfcff;
+    border-top: 1px solid var(--line);
+  }
+
+  /* 表格 */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th {
+    text-align: left;
+    font-size: 12.5px;
+    letter-spacing: .05em;
+    color: var(--muted);
+    padding: 10px 10px 12px;
+    border-bottom: 1px solid #d9e2f1;
+  }
+  tbody td { padding: 12px 10px; border-bottom: 1px dashed #e2e8f0; vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #f8fbff; }
+  .chk { font-weight: 700; color: #1f2937; }
+  .st {
+    display: inline-block;
+    font-size: 12px;
+    padding: 1px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .st.pass { background: #e8f5ef; color: #0f8a5f; border: 1px solid #c6e8d8; }
+  .st.fail { background: #fdecec; color: #c0392b; border: 1px solid #f7cdcd; }
+
+  /* 代码 */
+  .code { background: #0f1b33; border-radius: 10px; padding: 14px 16px; margin: 12px 0; overflow-x: auto; }
+  .code code {
+    display: block;
+    background: none;
+    padding: 0;
+    color: #dbe6f8;
+    font-size: 12.5px;
+    line-height: 1.95;
+    white-space: pre;
+  }
+  .code .k { color: #ff9ecb; }
+  .code .s { color: #ffd166; }
+  .code .n { color: #8fe3ff; }
+  .code .c { color: #63799b; }
+  .code .add { color: #7ee2a8; }
+
+  /* 四要素 */
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .grid4 div {
+    border: 1px solid #dbe4ff;
+    border-radius: 12px;
+    background: #f8fbff;
+    padding: 14px;
+    font-size: 12.8px;
+    color: #475569;
+  }
+  .grid4 div b { display: block; font-size: 13.5px; color: var(--primary); margin-bottom: 4px; }
+
+  /* 问答 */
+  .qa { border-left: 3px solid var(--blue); padding: 2px 0 2px 16px; margin-top: 14px; }
+  .qa h3 { font-size: 14px; color: var(--primary); margin-bottom: 4px; }
+  .qa p { font-size: 13.5px; color: #475569; }
+  .qa:first-of-type { margin-top: 0; }
+
+  .tip {
+    background: #fffbea;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #e8890c;
+    border-radius: 12px;
+    padding: 13px 18px;
+    margin-top: 16px;
+    font-size: 13.5px;
+    color: #7c5e10;
+  }
+  .tip b { color: #b45309; }
+
+  .footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 24px; }
+
+  @media (max-width: 760px) {
+    main { padding: 20px 14px 44px; }
+    .card { padding: 18px; }
+    .req, .prompt-grid, .grid4 { grid-template-columns: 1fr; }
+    table { font-size: 13px; }
+    thead th, tbody td { padding: 10px 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="page-title">提示词工程师</span>
+  <a href="../index.html" class="back">← 返回实践中心</a>
+</div>
+
+<main>
+  <div class="intro">
+    <h1>提示词工程师 · 让 AI 听懂需求</h1>
+    <p>这一页不写实现代码，只写提示词：把需求"翻译"给 AI，让它生成 <b>new Swiper('#wySw4', {...})</b> 配置，
+      再把自己写的每一条需求逐项粘进页面实测。<b>至少迭代两轮</b>，每轮都要留下证据。</p>
+  </div>
+
+  <section class="card">
+    <h2>一、需求清单 <small>先定验收标准，再写提示词</small></h2>
+    <div class="req">
+      <div><span>1</span>无缝循环（loop）</div>
+      <div><span>2</span>3.2 秒自动翻页，手动操作后不停</div>
+      <div><span>3</span>圆点分页器，可点击跳转</div>
+      <div><span>4</span>初始切换效果为 cube</div>
+    </div>
+    <p class="tip"><b>关键动作：</b>先把需求写成 4 条可验收的条目，再动笔写提示词。没有验收标准，就没有办法判断 AI 给的东西到底"对不对"。</p>
+  </section>
+
+  <section class="card">
+    <h2>二、两轮提示词对比 <small>口语化许愿 → 点名要参数</small></h2>
+    <div class="prompt-grid">
+      <div class="prompt">
+        <div class="p-head">第 1 轮 · 口语化 <em>结果：漏一项</em></div>
+        <pre>帮我生成一个 Swiper 初始化代码，挂载到 #wySw4 上。需求：循环播放；每 3.2 秒自动翻页；底部有圆点分页器，并且可以点击圆点跳转；初始切换效果用 cube（3D 立方体）。请只给我 new Swiper('#wySw4', {...}) 这段代码。</pre>
+        <div class="p-foot">AI 只回了 delay:3200，没写 disableOnInteraction:false</div>
+      </div>
+      <div class="prompt">
+        <div class="p-head">第 2 轮 · 结构化 <em>结果：全部通过</em></div>
+        <pre>你给的代码漏了一个需求：手动操作之后自动播放不能停止。请在 autoplay 里加上 disableOnInteraction: false，其余配置（loop、delay:3200、pagination 可点击、effect:'cube'）保持不变，重新给出完整的 new Swiper('#wySw4', {...}) 代码。</pre>
+        <div class="p-foot">点名缺哪个参数，并锁死"其余配置不变"</div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:14px;margin-bottom:0">
+      两轮的差别不在"礼貌程度"，而在<b>是否指名道姓</b>：第 2 轮直接说出参数名 <code>disableOnInteraction: false</code>，
+      并加了一句"其余配置保持不变"，避免 AI 顺手把本来正确的 loop / cube / pagination 改坏。
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>三、第 1 轮实测验收 <small>逐条粘进页面，看它到底成不成立</small></h2>
+    <table>
+      <thead>
+        <tr><th style="width:38%">验收项</th><th style="width:20%">结果</th><th>现场观察</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="chk">① 无缝循环 loop</td><td><span class="st pass">通过</span></td><td>最后一张继续翻能回到第一张，循环不断</td></tr>
+        <tr><td class="chk">② 3.2s 自动翻页 + 手动后不停</td><td><span class="st fail">未通过</span></td><td>自动翻页正常，但鼠标拖一下之后就再也不自动翻了</td></tr>
+        <tr><td class="chk">③ 圆点可点击</td><td><span class="st pass">通过</span></td><td>点哪个圆点就跳到哪张</td></tr>
+        <tr><td class="chk">④ 初始效果 cube</td><td><span class="st pass">通过</span></td><td>切换时是 3D 立方体翻转</td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:12px;margin-bottom:0">
+      实测证据：activeIndex 自动从 0 走到 2；手动 <code>slideNext()</code> 后再等 5 秒，index 停在 2 不再前进 —— 自动播放已被手动操作杀掉。
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>四、修正与复测 <small>只加一行，四枪全中</small></h2>
+
+    <div class="code"><code><span class="k">new</span> <span class="n">Swiper</span>(<span class="s">'#wySw4'</span>, {
+  loop: <span class="k">true</span>,
+  effect: <span class="s">'cube'</span>,
+  speed: <span class="n">800</span>,
+  autoplay: { delay: <span class="n">3200</span>, <span class="add">disableOnInteraction: false</span> },  <span class="c">// ← 第 2 轮补上的关键参数</span>
+  pagination: { el: <span class="s">'#wyPag4'</span>, clickable: <span class="k">true</span> }
+});</code></div>
+
+    <table style="margin-top:12px">
+      <thead>
+        <tr><th style="width:38%">验收项</th><th style="width:20%">复测结果</th><th>现场观察</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="chk">① 无缝循环 loop</td><td><span class="st pass">通过</span></td><td>到头自动回第一张</td></tr>
+        <tr><td class="chk">② 3.2s 自动翻页 + 手动后不停</td><td><span class="st pass">通过</span></td><td>拖动 / 点圆点松手后，等几秒仍继续自动翻</td></tr>
+        <tr><td class="chk">③ 圆点可点击</td><td><span class="st pass">通过</span></td><td>点哪个圆点跳哪张</td></tr>
+        <tr><td class="chk">④ 初始效果 cube</td><td><span class="st pass">通过</span></td><td>3D 立方体翻转，效果正确</td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:12px;margin-bottom:0">
+      复测证据：手动 <code>slideNext()</code> 后再等 5 秒，activeIndex 继续从 3 推进到 4 —— 自动播放恢复并继续运行。
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>五、结构化提示词的四个要素 <small>下一题照着这四格填就不会漏</small></h2>
+    <div class="grid4">
+      <div><b>① 目标</b>挂载到哪个容器、要生成的是哪一段代码（只给 new Swiper 配置）。</div>
+      <div><b>② 约束</b>逐条编号写死：loop、delay 3200、分页可点击、effect cube。</div>
+      <div><b>③ 验收</b>写明"手动操作后自动播放不停止"这类行为级要求，而不是只说"自动播放"。</div>
+      <div><b>④ 输出</b>限定格式："只给完整代码，不加解释""其余配置保持不变"。</div>
+    </div>
+    <p class="tip"><b>踩坑记录：</b>Swiper 的 <code>autoplay.disableOnInteraction</code> 默认为 <code>true</code>，用户一交互自动播放就停。
+      这是"行为级需求"最容易漏的一处 —— 提示词里必须点名，验收时也必须真的拖一下再等几秒。</p>
+  </section>
+
+  <section class="card">
+    <h2>六、答辩问答 <small>三问三答</small></h2>
+    <div class="qa">
+      <h3>Q1：第一版提示词漏掉了哪个需求？</h3>
+      <p>漏掉需求②"手动操作后自动播放不停止"。AI 第一版的 autoplay 只写了 <code>delay: 3200</code>，没有 <code>disableOnInteraction: false</code>。</p>
+    </div>
+    <div class="qa">
+      <h3>Q2：第二轮是怎么"说清楚"的？</h3>
+      <p>明确指出具体缺哪一项，并点名要加的参数；同时强调"其余配置保持不变"，防止 AI 把原本正确的 loop / effect / pagination 改坏。</p>
+    </div>
+    <div class="qa">
+      <h3>Q3：AI 第一次给的代码错在哪？</h3>
+      <p>Swiper 中该参数默认为 true（一交互就停），所以自动翻页本身能跑，但只要手动拖一下或点一下圆点，自动播放就停了。</p>
+    </div>
+  </section>
+
+  <div class="footer">《高级网页设计》课堂实践 · 马奔 · 2026-2027-1</div>
+</main>
+
+</body>
+</html>

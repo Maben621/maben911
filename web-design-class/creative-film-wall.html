@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实践 · creative 电影墙</title>
+<link rel="stylesheet" href="../swiper/swiper-bundle.min.css">
+<style>
+  :root {
+    --primary: #1d5bbf;
+    --blue: #3b82f6;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #e5eaf3;
+    --soft: #f8fafc;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: #f5f7fb;
+    color: var(--ink);
+    line-height: 1.8;
+  }
+  a { color: var(--primary); }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(31, 41, 55, .05);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar .page-title { font-size: 17px; font-weight: 700; color: var(--primary); }
+  .topbar .back {
+    text-decoration: none;
+    color: var(--primary);
+    font-size: 14px;
+    padding: 6px 16px;
+    border: 1px solid #dbe4ff;
+    border-radius: 999px;
+    transition: all .2s;
+  }
+  .topbar .back:hover { background: var(--primary); color: #fff; }
+
+  main { max-width: 880px; margin: 0 auto; padding: 30px 22px 60px; }
+
+  .intro {
+    background: linear-gradient(135deg, #eef4ff, #f7f9fd);
+    border: 1px solid #dbe4ff;
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+  }
+  .intro h1 { font-size: 24px; color: var(--primary); margin-bottom: 6px; }
+  .intro p { font-size: 14px; color: #475569; }
+  .intro p b { color: var(--primary); }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(31, 41, 55, .03);
+  }
+  .card > h2 {
+    font-size: 18px;
+    color: var(--primary);
+    padding-left: 12px;
+    border-left: 4px solid var(--primary);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .card > h2 small { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .note { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .note b { color: var(--primary); }
+  code {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12.5px;
+    background: #eef2ff;
+    color: #1d4ed8;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  /* 轮播舞台 */
+  .stage {
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0f1b33;
+    box-shadow: 0 12px 28px rgba(15, 43, 91, .18);
+  }
+  .stage .swiper { padding: 18px 0; }
+  .stage .swiper-slide {
+    position: relative;
+    height: 300px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0f1b33;
+  }
+  .stage .swiper-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .stage .cap {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 40px 20px 18px;
+    color: #fff;
+    background: linear-gradient(transparent, rgba(6, 16, 36, .88));
+  }
+  .stage .cap h3 { font-size: 17px; letter-spacing: .5px; }
+  .stage .cap p { font-size: 12.5px; color: #cfdcf3; margin-top: 2px; }
+  .stage .swiper-pagination { position: static; margin-top: 4px; }
+  .stage .swiper-pagination-bullet { background: #94a8cc; opacity: .5; }
+  .stage .swiper-pagination-bullet-active { background: #fff; opacity: 1; width: 20px; border-radius: 6px; }
+  .stage .swiper-button-next,
+  .stage .swiper-button-prev {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: rgba(29, 91, 191, .78);
+    color: #fff;
+    --swiper-navigation-size: 15px;
+    transition: background .2s;
+  }
+  .stage .swiper-button-next:hover,
+  .stage .swiper-button-prev:hover { background: #3b82f6; }
+
+  /* 读数 */
+  .readout { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .readout span {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12.5px;
+    color: #334155;
+    background: #f8fbff;
+    border: 1px solid #dbe4ff;
+    border-radius: 8px;
+    padding: 6px 12px;
+  }
+  .readout b { color: var(--primary); }
+
+  /* 表格 */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th {
+    text-align: left;
+    font-size: 12.5px;
+    letter-spacing: .05em;
+    color: var(--muted);
+    padding: 10px 10px 12px;
+    border-bottom: 1px solid #d9e2f1;
+  }
+  tbody td { padding: 12px 10px; border-bottom: 1px dashed #e2e8f0; vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #f8fbff; }
+  td.key { font-weight: 700; color: var(--primary); white-space: nowrap; }
+  td.key em { display: block; font-style: normal; font-weight: 400; font-size: 12px; color: #94a3b8; }
+
+  /* 代码 */
+  .code { background: #0f1b33; border-radius: 10px; padding: 14px 16px; margin: 12px 0 0; overflow-x: auto; }
+  .code code {
+    display: block;
+    background: none;
+    padding: 0;
+    color: #dbe6f8;
+    font-size: 12.5px;
+    line-height: 1.95;
+    white-space: pre;
+  }
+  .code .k { color: #ff9ecb; }
+  .code .s { color: #ffd166; }
+  .code .n { color: #8fe3ff; }
+  .code .c { color: #63799b; }
+
+  .tip {
+    background: #fffbea;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #e8890c;
+    border-radius: 12px;
+    padding: 13px 18px;
+    margin-top: 16px;
+    font-size: 13.5px;
+    color: #7c5e10;
+  }
+  .tip b { color: #b45309; }
+
+  .points { font-size: 14px; color: #475569; }
+  .points li { margin: 6px 0 6px 20px; }
+
+  .footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 24px; }
+
+  @media (max-width: 760px) {
+    main { padding: 20px 14px 44px; }
+    .card { padding: 18px; }
+    .stage .swiper-slide { height: 210px; }
+    table { font-size: 13px; }
+    thead th, tbody td { padding: 10px 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="page-title">creative 电影墙</span>
+  <a href="../index.html" class="back">← 返回实践中心</a>
+</div>
+
+<main>
+  <div class="intro">
+    <h1>第 7 种 effect：creative 电影墙</h1>
+    <p>课堂上讲了 6 种切换效果，Swiper 还有第 7 种 <b>creative</b>：它不给现成动画，
+      而是让你自己写「上一张退场」和「下一张进场」的站姿 —— <b>translate / rotate / scale / opacity / shadow</b> 五个参数说了算。</p>
+  </div>
+
+  <section class="card">
+    <h2>一、实时演示 <small>可拖动、可点箭头、3.2s 自动翻页</small></h2>
+    <p class="note">退场那张缩小左移并往深处退，进场那张从右侧放大迎上来；<b>手动拖动后自动播放不会停</b>。</p>
+
+    <div class="stage">
+      <div class="swiper" id="filmWall">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide">
+            <img src="swiper-imgs/c919_1.jpg" alt="C919 大飞机">
+            <div class="cap"><h3>C919 大飞机</h3><p>prev 缩小左移 · next 放大右移</p></div>
+          </div>
+          <div class="swiper-slide">
+            <img src="swiper-imgs/fuxing_1.jpg" alt="复兴号动车组">
+            <div class="cap"><h3>复兴号动车组</h3><p>像电影胶片从墙上滑过</p></div>
+          </div>
+          <div class="swiper-slide">
+            <img src="swiper-imgs/tiangong_1.jpg" alt="天宫空间站">
+            <div class="cap"><h3>天宫空间站</h3><p>rotate 的数值决定倾斜角度</p></div>
+          </div>
+          <div class="swiper-slide">
+            <img src="swiper-imgs/fendouzhe_1.jpg" alt="奋斗者号">
+            <div class="cap"><h3>奋斗者号</h3><p>百分号相对 slide 自身宽度</p></div>
+          </div>
+          <div class="swiper-slide">
+            <img src="swiper-imgs/fast_1.jpg" alt="中国天眼 FAST">
+            <div class="cap"><h3>中国天眼 FAST</h3><p>Z 轴负数 = 往屏幕里推</p></div>
+          </div>
+          <div class="swiper-slide">
+            <img src="swiper-imgs/modu_1.jpg" alt="爱达·魔都号">
+            <div class="cap"><h3>爱达·魔都号</h3><p>六件展品全部进墙</p></div>
+          </div>
+        </div>
+        <div class="swiper-pagination" id="fwPagination"></div>
+        <div class="swiper-button-prev" id="fwPrev"></div>
+        <div class="swiper-button-next" id="fwNext"></div>
+      </div>
+    </div>
+
+    <div class="readout">
+      <span>effect: <b>creative</b></span>
+      <span>prev: <b id="roPrev">-42%, 0, -260</b></span>
+      <span>next: <b id="roNext">58%, 0, -80</b></span>
+      <span>切换次数: <b id="roCount">0</b></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>二、官方示例拆解 <small>creative 不是"调参数"，是写两张卡片的站姿</small></h2>
+    <p class="note">打开 <code>swiper/demo/257-effect-creative.html</code> 会发现：它没引用任何现成 effect，而是多给了两个对象 ——
+      <code>prev</code> 和 <code>next</code>，分别描述"还没轮到的那两张照片"长什么样。</p>
+
+    <div class="code"><code><span class="k">new</span> <span class="n">Swiper</span>(<span class="s">'.swiper'</span>, {
+  effect: <span class="s">'creative'</span>,          <span class="c">// 第 7 种效果</span>
+  creativeEffect: {
+    prev: { <span class="c">/* 左边那张（已翻过去的）怎么摆 */</span> },
+    next: { <span class="c">/* 右边那张（即将进来的）怎么摆 */</span> }
+  }
+});</code></div>
+
+    <table style="margin-top:14px">
+      <thead>
+        <tr><th style="width:24%">属性</th><th>含义</th><th style="width:38%">取值</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="key">translate<em>位移</em></td><td>沿 X / Y / Z 轴移动</td><td><code>[x, y, z]</code>，x、y 可写百分比或 px，z 只能是 px</td></tr>
+        <tr><td class="key">rotate<em>旋转</em></td><td>绕 X / Y / Z 轴转多少度</td><td><code>[x, y, z]</code>，单位是度</td></tr>
+        <tr><td class="key">scale<em>缩放</em></td><td>缩放倍数</td><td><code>0.72</code> 表示缩到 72%</td></tr>
+        <tr><td class="key">opacity<em>透明度</em></td><td>不透明度</td><td><code>0 ~ 1</code></td></tr>
+        <tr><td class="key">shadow<em>投影</em></td><td>是否加投影，增强立体感</td><td><code>true</code> / <code>false</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>三、我的参数设计 <small>上一张缩后退，下一张放大迎上来</small></h2>
+    <table>
+      <thead>
+        <tr><th style="width:20%">位置</th><th>视觉目标</th><th style="width:44%">参数</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="key">prev<em>退场</em></td>
+          <td>缩到七成、向左退、逆时针歪一下，像被推到身后的卡片</td>
+          <td><code>translate: ['-42%', 0, -260]</code><br>
+            <code>rotate: [0, 0, -12]</code><br>
+            <code>scale: 0.72, opacity: 0.5</code></td>
+        </tr>
+        <tr>
+          <td class="key">next<em>进场</em></td>
+          <td>从右侧稍大一点的位置迎进来，顺时针微倾，像被抽到前排</td>
+          <td><code>translate: ['58%', 0, -80]</code><br>
+            <code>rotate: [0, 0, 10]</code><br>
+            <code>scale: 1.08, opacity: 0.95</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="tip"><b>为什么 prev 的 Z 轴是 −260，next 只有 −80？</b>
+      Z 轴负数表示"往屏幕里推"。退场那张要退得更深（−260）才有"被甩到后景"的层次；
+      进场那张只退 −80，保留一点纵深又不失真。一前一后错开，就是电影选片墙的空间感。</p>
+  </section>
+
+  <section class="card">
+    <h2>四、实际运行的代码 <small>就这一份，页面上的效果全由它驱动</small></h2>
+    <div class="code"><code><span class="k">var</span> filmWall = <span class="k">new</span> <span class="n">Swiper</span>(<span class="s">'#filmWall'</span>, {
+  effect: <span class="s">'creative'</span>,
+  loop: <span class="k">true</span>,
+  speed: <span class="n">800</span>,
+  autoplay: { delay: <span class="n">3200</span>, disableOnInteraction: <span class="k">false</span> },
+  pagination: { el: <span class="s">'#fwPagination'</span>, clickable: <span class="k">true</span> },
+  navigation: { prevEl: <span class="s">'#fwPrev'</span>, nextEl: <span class="s">'#fwNext'</span> },
+  creativeEffect: {
+    prev: {
+      shadow: <span class="k">true</span>,
+      translate: [<span class="s">'-42%'</span>, <span class="n">0</span>, <span class="n">-260</span>],   <span class="c">// 左移 + 往深处推</span>
+      rotate: [<span class="n">0</span>, <span class="n">0</span>, <span class="n">-12</span>],           <span class="c">// 绕 Z 轴逆时针 12°</span>
+      scale: <span class="n">0.72</span>,                  <span class="c">// 缩小到 72%</span>
+      opacity: <span class="n">0.5</span>
+    },
+    next: {
+      shadow: <span class="k">true</span>,
+      translate: [<span class="s">'58%'</span>, <span class="n">0</span>, <span class="n">-80</span>],     <span class="c">// 从右侧入场</span>
+      rotate: [<span class="n">0</span>, <span class="n">0</span>, <span class="n">10</span>],            <span class="c">// 顺时针 10°</span>
+      scale: <span class="n">1.08</span>,                  <span class="c">// 放大到 108%</span>
+      opacity: <span class="n">0.95</span>
+    }
+  }
+});</code></div>
+  </section>
+
+  <section class="card">
+    <h2>五、实现要点与踩坑 <small>四条能直接复用的结论</small></h2>
+    <ul class="points">
+      <li><b>z 轴用 px，xy 可以用百分比。</b>百分比相对 slide 自身宽度，换图片尺寸也不用重算；z 写百分比不生效。</li>
+      <li><b>必须写 <code>disableOnInteraction: false</code>。</b>它默认是 true，手动拖一下自动播放就永久停了，演示会"看起来卡住"。</li>
+      <li><b><code>loop: true</code> 时首尾两张也要靠 prev / next 参数摆位</b>，所以两张的参数要对称，否则接缝处会跳一下。</li>
+      <li><b>旋转别超过 15°。</b>再大就变成"翻牌"而不是"电影墙"，文字和展品都会被裁掉。</li>
+    </ul>
+    <p class="tip"><b>验证方式：</b>拖到第 3 张后松手，等 4 秒看它是否继续自动翻；再点箭头连续翻 6 次回到第 1 张，
+      观察接缝处有没有突兀地"跳位"。两项都通过才算真的生效。</p>
+  </section>
+
+  <div class="footer">《高级网页设计》课堂实践 · 马奔 · 2026-2027-1</div>
+</main>
+
+<script src="../swiper/swiper-bundle.min.js"></script>
+<script>
+  var count = 0;
+  var roCount = document.getElementById('roCount');
+
+  var filmWall = new Swiper('#filmWall', {
+    effect: 'creative',
+    loop: true,
+    speed: 800,
+    autoplay: { delay: 3200, disableOnInteraction: false },
+    pagination: { el: '#fwPagination', clickable: true },
+    navigation: { prevEl: '#fwPrev', nextEl: '#fwNext' },
+    creativeEffect: {
+      prev: {
+        shadow: true,
+        translate: ['-42%', 0, -260],
+        rotate: [0, 0, -12],
+        scale: 0.72,
+        opacity: 0.5
+      },
+      next: {
+        shadow: true,
+        translate: ['58%', 0, -80],
+        rotate: [0, 0, 10],
+        scale: 1.08,
+        opacity: 0.95
+      }
+    },
+    on: {
+      slideChange: function () {
+        count = count + 1;
+        roCount.textContent = count;
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
