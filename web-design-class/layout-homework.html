@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实践 · 网页整体布局课后作业</title>
+<style>
+  :root {
+    --primary: #1d5bbf;
+    --blue: #3b82f6;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #e5eaf3;
+    --soft: #f8fafc;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: #f5f7fb;
+    color: var(--ink);
+    line-height: 1.8;
+  }
+  a { color: var(--primary); }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(31, 41, 55, .05);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar .page-title { font-size: 17px; font-weight: 700; color: var(--primary); }
+  .topbar .back {
+    text-decoration: none;
+    color: var(--primary);
+    font-size: 14px;
+    padding: 6px 16px;
+    border: 1px solid #dbe4ff;
+    border-radius: 999px;
+    transition: all .2s;
+  }
+  .topbar .back:hover { background: var(--primary); color: #fff; }
+
+  main { max-width: 880px; margin: 0 auto; padding: 30px 22px 60px; }
+
+  .intro {
+    background: linear-gradient(135deg, #eef4ff, #f7f9fd);
+    border: 1px solid #dbe4ff;
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+  }
+  .intro h1 { font-size: 24px; color: var(--primary); margin-bottom: 6px; }
+  .intro p { font-size: 14px; color: #475569; }
+  .intro p b { color: var(--primary); }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(31, 41, 55, .03);
+  }
+  .card > h2 {
+    font-size: 18px;
+    color: var(--primary);
+    padding-left: 12px;
+    border-left: 4px solid var(--primary);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .card > h2 small { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .note { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .note b { color: var(--primary); }
+  code {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12.5px;
+    background: #eef2ff;
+    color: #1d4ed8;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  /* 结构示意 */
+  .ly-page {
+    border: 1px dashed #c7d8f8;
+    border-radius: 10px;
+    overflow: hidden;
+    text-align: center;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .ly-page > * { display: grid; place-items: center; border-bottom: 1px dashed #c7d8f8; }
+  .ly-header { height: 72px; background: #dbe7fb; color: var(--primary); font-weight: 700; }
+  .ly-nav { height: 44px; background: #eef4ff; color: #3b6fd0; }
+  .ly-body { display: grid; grid-template-columns: 792fr 8px 400fr; align-items: stretch; }
+  .ly-main { min-height: 220px; background: #f8fbff; color: var(--primary); display: grid; place-items: center; }
+  .ly-gap { background: repeating-linear-gradient(45deg, #dbe7fb, #dbe7fb 4px, #f5f9ff 4px, #f5f9ff 8px); }
+  .ly-aside { min-height: 220px; background: #eef4ff; color: #3b6fd0; display: grid; place-items: center; }
+  .ly-footer { height: 58px; background: #dbe7fb; color: var(--primary); font-weight: 700; border-bottom: 0; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .legend span {
+    font-size: 12.5px;
+    color: #475569;
+    background: #f8fbff;
+    border: 1px solid #dbe4ff;
+    border-radius: 999px;
+    padding: 5px 14px;
+  }
+  .legend b { color: var(--primary); }
+
+  /* 表格 */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th {
+    text-align: left;
+    font-size: 12.5px;
+    letter-spacing: .05em;
+    color: var(--muted);
+    padding: 10px 10px 12px;
+    border-bottom: 1px solid #d9e2f1;
+  }
+  tbody td { padding: 12px 10px; border-bottom: 1px dashed #e2e8f0; vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #f8fbff; }
+  td.key { font-weight: 700; color: var(--primary); white-space: nowrap; }
+  td.key em { display: block; font-style: normal; font-weight: 400; font-size: 12px; color: #94a3b8; }
+
+  /* 代码 */
+  .code { background: #0f1b33; border-radius: 10px; padding: 14px 16px; margin-top: 12px; overflow-x: auto; }
+  .code code {
+    display: block;
+    background: none;
+    padding: 0;
+    color: #dbe6f8;
+    font-size: 12.5px;
+    line-height: 1.95;
+    white-space: pre;
+  }
+  .code .k { color: #ff9ecb; }
+  .code .s { color: #ffd166; }
+  .code .n { color: #8fe3ff; }
+  .code .c { color: #63799b; }
+
+  .points { font-size: 14px; color: #475569; }
+  .points li { margin: 6px 0 6px 20px; }
+
+  .tip {
+    background: #fffbea;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #e8890c;
+    border-radius: 12px;
+    padding: 13px 18px;
+    margin-top: 16px;
+    font-size: 13.5px;
+    color: #7c5e10;
+  }
+  .tip b { color: #b45309; }
+
+  .footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 24px; }
+
+  @media (max-width: 760px) {
+    main { padding: 20px 14px 44px; }
+    .card { padding: 18px; }
+    .ly-body { grid-template-columns: 1fr; }
+    .ly-gap { height: 8px; }
+    .ly-main, .ly-aside { min-height: 120px; }
+    table { font-size: 13px; }
+    thead th, tbody td { padding: 10px 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="page-title">网页整体布局课后作业</span>
+  <a href="../index.html" class="back">← 返回实践中心</a>
+</div>
+
+<main>
+  <div class="intro">
+    <h1>网页整体布局课后作业</h1>
+    <p>用 <b>header / nav / main / aside / footer</b> 组织整体结构，实现 1200px 版心的两栏布局：
+      主栏 <b>792px</b>、间隔 <b>8px</b>、侧栏 <b>400px</b>，三者相加正好等于版心宽度。</p>
+  </div>
+
+  <section class="card">
+    <h2>一、结构示意 <small>从上到下五块，中间一分为二</small></h2>
+    <p class="note">灰色斜纹块就是 <b>8px</b> 的间隔 —— 它不占内容宽度，却决定了主栏和侧栏的边界。</p>
+
+    <div class="ly-page">
+      <header class="ly-header">header 页头 / 80px</header>
+      <nav class="ly-nav">nav 导航 / 48px</nav>
+      <div class="ly-body">
+        <main class="ly-main">main 主内容区<br>792px</main>
+        <div class="ly-gap" title="间隔 8px"></div>
+        <aside class="ly-aside">aside 侧边栏<br>400px</aside>
+      </div>
+      <footer class="ly-footer">footer 页脚 / 64px</footer>
+    </div>
+
+    <div class="legend">
+      <span>版心：<b>1200px</b></span>
+      <span>主栏：<b>792px</b></span>
+      <span>间隔：<b>8px</b></span>
+      <span>侧栏：<b>400px</b></span>
+      <span>合计：<b>792 + 8 + 400 = 1200</b></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>二、区域尺寸表 <small>每个数字都有出处</small></h2>
+    <table>
+      <thead>
+        <tr><th style="width:24%">区域</th><th style="width:22%">尺寸</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="key">版心<em>.page</em></td><td>1200px</td><td><code>max-width: 1200px; margin: 0 auto;</code> 居中显示</td></tr>
+        <tr><td class="key">页头<em>header</em></td><td>高 80px</td><td>放站点标题 / Logo，通栏或跟随版心</td></tr>
+        <tr><td class="key">导航<em>nav</em></td><td>高 48px</td><td>横向主导航，语义化标签不用 div</td></tr>
+        <tr><td class="key">主栏<em>main</em></td><td>宽 792px</td><td>内容主体，最小高度 260px</td></tr>
+        <tr><td class="key">间隔<em>gap</em></td><td>宽 8px</td><td>用 <code>gap</code> 而不是给两栏各加 margin</td></tr>
+        <tr><td class="key">侧栏<em>aside</em></td><td>宽 400px</td><td>放推荐 / 列表 / 广告位</td></tr>
+        <tr><td class="key">页脚<em>footer</em></td><td>高 64px</td><td>版权、备案、友情链接</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>三、关键代码 <small>Flex 两栏，也可以用 Grid</small></h2>
+
+    <div class="code"><code><span class="c">/* 版心居中 + 两栏定宽 */</span>
+.<span class="n">page</span>  { max-width: <span class="n">1200px</span>; margin: <span class="n">0</span> auto; }
+.<span class="n">body</span>  { display: flex; gap: <span class="n">8px</span>; }
+.<span class="n">main</span>  { flex: <span class="n">0 0 792px</span>; }
+.<span class="n">aside</span> { flex: <span class="n">0 0 400px</span>; }
+
+<span class="c">/* 同样的三列结构，Grid 写法 */</span>
+.<span class="n">body</span>  { display: grid; grid-template-columns: <span class="n">792px 8px 400px</span>; }</code></div>
+
+    <div class="code"><code><span class="s">&lt;body&gt;</span>
+  <span class="s">&lt;header&gt;</span>页头 80px<span class="s">&lt;/header&gt;</span>
+  <span class="s">&lt;nav&gt;</span>导航 48px<span class="s">&lt;/nav&gt;</span>
+  <span class="s">&lt;main</span> class=<span class="s">"body"</span><span class="s">&gt;</span>
+    <span class="s">&lt;section</span> class=<span class="s">"main"</span><span class="s">&gt;</span>主栏 792px<span class="s">&lt;/section&gt;</span>
+    <span class="s">&lt;aside</span> class=<span class="s">"aside"</span><span class="s">&gt;</span>侧栏 400px<span class="s">&lt;/aside&gt;</span>
+  <span class="s">&lt;/main&gt;</span>
+  <span class="s">&lt;footer&gt;</span>页脚 64px<span class="s">&lt;/footer&gt;</span>
+<span class="s">&lt;/body&gt;</span></code></div>
+  </section>
+
+  <section class="card">
+    <h2>四、实现要点 <small>四条踩过的坑</small></h2>
+    <ul class="points">
+      <li><b>先用语义标签再写样式。</b>header / nav / main / aside / footer 本身就是结构，不要全部用 div 堆出来。</li>
+      <li><b>间距交给 <code>gap</code>。</b>如果给主栏 <code>margin-right: 8px</code>，再配合 <code>width: 792px</code>，两栏就变成 1200px 撑破版心；<code>gap</code> 是额外空间，不会被算进内容宽度。</li>
+      <li><b>两栏用 <code>flex: 0 0 792px</code>。</b>第一个 0 是不放大，第二个 0 是不缩小，最后才是基准宽度 —— 写成 <code>flex: 1</code> 就会被平均分掉。</li>
+      <li><b>不加响应式就会横向滚动。</b>版心最小可用宽度是 1200px，窄屏要改成单列（<code>flex-direction: column</code> 或单列 grid）。</li>
+    </ul>
+    <p class="tip"><b>验收方法：</b>把窗口拉到 1200px 以上，量一下主栏与侧栏的实际宽度，
+      再算 <code>792 + 8 + 400</code> 是否正好等于容器宽度；页面不应出现横向滚动条。</p>
+  </section>
+
+  <div class="footer">《高级网页设计》课堂实践 · 马奔 · 2026-2027-1</div>
+</main>
+
+</body>
+</html>
