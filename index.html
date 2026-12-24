@@ -93,6 +93,12 @@
     transition: all .22s;
   }
   .nav-card:hover .arrow { color: #1d5bbf; right: 14px; }
+  /* 未开放的占位卡片：不可点击 */
+  .nav-card.soon { cursor: default; background: #fbfcff; border-style: dashed; }
+  .nav-card.soon:hover { transform: none; box-shadow: none; border-color: #e8ecf5; }
+  .nav-card.soon .num { background: #e2e8f0; color: #94a3b8; }
+  .nav-card.soon h3 { color: #6b7280; }
+  .nav-card.soon .arrow { display: none; }
 
   footer { text-align: center; padding: 24px; color: #9ca3af; font-size: 13px; border-top: 1px solid #f3f4f6; }
 </style>
@@ -342,6 +348,13 @@
       <span class="tag tag-done">在线演示</span>
       <span class="arrow">→</span>
     </a>
+
+    <div class="nav-card soon">
+      <span class="num">29</span>
+      <h3>后续课堂实践</h3>
+      <p>后续课堂实践仍在整理中，完成后会按顺序继续追加到这一站。</p>
+      <span class="tag tag-placeholder">敬请期待</span>
+    </div>
 
   </div>
 </main>
