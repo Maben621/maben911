@@ -16,6 +16,69 @@
   var mbPlatform = document.getElementById("mb_platform");
   var mbChips = document.getElementById("mb_chips");
   var mbApiCopy = document.getElementById("mb_api_copy");
+  var mbBrandStatus = document.querySelector(".mb_brand_status");
+
+  // 后端不在线时的离线演示回答（GitHub Pages 纯静态托管、未启动 mb_start_server.bat 时使用）
+  var MB_CS_OFFLINE_KB = [
+    {
+      mbKeys: ["营业", "几点", "时间", "开门", "关门"],
+      mbReply: "「中华美食街」每天 10:00 开始营业，21:30 打烊，节假日照常。午市 11:00–14:00 人最多，建议提前 15 分钟到店。"
+    },
+    {
+      mbKeys: ["招牌", "推荐", "好吃", "特色", "必点"],
+      mbReply: "招牌三样：① 老坛酸菜鱼（酸辣开胃）② 黑椒和牛粒（现煎现上）③ 桂花酒酿圆子（餐后甜点）。第一次来可以点「招牌三样套餐」，两人份刚好。"
+    },
+    {
+      mbKeys: ["配送", "外卖", "范围", "送餐", "多久"],
+      mbReply: "外卖配送范围：门店 3 公里内约 20 分钟送达；3–5 公里加收 5 元配送费；超过 5 公里建议到店或自提。"
+    },
+    {
+      mbKeys: ["天气"],
+      mbReply: "我查不到实时天气哦～建议打开手机天气 App 看一眼。下雨天门店会提供免费姜茶，外卖也照常配送。"
+    },
+    {
+      mbKeys: ["优惠", "折扣", "团购", "券"],
+      mbReply: "本周优惠：工作日午市 8.8 折，学生证再减 5 元；3 人以上可拼「招牌三样套餐」，比单点省 30 元左右。"
+    },
+    {
+      mbKeys: ["位置", "地址", "在哪", "怎么走"],
+      mbReply: "门店地址：软件园路 18 号「中华美食街」一层 A-03，地铁 3 号线 B 口出站步行 200 米。"
+    }
+  ];
+
+  var MB_CS_OFFLINE_DEFAULT =
+    "这个问题我先按常见情况回答：营业时间 10:00–21:30，招牌菜是老坛酸菜鱼，外卖 3 公里内配送。" +
+    "想要更精确的回答，启动 mb_start_server.bat 后再问一次即可。";
+
+  function mbOfflineReply(mbText) {
+    var mbHit = null;
+    MB_CS_OFFLINE_KB.forEach(function (mbItem) {
+      if (mbHit) return;
+      mbItem.mbKeys.forEach(function (mbKey) {
+        if (!mbHit && mbText.indexOf(mbKey) !== -1) mbHit = mbItem;
+      });
+    });
+    return mbHit ? mbHit.mbReply : MB_CS_OFFLINE_DEFAULT;
+  }
+
+  // 标记为离线演示状态（只在首次切换）
+  function mbMarkOffline() {
+    if (!mbBrandStatus || mbBrandStatus.textContent === "离线演示") return;
+    mbBrandStatus.textContent = "离线演示";
+  }
+
+  // 后端不可用时：用预设回答继续演示对话
+  function mbAnswerOffline(mbText, mbReason) {
+    console.warn("[mb_cs] 后端不可用，改用离线演示回答：", mbReason);
+    mbMarkOffline();
+    var mbReply = mbOfflineReply(mbText);
+    mbMessages.push({ role: "assistant", content: mbReply });
+    mbAddMsg("assistant", "");
+    mbTypewrite(mbChat.lastElementChild.querySelector(".mb_bubble"), mbReply, function () {
+      mbSetBusy(false);
+      mbInput.focus();
+    });
+  }
 
   // 截图第4步：多轮对话靠 messages 数组
   var mbMessages = [];
@@ -99,19 +162,21 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messages: mbMessages, platform: mbPlatform.value })
     })
-      .then(function (mbRes) { return mbRes.json(); })
+      .then(function (mbRes) {
+        if (!mbRes.ok) throw new Error("HTTP " + mbRes.status);
+        return mbRes.json();
+      })
       .then(function (mbJson) {
         console.log("/api/customer-service/chat 返回：", mbJson);
         mbTyping.parentElement.remove();
 
-        if (mbJson.code !== 0) {
-          var mbErrBubble = mbAddMsg("assistant", mbJson.msg || "客服调用失败");
-          mbErrBubble.classList.add("mb_bubble--error");
-          mbSetBusy(false);
+        var mbContent = (mbJson.data && (mbJson.data.content || mbJson.data.mb_content)) || "";
+        if (mbJson.code !== 0 || !mbContent) {
+          // 后端在线但调用失败（缺密钥 / 模型超时等），同样降级为离线演示回答
+          mbAnswerOffline(mbText, mbJson.msg || "接口返回异常");
           return;
         }
 
-        var mbContent = (mbJson.data && (mbJson.data.content || mbJson.data.mb_content)) || "";
         mbMessages.push({ role: "assistant", content: mbContent });
 
         mbAddMsg("assistant", "");
@@ -123,12 +188,7 @@
       .catch(function (mbErr) {
         console.error("/api/customer-service/chat 请求异常：", mbErr);
         mbTyping.parentElement.remove();
-        var mbErrBubble = mbAddMsg(
-          "assistant",
-          "请求异常：无法连接后端服务。请先运行 mb_start_server.bat，再通过 http://localhost:8911/customer_service.html 访问。"
-        );
-        mbErrBubble.classList.add("mb_bubble--error");
-        mbSetBusy(false);
+        mbAnswerOffline(mbText, mbErr);
       });
   }
 
@@ -141,6 +201,7 @@
       })
       .catch(function (mbErr) {
         console.warn("/api/customer-service/models 请求失败：", mbErr);
+        mbMarkOffline();
       });
   }
 
