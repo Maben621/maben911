@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实践 · 汽车上市价格表</title>
+<style>
+  :root {
+    --primary: #1d5bbf;
+    --blue: #3b82f6;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #e5eaf3;
+    --soft: #f8fafc;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: #f5f7fb;
+    color: var(--ink);
+    line-height: 1.8;
+  }
+  a { color: var(--primary); }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(31, 41, 55, .05);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar .page-title { font-size: 17px; font-weight: 700; color: var(--primary); }
+  .topbar .back {
+    text-decoration: none;
+    color: var(--primary);
+    font-size: 14px;
+    padding: 6px 16px;
+    border: 1px solid #dbe4ff;
+    border-radius: 999px;
+    transition: all .2s;
+  }
+  .topbar .back:hover { background: var(--primary); color: #fff; }
+
+  main { max-width: 880px; margin: 0 auto; padding: 30px 22px 60px; }
+
+  .intro {
+    background: linear-gradient(135deg, #eef4ff, #f7f9fd);
+    border: 1px solid #dbe4ff;
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+  }
+  .intro h1 { font-size: 24px; color: var(--primary); margin-bottom: 6px; }
+  .intro p { font-size: 14px; color: #475569; }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(31, 41, 55, .03);
+  }
+  .card > h2 {
+    font-size: 18px;
+    color: var(--primary);
+    padding-left: 12px;
+    border-left: 4px solid var(--primary);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .card > h2 small { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .note { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+
+  /* 选项卡 */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid #dbe4ff;
+  }
+  .tab-btn {
+    flex: 1;
+    font-family: inherit;
+    font-size: 15px;
+    color: #64748b;
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    padding: 12px 0;
+    cursor: pointer;
+    transition: color .2s, border-color .2s, background .2s;
+    border-radius: 8px 8px 0 0;
+  }
+  .tab-btn:hover { color: var(--primary); background: #f4f8ff; }
+  .tab-btn:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px #bcd2f2;
+  }
+  .tab-btn[aria-selected="true"] {
+    color: var(--primary);
+    font-weight: 700;
+    border-bottom-color: var(--primary);
+  }
+
+  .tab-panel { display: none; padding-top: 14px; }
+  .tab-panel.active { display: block; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } }
+
+  /* 表格 */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th {
+    text-align: left;
+    font-size: 12.5px;
+    letter-spacing: .05em;
+    color: var(--muted);
+    padding: 10px 10px 12px;
+    border-bottom: 1px solid #d9e2f1;
+  }
+  tbody td { padding: 14px 10px; border-bottom: 1px dashed #e2e8f0; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #f8fbff; }
+  td.car { font-weight: 700; color: #1f2937; }
+  td.car em {
+    display: block;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  td.price { color: var(--primary); font-weight: 700; font-family: Consolas, Monaco, monospace; }
+  td.time { color: #475569; }
+  .chip {
+    display: inline-block;
+    font-size: 11px;
+    padding: 1px 9px;
+    border-radius: 999px;
+    background: #eef4ff;
+    color: var(--primary);
+    border: 1px solid #dbe6fb;
+    margin-left: 6px;
+    vertical-align: 1px;
+  }
+  .chip.ev { background: #e8f5ef; color: #0f8a5f; border-color: #c6e8d8; }
+  .chip.phev { background: #fff4e6; color: #b45309; border-color: #f8dbb6; }
+  .chip.ice { background: #f1f5f9; color: #64748b; border-color: #e2e8f0; }
+
+  .hint { font-size: 12.5px; color: var(--muted); margin-top: 12px; }
+  .hint b { color: var(--primary); }
+
+  /* 要点 */
+  .points { font-size: 14px; color: #475569; }
+  .points li { margin: 6px 0 6px 20px; }
+  code {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12.5px;
+    background: #eef2ff;
+    color: #1d4ed8;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 24px; }
+
+  @media (max-width: 700px) {
+    main { padding: 20px 14px 44px; }
+    .card { padding: 18px; }
+    .tab-btn { font-size: 13.5px; }
+    table { font-size: 13px; }
+    thead th, tbody td { padding: 10px 6px; }
+    td.car em { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="page-title">汽车上市价格表</span>
+  <a href="../index.html" class="back">← 返回实践中心</a>
+</div>
+
+<main>
+  <div class="intro">
+    <h1>汽车上市价格表</h1>
+    <p>用选项卡切换「最新上市 / 即将上市 / 20 万以内」三张价格表：点击或键盘方向键切换，表格行间虚线分隔，售价统一蓝色强调。</p>
+  </div>
+
+  <section class="card">
+    <h2>上市车型 <small>表格 + Tab 切换</small></h2>
+    <p class="note">支持鼠标点击、<b>← / →</b> 方向键、<b>Home / End</b> 键切换；按 Tab 键可在选项卡之间移入移出，符合无障碍规范。</p>
+
+    <div class="tab-bar" role="tablist" aria-label="汽车上市价格表">
+      <button class="tab-btn" role="tab" id="tab-0" aria-controls="panel-0" aria-selected="true" tabindex="0">最新上市</button>
+      <button class="tab-btn" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="false" tabindex="-1">即将上市</button>
+      <button class="tab-btn" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1">20 万以内</button>
+    </div>
+
+    <!-- 面板 1：最新上市 -->
+    <div class="tab-panel active" role="tabpanel" id="panel-0" aria-labelledby="tab-0">
+      <table>
+        <thead>
+          <tr><th style="width:34%">车型</th><th style="width:31%">售价（万元）</th><th style="width:35%">上市时间</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="car">星海 S7<em>中型纯电轿车</em></td>
+            <td class="price">18.98 – 26.98</td>
+            <td class="time">2026-12-18 <span class="chip ev">纯电</span></td>
+          </tr>
+          <tr>
+            <td class="car">远山 L6<em>中大型增程 SUV</em></td>
+            <td class="price">22.58 – 29.88</td>
+            <td class="time">2026-12-15 <span class="chip phev">增程</span></td>
+          </tr>
+          <tr>
+            <td class="car">城市 X3<em>紧凑型燃油轿车</em></td>
+            <td class="price">12.99 – 16.59</td>
+            <td class="time">2026-12-12 <span class="chip ice">燃油</span></td>
+          </tr>
+          <tr>
+            <td class="car">云帆 07<em>中大型纯电 SUV</em></td>
+            <td class="price">25.80 – 33.60</td>
+            <td class="time">2026-12-08 <span class="chip ev">纯电</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 面板 2：即将上市 -->
+    <div class="tab-panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1">
+      <table>
+        <thead>
+          <tr><th style="width:34%">车型</th><th style="width:31%">预售价（万元）</th><th style="width:35%">预计上市</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="car">启明 E5<em>紧凑型纯电轿车</em></td>
+            <td class="price">16.00 – 21.00</td>
+            <td class="time">2027-01 <span class="chip ev">纯电</span></td>
+          </tr>
+          <tr>
+            <td class="car">山海 T9<em>中大型插混 SUV</em></td>
+            <td class="price">28.00 – 36.00</td>
+            <td class="time">2027-02 <span class="chip phev">插混</span></td>
+          </tr>
+          <tr>
+            <td class="car">微光 A1<em>小型纯电两厢车</em></td>
+            <td class="price">9.98 – 13.28</td>
+            <td class="time">2027-03 <span class="chip ev">纯电</span></td>
+          </tr>
+          <tr>
+            <td class="car">征途 P7<em>中大型增程轿车</em></td>
+            <td class="price">31.00 – 39.00</td>
+            <td class="time">2027-04 <span class="chip phev">增程</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 面板 3：20 万以内 -->
+    <div class="tab-panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2">
+      <table>
+        <thead>
+          <tr><th style="width:34%">车型</th><th style="width:31%">起售价（万元）</th><th style="width:35%">状态</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="car">微光 A1<em>小型纯电两厢车</em></td>
+            <td class="price">9.98 起</td>
+            <td class="time">即将上市 <span class="chip ev">纯电</span></td>
+          </tr>
+          <tr>
+            <td class="car">城市 X3<em>紧凑型燃油轿车</em></td>
+            <td class="price">12.99 起</td>
+            <td class="time">已上市 <span class="chip ice">燃油</span></td>
+          </tr>
+          <tr>
+            <td class="car">启明 E5<em>紧凑型纯电轿车</em></td>
+            <td class="price">16.00 起</td>
+            <td class="time">即将上市 <span class="chip ev">纯电</span></td>
+          </tr>
+          <tr>
+            <td class="car">星海 S7<em>中型纯电轿车</em></td>
+            <td class="price">18.98 起</td>
+            <td class="time">已上市 <span class="chip ev">纯电</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="hint">表格为课堂练习用的演示数据，不代表真实车型报价；<b>Tab</b> 键把焦点移入选项卡，<b>← →</b> 在三个选项间切换。</p>
+  </section>
+
+  <section class="card">
+    <h2>实现要点 <small>选项卡 + 表格</small></h2>
+    <ul class="points">
+      <li>选项卡按钮与内容面板数量一一对应，切换时<strong>先清除全部选中状态，再给当前项加上选中状态</strong>。</li>
+      <li>选中态用 <code>aria-selected="true"</code> + 下划线一起表达，读屏软件也能读出当前项。</li>
+      <li>键盘支持：<code>←</code> / <code>→</code> 左右切换、<code>Home</code> / <code>End</code> 跳到首尾，未选中的选项卡 <code>tabindex="-1"</code> 让 Tab 键只停留在当前项。</li>
+      <li>表格用 <code>border-collapse: collapse</code> 合并边框，行间用 <code>border-bottom: 1px dashed</code> 分隔。</li>
+      <li>车型列 34%、售价列 31%、时间列 35%，三列宽度保证视觉平衡。</li>
+    </ul>
+  </section>
+
+  <p class="footer">汽车上市价格表 · 《高级网页设计》课堂实践</p>
+</main>
+
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.tab-panel'));
+
+  function activate(index, focus) {
+    // 第一步：清除所有选项卡与面板的选中状态
+    tabs.forEach(function (tab) {
+      tab.setAttribute('aria-selected', 'false');
+      tab.setAttribute('tabindex', '-1');
+    });
+    panels.forEach(function (panel) { panel.classList.remove('active'); });
+
+    // 第二步：设置当前元素的选中状态
+    tabs[index].setAttribute('aria-selected', 'true');
+    tabs[index].setAttribute('tabindex', '0');
+    panels[index].classList.add('active');
+
+    if (focus) tabs[index].focus();
+  }
+
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener('click', function () {
+      activate(index, false);
+    });
+
+    tab.addEventListener('keydown', function (e) {
+      var next = -1;
+      if (e.key === 'ArrowRight') next = (index + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+
+      if (next !== -1) {
+        e.preventDefault();
+        activate(next, true);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
